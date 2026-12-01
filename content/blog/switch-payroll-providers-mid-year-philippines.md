@@ -69,6 +69,7 @@ A clean mid-year cutover comes down to four things: verifying your data, testing
 ## Related reading
 
 - [Payroll Software in the Philippines: What Actually Matters Before You Switch](/blog/payroll-software-philippines-buying-guide), the buying-guide pillar this post builds on
+- [13th Month Pay 2026: 10 Checks to Run in Your Payroll Software Before December 24](/blog/13th-month-pay-checks-payroll-software-philippines), how to test the 13th month calculation before a December cutover
 - [What Payroll Software Costs a Philippine Company at 10 to 500 Employees](/blog/payroll-software-cost-by-headcount-philippines), what each vendor's price looks like at your headcount
 - [Excel vs. Payroll Software: When Spreadsheets Stop Being Enough](/blog/excel-vs-payroll-software-philippines), what spreadsheets miss that a mid-year switch depends on
 - [In-House Payroll vs. Outsourcing: Which Actually Fits a Philippine SMB](/blog/in-house-vs-outsourcing-payroll-philippines)
