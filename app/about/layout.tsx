@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 const BASE_URL = "https://www.yahshua.one";
 
 export const metadata: Metadata = {
-  title: "About — YAHSHUA One",
+  // absolute: skip the root "%s | YAHSHUA One" template so the brand appears once
+  title: { absolute: "About YAHSHUA One and The ABBA Initiative" },
   description:
     "YAHSHUA One is built by The ABBA Initiative, the company behind the YAHSHUA product suite.",
   alternates: {
