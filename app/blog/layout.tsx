@@ -4,7 +4,8 @@ const BASE_URL = "https://www.yahshua.one";
 
 export const metadata: Metadata = {
   title: {
-    default: "Blog — YAHSHUA One",
+    // The root layout appends " | YAHSHUA One" to this default.
+    default: "Payroll and HR Guides for the Philippines",
     template: "%s | YAHSHUA One Blog",
   },
   description:
