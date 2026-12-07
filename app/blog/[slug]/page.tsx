@@ -32,6 +32,7 @@ export async function generateMetadata({
       description: post.description,
       images: [{ url: post.coverImage ?? "/opengraph-image", width: 1200, height: 630, alt: post.title }],
       publishedTime: post.date,
+      modifiedTime: post.updated ?? post.date,
     },
     twitter: {
       card: "summary_large_image",
@@ -57,7 +58,7 @@ export default async function BlogPostPage({
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: post.updated ?? post.date,
     author: {
       "@type": "Organization",
       name: "ABBA Initiative",
@@ -186,6 +187,9 @@ export default async function BlogPostPage({
               {post.category}
             </span>
             <span style={{ fontSize: 13, color: "var(--soft)" }}>{formatDate(post.date)}</span>
+            {post.updated && post.updated !== post.date && (
+              <span style={{ fontSize: 13, color: "var(--soft)" }}>· Updated {formatDate(post.updated)}</span>
+            )}
             {post.readTime && (
               <span style={{ fontSize: 13, color: "var(--soft)" }}>· {post.readTime}</span>
             )}
@@ -259,6 +263,7 @@ export default async function BlogPostPage({
             <p style={{ fontSize: 12.5, color: "var(--soft)", marginTop: 14 }}>
               Written and reviewed by the YAHSHUA One editorial team, part of The ABBA Initiative (OPC).
               Published {formatDate(post.date)}.
+              {post.updated && post.updated !== post.date ? ` Updated ${formatDate(post.updated)}.` : ""}
             </p>
           </div>
         )}

@@ -365,6 +365,7 @@ const THEO_DATA_RULES = [
    MOBILE APP DATA
 ══════════════════════════════════════════════════════════ */
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.abba.yahshuaone.mobile";
+const APP_STORE_URL = "https://apps.apple.com/ph/app/yahshua-one/id6769030312";
 
 const MOBILE_FEATURES = [
   {
@@ -925,7 +926,7 @@ export default function PayrollPage() {
                 <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>Approve from the dashboard.</em>
               </h2>
               <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 520, margin: "0 auto" }}>
-                The YAHSHUA One mobile app is where your team clocks in and files requests. It&apos;s currently available on Google Play for Android only, and everything syncs to the payroll web app under one account.
+                The YAHSHUA One mobile app is where your team clocks in and files requests. It&apos;s available on Google Play for Android and on the App Store for iPhone, and everything syncs to the payroll web app under one account.
               </p>
             </div>
           </Reveal>
@@ -947,9 +948,12 @@ export default function PayrollPage() {
           </div>
 
           <Reveal delay={200}>
-            <div style={{ marginTop: 32, textAlign: "center" }}>
+            <div style={{ marginTop: 32, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
               <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" style={btnPrimary}>
                 Get it on Google Play <Arrow />
+              </a>
+              <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" style={btnGhost}>
+                Get it on the App Store <Arrow />
               </a>
             </div>
           </Reveal>
@@ -1206,9 +1210,9 @@ export default function PayrollPage() {
             <FaqItem delay={440} q="How much does YAHSHUA One Payroll cost?"
               a={<>₱7,000 per month for up to 100 employees. Above 100 employees it is ₱60 per additional employee per month, with no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices exclude VAT, and the trial is 30 days. Theo AI is optional and uses pay-as-you-go credits, which are priced separately and still being finalized. <a href="/pricing" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>See the full pricing</a>.</>} />
             <FaqItem delay={440} q="Does YAHSHUA One have a mobile app?"
-              a="Yes. The YAHSHUA One mobile app is currently available on Google Play for Android only. Employees clock in and out with facial recognition or their system ID, with geo-fencing for location validation, and file requests such as leave. Managers can approve requests from any device, and everything syncs to the payroll web app." />
+              a="Yes. The YAHSHUA One mobile app is available on Google Play for Android and on the App Store for iPhone. On Android, employees clock in and out with facial recognition or their system ID, with geo-fencing for location validation, and file requests such as leave. Managers can approve requests from any device, and everything syncs to the payroll web app." />
             <FaqItem delay={440} q="Is there an iPhone or iOS version of the YAHSHUA One app?"
-              a="No. The YAHSHUA One mobile app is currently available on Google Play for Android only. Managers can still approve requests from any device." />
+              a="Yes. The YAHSHUA One app is on the App Store for iPhone as well as on Google Play for Android. Employees with a company account can record attendance and submit leave, overtime and schedule requests, and managers can approve requests from any device." />
             <FaqItem delay={360} q="Will YAHSHUA One Payroll support our current payroll processes?"
               a="Yes. Y1P covers the complete Philippine payroll cycle: time and attendance, leave management, pay computation with configurable premium pay rates, government contributions (SSS, PhilHealth, Pag-IBIG), BIR withholding tax, payslip generation, and the BIR, SSS, PhilHealth, and Pag-IBIG files that payroll produces. Complex setups — multiple pay schedules, shift work, night differential, per-employee rate overrides — are set up through the three-tier configuration system." />
             <FaqItem delay={400} q="What pay frequencies does YAHSHUA One Payroll support?"

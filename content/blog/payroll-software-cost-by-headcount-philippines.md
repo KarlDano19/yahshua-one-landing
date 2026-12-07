@@ -2,6 +2,7 @@
 title: "What Payroll Software Costs a Philippine Company at 10 to 500 Employees"
 seoTitle: "Payroll Software Cost in the Philippines, 10–500 Employees"
 date: "2026-10-07"
+updated: "2026-12-02"
 description: "GreatDay HR at ₱77 per employee, PayrollHero at about ₱408, YAHSHUA One from ₱7,000 for 100 employees: published prices compared from 10 to 500 employees."
 category: "Buying Guide"
 author: "YAHSHUA One Editorial Team"
