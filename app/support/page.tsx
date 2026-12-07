@@ -107,6 +107,17 @@ export default function SupportPage() {
           >
             Need help with the YAHSHUA One app? Contact our support team.
           </p>
+          <p
+            style={{
+              fontSize: 15,
+              lineHeight: 1.6,
+              color: "var(--muted)",
+              maxWidth: 680,
+              margin: "14px 0 0",
+            }}
+          >
+            Using YAHSHUA Payroll, the older product? Say so in your message and include your company name.
+          </p>
         </div>
       </section>
 

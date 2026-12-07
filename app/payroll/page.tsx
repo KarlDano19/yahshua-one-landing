@@ -1114,6 +1114,10 @@ export default function PayrollPage() {
             <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 560, margin: 0 }}>
               YAHSHUA One Payroll, the product on this page, signs in at app.yahshua.one.
             </p>
+            <p style={{ color: "var(--muted)", fontSize: 14.5, lineHeight: 1.6, maxWidth: 560, margin: "12px 0 0" }}>
+              Using YAHSHUA Payroll, the older product? It is separate from YAHSHUA One Payroll. Existing clients can ask for help on the{" "}
+              <a href="/support" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>Support page</a>.
+            </p>
           </Reveal>
 
           <Reveal delay={60}>
