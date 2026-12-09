@@ -1336,7 +1336,7 @@ export default function PayrollPage() {
             <span style={{ fontWeight: 600, fontSize: 14, color: "var(--ink)" }}>YAHSHUA One</span>
           </a>
           <nav style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-            {[{ label: "Home", href: "/" }, { label: "Modules", href: "/#modules" }, { label: "Support", href: "/support" }, { label: "Updates", href: "/updates" }, { label: "Pricing", href: "/pricing" }].map((link) => (
+            {[{ label: "Home", href: "/" }, { label: "Modules", href: "/#modules" }, { label: "Support", href: "/support" }, { label: "Updates", href: "/updates" }, { label: "Platform status", href: "/platform" }, { label: "Pricing", href: "/pricing" }].map((link) => (
               <a key={link.label} href={link.href}
                 style={{ color: "var(--muted)", transition: "color .15s ease" }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ink)")}

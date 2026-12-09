@@ -302,7 +302,8 @@ export default function PricingPage() {
               <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>module.</em>
             </h1>
             <p style={{ fontSize: 18, color: "var(--muted)", lineHeight: 1.65, maxWidth: 520, margin: "0 auto" }}>
-              Payroll is available today. Numbers, our accounting module, is in early access.
+              Payroll is available today. Numbers, our accounting module, is in early access.{" "}
+              <a href="/platform" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 3 }}>See what is live</a>.
             </p>
           </Reveal>
         </div>
