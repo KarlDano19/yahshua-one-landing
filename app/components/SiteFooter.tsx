@@ -10,7 +10,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "How it works", href: "/#how" },
       { label: "Payroll", href: "/payroll" },
-      { label: "HRIS", href: "/#hris" },
+      { label: "HRIS", href: "/hris" },
       { label: "Theo", href: "/#theo" },
       { label: "For individuals", href: "/#individuals" },
     ],

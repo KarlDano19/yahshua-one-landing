@@ -11,7 +11,7 @@ const products = [
   ],
   [
     "HRIS",
-    "/#hris",
+    "/hris",
     "A new hire sends their papers online before Day 1. Their 201 file is complete by the first payday.",
   ],
   [

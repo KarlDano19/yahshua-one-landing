@@ -8,7 +8,7 @@ import { demoUrl } from "@/lib/demo";
 const PRIMARY_LINKS = [
   { label: "How it works", href: "/#how", hint: "Ask, then approve" },
   { label: "Payroll", href: "/#business", hint: "Cutoffs, payslips, bank files" },
-  { label: "HRIS", href: "/#hris", hint: "Free with Payroll" },
+  { label: "HRIS", href: "/hris", hint: "Included with Payroll" },
   { label: "Theo", href: "/#theo", hint: "Built-in AI, or bring yours" },
   { label: "Pricing", href: "/pricing", hint: "Quotes in pesos" },
 ];

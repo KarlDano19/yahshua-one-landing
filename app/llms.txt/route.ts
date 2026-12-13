@@ -18,6 +18,7 @@ Built by The ABBA Initiative (OPC), a Philippine company that has built payroll,
 ## Product
 
 - [YAHSHUA One Payroll](${BASE_URL}/payroll): the first live module, automated payroll and statutory contributions for Filipino businesses.
+- [YAHSHUA HRIS](${BASE_URL}/hris): HR software (201 files, hiring, leave, attendance, DOLE reports, performance reviews), included with Payroll at no extra charge. A separate web app at yahshuahris.com, moving inside YAHSHUA One.
 - YAHSHUA One Numbers (accounting): in early access, not priced yet, and without a page of its own. See the notes below.
 - [Pricing](${BASE_URL}/pricing): published flat pricing, PHP 7,000 per month for up to 100 employees, PHP 60 per additional employee, with no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices VAT excluded.
 - [About](${BASE_URL}/about): company background and relationship to The ABBA Initiative.

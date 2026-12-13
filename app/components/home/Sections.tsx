@@ -635,8 +635,8 @@ const APPS = [
     name: "HRIS",
     does: "Hiring, onboarding, 201 files, leave and DOLE reports.",
     hands: "New hires, rate changes and approved leave",
-    href: "#hris",
-    badge: "Free with Payroll",
+    href: "/hris",
+    badge: "Included with Payroll",
   },
   {
     name: "Payroll",
@@ -762,28 +762,28 @@ const APPLICANTS = [
 
 const HRIS_MODULES = [
   {
-    t: "Hiring",
-    d: "Post one job to Facebook, LinkedIn and YAHSHUA Jobs. Screen every applicant in one list.",
-  },
-  {
-    t: "Onboarding",
-    d: "New hires send their papers online before Day 1. No folder chasing.",
-  },
-  {
     t: "201 files",
     d: "Every employee record in one place. See what is missing at a glance.",
   },
   {
+    t: "Hiring",
+    d: "Post jobs and screen every applicant in one list.",
+  },
+  {
+    t: "Leave and attendance",
+    d: "Leave requests, attendance and time tracking, approved in one place.",
+  },
+  {
     t: "DOLE reports",
-    d: "Work accident reports, EC logbooks and OSH documents, ready in minutes.",
+    d: "The DOLE compliance reports your team would otherwise build by hand.",
   },
   {
-    t: "Leave and reviews",
-    d: "Approve leave and run performance reviews without the email threads.",
+    t: "Performance reviews",
+    d: "Run reviews without the email threads.",
   },
   {
-    t: "Offboarding",
-    d: "Clearance, quitclaims and final pay papers, done the same way every time.",
+    t: "Works on a phone",
+    d: "It runs in a mobile browser, so managers can approve from anywhere.",
   },
 ];
 
@@ -828,22 +828,21 @@ function HiringCard() {
               className={`${s.step} ${s.hireStep}`}
               style={{ animationDelay: "120ms" }}
             >
-              <span className={s.stepTick}>✓</span> Added to Payroll
-              <span className={s.stepNote}>From the Jun 1–15 cutoff</span>
+              <span className={s.stepTick}>✓</span> Leave and attendance set up
+              <span className={s.stepNote}>Starts Jun 1</span>
             </li>
             <li
               className={`${s.step} ${s.hireStep}`}
               style={{ animationDelay: "240ms" }}
             >
-              <span className={s.stepTick}>✓</span> SSS, PhilHealth and Pag-IBIG
-              set up
+              <span className={s.stepTick}>✓</span> Papers list sent to Ana
             </li>
           </ul>
         )}
         <div className={s.cardFoot} style={{ marginTop: 18 }}>
           <span style={{ fontSize: 13.5, color: "var(--muted)" }}>
             {hired
-              ? "Payroll has Ana's record. Nobody types it again."
+              ? "Ana's record is ready before her first day."
               : "Ana passed her interview."}
           </span>
           <button
@@ -871,26 +870,22 @@ export function Hris() {
         <Reveal>
           <span className={s.chip}>
             <span className={s.chipDot} aria-hidden="true">
-              ₱0
+              ✓
             </span>
-            Free with YAHSHUA One Payroll
+            Included with YAHSHUA One Payroll
           </span>
           <h2 id="hris-title" className={s.h2} style={{ marginTop: 22 }}>
             From job post to <span className={s.accent}>first payday.</span>
           </h2>
           <p className={s.sub}>
-            YAHSHUA HRIS runs hiring, 201 files, DOLE reports and offboarding.
-            It comes free with Payroll. Sign in with your YAHSHUA One account
-            and your people flow into payroll. No exports.
+            YAHSHUA HRIS runs 201 files, hiring, leave, attendance, DOLE
+            reports and performance reviews. It comes with Payroll at no extra
+            charge. Today it&rsquo;s its own web app, and it&rsquo;s moving
+            inside YAHSHUA One.
           </p>
-          <a
-            href="https://yahshuahris.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={s.textLink}
-          >
+          <Link href="/hris" className={s.textLink}>
             See YAHSHUA HRIS <Arr />
-          </a>
+          </Link>
         </Reveal>
         <Reveal className={s.featureStage} direction="scale">
           <HiringCard />
