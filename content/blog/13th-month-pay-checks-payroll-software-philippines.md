@@ -4,6 +4,7 @@ seoTitle: "13th Month Pay 2026: 10 Payroll Checks Before Dec 24"
 date: "2026-12-01"
 description: "Run DOLE Labor Advisory No. 21's four worked examples and six cases it skips through your payroll software before the December 24, 2026 deadline."
 category: "Payroll Operations"
+featuredUntil: "2026-12-24"
 author: "YAHSHUA One Editorial Team"
 readTime: "8 min read"
 ctaHeading: "Bring your 13th month numbers."
@@ -34,7 +35,7 @@ sources:
 
 Before you release 13th month pay, run ten checks in your payroll software: DOLE's four worked examples from Labor Advisory No. 21 (2026), then six cases the advisory does not show. Payment is due on or before Thursday, December 24, 2026, and DOLE says it will not accept requests for exemption or deferment.
 
-The formula is one line: basic salary earned in the year, divided by 12. Errors happen in what counts as "basic salary earned," and payroll software hides that choice inside a setting, so this post is a test script for it. For the rules, coverage and tax treatment, read [YAHSHUA HRIS's 13th month pay guide](https://yahshuahris.com/blog/13th-month-pay-computation-philippines-2026). Run the checks in a test company or on a copy of your data, not in the live December run.
+The formula is one line: basic salary earned in the year, divided by 12. To work out one employee's amount, use our [13th month pay calculator](/tools/13th-month-pay-calculator), which matches DOLE's four examples to the centavo. Errors happen in what counts as "basic salary earned," and payroll software hides that choice inside a setting, so this post is a test script for it. For the rules, coverage and tax treatment, read [YAHSHUA HRIS's 13th month pay guide](https://yahshuahris.com/blog/13th-month-pay-computation-philippines-2026). Run the checks in a test company or on a copy of your data, not in the live December run.
 
 ## 13th Month Pay 2026: What Labor Advisory No. 21 Requires
 

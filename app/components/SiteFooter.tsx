@@ -28,6 +28,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     title: "Resources",
     links: [
       { label: "Blog & guides", href: "/blog" },
+      { label: "13th month calculator", href: "/tools/13th-month-pay-calculator" },
       { label: "Support", href: "/support" },
       { label: "Certifications", href: "/#certifications" },
       { label: "Book a free demo", href: demoUrl("footer"), external: true },

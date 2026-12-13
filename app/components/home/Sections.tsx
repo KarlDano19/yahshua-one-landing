@@ -72,9 +72,9 @@ export function Hero({ stage }: { stage: React.ReactNode }) {
         </Link>
       </div>
       <p className={s.micro}>
-        Just for you?{" "}
-        <Link href="#individuals" className={s.inlineLink}>
-          A records folder for your payslips and IDs is in early access →
+        Year-end coming?{" "}
+        <Link href="/tools/13th-month-pay-calculator" className={s.inlineLink}>
+          Check 13th month pay with our free calculator →
         </Link>
       </p>
       <div className={s.strip} style={{ marginTop: 36 }}>

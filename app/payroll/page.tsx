@@ -1046,7 +1046,7 @@ export default function PayrollPage() {
             <FaqItem delay={160} q="Does it generate BIR Form 2316 (Certificate of Compensation)?"
               a="Yes. YAHSHUA generates BIR Form 2316 for each employee at year-end, based on the full-year payroll data. Employees can download it from their self-service portal." />
             <FaqItem delay={200} q="Can YAHSHUA handle the 13th month pay computation?"
-              a="Yes. 13th month pay is computed per DOLE guidelines: your total basic pay for the year divided by 12. The 13th Month Pay report shows the accrual per employee and exports to Excel, and the amounts carry into each employee's BIR 2316 and the 1604-C." />
+              a={<>Yes. 13th month pay is computed per DOLE guidelines: your total basic pay for the year divided by 12. The 13th Month Pay report shows the accrual per employee and exports to Excel, and the amounts carry into each employee&apos;s BIR 2316 and the 1604-C. To check one employee by hand, use our free <Link href="/tools/13th-month-pay-calculator" style={{ color: "var(--accent-2)", textDecoration: "underline" }}>13th month pay calculator</Link>.</>} />
             <FaqItem delay={220} q="Which kinds of payroll run can I do?"
               a="Regular runs, 13th, 14th and 15th month runs, last pay (final settlement) and bonus runs. A run can cover a pay group, a department or chosen employees." />
             <FaqItem delay={230} q="What happens to a payroll after it is closed?"

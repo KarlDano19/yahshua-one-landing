@@ -29,6 +29,8 @@ export interface BlogPost {
   sources?: string[];
   content?: string;
   featured?: boolean;
+  /** Last day (Philippine time) this post leads the blog, ahead of `featured`. */
+  featuredUntil?: string;
 }
 
 export function getAllPosts(): BlogPost[] {
@@ -53,6 +55,7 @@ export function getAllPosts(): BlogPost[] {
         faq: data.faq,
         sources: data.sources,
         featured: data.featured ?? false,
+        featuredUntil: data.featuredUntil,
       } as BlogPost;
     })
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());

@@ -14,7 +14,8 @@ const PRIMARY_LINKS = [
 ];
 
 const SECONDARY_LINKS = [
-  { label: "For individuals", href: "/#individuals", hint: "A free folder for your records" },
+  { label: "For individuals", href: "/#individuals", hint: "Records folder · early access" },
+  { label: "13th month calculator", href: "/tools/13th-month-pay-calculator", hint: "Free, checked against DOLE" },
   { label: "Blog", href: "/blog", hint: "Guides for payroll and records" },
   { label: "Updates", href: "/updates", hint: "What changed this week" },
   { label: "About", href: "/about", hint: "17 years, Cagayan de Oro" },

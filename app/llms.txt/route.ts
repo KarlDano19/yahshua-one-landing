@@ -23,6 +23,10 @@ Built by The ABBA Initiative (OPC), a Philippine company that has built payroll,
 - [Pricing](${BASE_URL}/pricing): published flat pricing, PHP 7,000 per month for up to 100 employees, PHP 60 per additional employee, with no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices VAT excluded.
 - [About](${BASE_URL}/about): company background and relationship to The ABBA Initiative.
 
+## Tools
+
+- [13th month pay calculator](${BASE_URL}/tools/13th-month-pay-calculator): free calculator for the Philippines. Basic salary earned in the year divided by 12, month by month, checked against the four worked examples in DOLE Labor Advisory No. 21, s. 2026, with the PHP 90,000 tax-free ceiling.
+
 ## Guides
 
 ${postLines}
