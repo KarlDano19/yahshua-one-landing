@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 
+const description =
+  "For 17 years, The ABBA Initiative in Cagayan de Oro has built software for Philippine businesses. Meet YAHSHUA One, its personal vault and Theo AI.";
 const BASE_URL = "https://www.yahshua.one";
 
 export const metadata: Metadata = {
-  title: "About — YAHSHUA One",
-  description:
-    "YAHSHUA One is built by The ABBA Initiative, the company behind the YAHSHUA product suite.",
+  title: "About",
+  description,
   alternates: {
     canonical: `${BASE_URL}/about`,
   },
@@ -15,8 +16,7 @@ export const metadata: Metadata = {
     url: `${BASE_URL}/about`,
     siteName: "YAHSHUA One",
     title: "About — YAHSHUA One",
-    description:
-      "YAHSHUA One is built by The ABBA Initiative, the company behind the YAHSHUA product suite.",
+    description,
     images: [
       {
         url: "/opengraph-image",
@@ -29,8 +29,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "About — YAHSHUA One",
-    description:
-      "YAHSHUA One is built by The ABBA Initiative, the company behind the YAHSHUA product suite.",
+    description,
     images: ["/opengraph-image"],
   },
 };
@@ -45,8 +44,7 @@ const aboutSchema = {
       name: "About — YAHSHUA One",
       isPartOf: { "@id": `${BASE_URL}/#website` },
       about: { "@id": `${BASE_URL}/#software` },
-      description:
-        "YAHSHUA One is an AI-native back-office platform for Filipino businesses, part of The ABBA Initiative, the company that also builds YAHSHUA Payroll and YAHSHUA HRIS.",
+      description,
       inLanguage: "en-PH",
     },
     {
@@ -63,10 +61,7 @@ const aboutSchema = {
 export default function AboutLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }} />
       {children}
     </>
   );

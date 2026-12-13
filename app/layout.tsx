@@ -3,13 +3,13 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const geist = Geist({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-geist",
   display: "swap",
 });
 
 const geistMono = Geist_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-geist-mono",
   display: "swap",
 });
@@ -20,32 +20,24 @@ const PARENT_ORG_ID = "https://www.theabbainitiative.com/#organization";
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "YAHSHUA One — Automated Payroll, BIR Compliance & HR System for Filipino Businesses",
+    default: "YAHSHUA One — AI Platform for Philippine Business & Personal Records",
     template: "%s | YAHSHUA One",
   },
   description:
-    "YAHSHUA One is an AI-powered business management system for Filipino SMBs. Automate payroll generation, BIR compliance, SSS/PhilHealth/Pag-IBIG filings, HR onboarding & offboarding, and accounting — all in one platform.",
+    "One AI-native workspace built for the Philippines. Run HRIS, Payroll, Accounting & BIR Tax Compliance, connect Claude or ChatGPT to automate your business, keep personal work/school/government records shareable in one click, and ask Theo AI anything.",
   keywords: [
+    "YAHSHUA One",
+    "AI business platform Philippines",
     "automated payroll Philippines",
-    "payroll system Philippines",
     "BIR compliance software Philippines",
-    "BIR filing system Philippines",
-    "HR system Philippines",
-    "HR onboarding offboarding Philippines",
+    "HRIS Philippines",
+    "accounting software Philippines",
+    "Claude ChatGPT business automation Philippines",
+    "personal records vault Philippines",
+    "Theo AI Philippines",
     "SSS PhilHealth Pag-IBIG automatic computation",
-    "accounting software Philippines SMB",
-    "business management system Philippines",
-    "AI payroll Philippines",
-    "Filipino business software",
-    "HR software Philippines",
-    "leave management system Philippines",
-    "compliance tracking Philippines",
-    "automated accounting Philippines",
-    "payslip generator Philippines",
-    "employee management system Philippines",
-    "small business software Philippines",
-    "government contribution calculator Philippines",
-    "BIR deadline tracker",
+    "BIR 2316 payslip vault Philippines",
+    "small business AI Philippines",
   ],
   authors: [{ name: "ABBA Initiative", url: BASE_URL }],
   creator: "ABBA Initiative",
@@ -59,23 +51,23 @@ export const metadata: Metadata = {
     locale: "en_PH",
     url: BASE_URL,
     siteName: "YAHSHUA One",
-    title: "YAHSHUA One — Automated Payroll, BIR Compliance & HR for Filipino Businesses",
+    title: "YAHSHUA One — AI Platform for Philippine Business & Personal Records",
     description:
-      "Stop doing payroll manually. YAHSHUA One automates your payroll, BIR filings, SSS/PhilHealth/Pag-IBIG, HR onboarding, and accounting — built specifically for Filipino businesses.",
+      "HRIS, Payroll, Accounting & BIR Tax Compliance for businesses. Claude & ChatGPT automation for SMBs. Unified work, school & government records for individuals — all powered by Theo AI.",
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "YAHSHUA One — AI-Powered Backoffice for Filipino Businesses",
+        alt: "YAHSHUA One — AI Platform for Philippine Business & Personal Records",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "YAHSHUA One — Automated Payroll & BIR Compliance for Filipino SMBs",
+    title: "YAHSHUA One — AI Platform for Philippine Business & Personal Records",
     description:
-      "Automated payroll, BIR compliance, HR onboarding & offboarding, and accounting — all in one AI-powered platform built for Filipino businesses.",
+      "HRIS, Payroll, Accounting & BIR Compliance for businesses, Claude/ChatGPT automation for SMBs, and a unified personal records vault — with Theo AI.",
     images: ["/opengraph-image"],
   },
   robots: {
@@ -88,10 +80,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    // Add Google Search Console verification token here when available
-    // google: "your-verification-token",
-  },
 };
 
 export default function RootLayout({
@@ -100,7 +88,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-PH" className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en-PH" data-scroll-behavior="smooth" className={`${geist.variable} ${geistMono.variable}`}>
       <head>
         <meta name="geo.region" content="PH" />
         <meta name="geo.placename" content="Philippines" />
@@ -116,7 +104,7 @@ export default function RootLayout({
                   name: "YAHSHUA One",
                   alternateName: ["YAHSHUA 1", "Yahshua One"],
                   description:
-                    "An AI-powered business management platform for Filipino SMBs that automates payroll, BIR tax compliance, SSS/PhilHealth/Pag-IBIG government contributions, HR onboarding and offboarding, leave management, and accounting.",
+                    "An AI-native platform built for the Philippines combining Business Enterprise Solutions (HRIS, Payroll, Accounting, Tax Compliance), Claude & ChatGPT business automation for SMBs, a unified Personal Records Vault for work/school/government documents, and Theo AI.",
                   url: BASE_URL,
                   applicationCategory: "BusinessApplication",
                   operatingSystem: "Web",
@@ -124,34 +112,28 @@ export default function RootLayout({
                     "@type": "Offer",
                     price: "0",
                     priceCurrency: "PHP",
-                    description: "Free early access — join the waitlist",
+                    name: "Personal Records Vault",
+                    description: "Free for individuals",
                   },
                   featureList: [
-                    "Automated payroll generation",
-                    "BIR compliance and tax filing",
-                    "SSS contribution computation",
-                    "PhilHealth contribution computation",
-                    "Pag-IBIG contribution computation",
-                    "HR onboarding and offboarding",
-                    "Leave and overtime management",
-                    "Employee self-service portal",
-                    "Real-time accounting and bookkeeping",
-                    "Profit and loss reporting",
-                    "Compliance deadline tracking",
-                    "Payslip generation and distribution",
+                    "HRIS, Payroll, Accounting & BIR Tax Compliance in one workspace",
+                    "Connect Claude and ChatGPT to automate hiring, logs, payroll, bookkeeping & analysis",
+                    "Personal Records Vault for work, school, and government documents",
+                    "One-click shareable institutional document links",
+                    "Theo AI partner for business and personal records",
+                    "Automated SSS, PhilHealth, Pag-IBIG & BIR 1601-C / 2550Q / 1701Q",
                   ],
                   audience: {
                     "@type": "Audience",
                     audienceType:
-                      "Filipino small and medium business owners, HR managers, accountants, finance officers",
+                      "Filipino enterprises, small business owners, HR & finance teams, and Filipino individuals",
                     geographicArea: {
                       "@type": "Country",
                       name: "Philippines",
                     },
                   },
                   inLanguage: "en-PH",
-                  isAccessibleForFree: true,
-                  screenshot: `${BASE_URL}/og-image.jpg`,
+                  screenshot: `${BASE_URL}/loops/payslip.jpg`,
                   publisher: { "@id": PARENT_ORG_ID },
                 },
                 {
@@ -160,64 +142,16 @@ export default function RootLayout({
                   url: BASE_URL,
                   name: "YAHSHUA One",
                   description:
-                    "AI-powered payroll, BIR compliance, HR, and accounting system for Filipino businesses",
+                    "AI-native platform for Philippine business enterprise solutions, Claude & ChatGPT SMB automation, personal records vault, and Theo AI.",
                   publisher: { "@id": PARENT_ORG_ID },
                   inLanguage: "en-PH",
-                },
-                {
-                  "@type": "FAQPage",
-                  "@id": `${BASE_URL}/#faq`,
-                  mainEntity: [
-                    {
-                      "@type": "Question",
-                      name: "Does YAHSHUA One automate payroll computation in the Philippines?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Yes. YAHSHUA One automatically computes payroll for all employees including SSS, PhilHealth, Pag-IBIG, and withholding tax deductions. It generates payslips and prepares bank disbursement files with no manual computation required.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "Does it handle BIR compliance and tax filings?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Yes. YAHSHUA One tracks all BIR deadlines including 1601-C, 2550M, and quarterly returns. It generates BIR-ready reports and alerts you weeks before every filing deadline so you never incur penalties.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "Can YAHSHUA One handle HR onboarding and offboarding?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Yes. YAHSHUA One manages the full employee lifecycle — from digital onboarding and contract management to leave requests, overtime, and offboarding. Employees get a self-service portal to access their own records.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "Is YAHSHUA One built for Filipino businesses?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Yes. YAHSHUA One is specifically built for the Philippine business environment — including BIR, SSS, PhilHealth, and Pag-IBIG compliance, Philippine Labor Code leave policies, and peso-denominated reporting.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "How is YAHSHUA One different from other payroll or HR systems?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "YAHSHUA One combines payroll, accounting, compliance, and HR into one AI-powered platform — instead of four separate tools. It's built from the ground up for Filipino SMBs, which means Philippine-specific rules are baked in, not bolted on.",
-                      },
-                    },
-                  ],
                 },
               ],
             }),
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col">
-        {children}
-      </body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

@@ -1,11 +1,13 @@
+import { questions } from "./questions";
 import type { Metadata } from "next";
 
+const description =
+  "Review attendance, compute pay and statutory deductions, and prepare payslips and BIR reports with YAHSHUA One Payroll for Philippine teams.";
 const BASE_URL = "https://www.yahshua.one";
 
 export const metadata: Metadata = {
-  title: "YAHSHUA One Payroll — Automated Payroll & Statutory Contributions for Filipino Businesses ",
-  description:
-    "Automate payroll computation, SSS, PhilHealth, Pag-IBIG, and BIR 1601-C for every employee. YAHSHUA One Payroll is built for Philippine Labor Code compliance — runs itself every cutoff.",
+  title: "Payroll for Philippine teams",
+  description,
   keywords: [
     "payroll system Philippines",
     "automated payroll Philippines",
@@ -31,9 +33,8 @@ export const metadata: Metadata = {
     locale: "en_PH",
     url: `${BASE_URL}/payroll`,
     siteName: "YAHSHUA One",
-    title: "YAHSHUA One Payroll — Payroll That Runs Itself",
-    description:
-      "Auto-compute payroll, SSS, PhilHealth, Pag-IBIG, and withholding tax for every employee. Built for Philippine Labor Code. Runs every cutoff with zero manual work.",
+    title: "Payroll for Philippine teams",
+    description,
     images: [
       {
         url: "/opengraph-image",
@@ -45,9 +46,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "YAHSHUA One Payroll — Payroll That Runs Itself",
-    description:
-      "Auto-compute payroll, SSS, PhilHealth, Pag-IBIG, and BIR 1601-C for every employee. Built for Filipino businesses.",
+    title: "Payroll for Philippine teams",
+    description,
     images: ["/opengraph-image"],
   },
 };
@@ -62,8 +62,7 @@ const payrollSchema = {
       url: `${BASE_URL}/payroll`,
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
-      description:
-        "Automated payroll system for Filipino businesses. Computes SSS, PhilHealth, Pag-IBIG, and BIR 1601-C withholding tax for every employee — runs every cutoff with zero manual work.",
+      description,
       featureList: [
         "Automated payroll computation every cutoff",
         "SSS contribution auto-calculation",
@@ -74,14 +73,8 @@ const payrollSchema = {
         "13th month pay computation",
         "Payslip generation and distribution",
         "Bank disbursement file export",
-        "Philippine Labor Code compliance",
+        "Holiday, overtime and night differential calculations",
       ],
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "PHP",
-        description: "Free early access — join the waitlist",
-      },
       audience: {
         "@type": "Audience",
         audienceType: "Filipino business owners, HR managers, payroll officers",
@@ -92,40 +85,11 @@ const payrollSchema = {
     {
       "@type": "FAQPage",
       "@id": `${BASE_URL}/payroll#faq`,
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "Does YAHSHUA One Payroll automatically compute SSS, PhilHealth, and Pag-IBIG?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. YAHSHUA One Payroll auto-computes SSS, PhilHealth, and Pag-IBIG contributions for every employee based on current government-mandated tables — both employee and employer shares — every payroll cutoff.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Does it handle BIR 1601-C withholding tax computation?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. YAHSHUA One Payroll computes monthly withholding tax per employee using the TRAIN Law tax table and generates the data needed for BIR Form 1601-C filing.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Can it generate payslips automatically?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. After every payroll run, YAHSHUA One generates itemized payslips for each employee showing gross pay, all deductions (SSS, PhilHealth, Pag-IBIG, withholding tax), and net pay.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Is YAHSHUA One Payroll compliant with the Philippine Labor Code?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. YAHSHUA One Payroll is built for the Philippine Labor Code — including semi-monthly cutoff schedules, 13th month pay, overtime, holiday pay, and night differential computation.",
-          },
-        },
-      ],
+      mainEntity: questions.map(({ q, a }) => ({
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a },
+      })),
     },
   ],
 };
@@ -133,10 +97,7 @@ const payrollSchema = {
 export default function PayrollLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(payrollSchema) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(payrollSchema) }} />
       {children}
     </>
   );

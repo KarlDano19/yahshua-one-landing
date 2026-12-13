@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 const BASE_URL = "https://www.yahshua.one";
 
 export const metadata: Metadata = {
-  title: "Updates — YAHSHUA One",
+  title: "Product updates",
   description:
     "Latest product updates, feature releases, and compliance news from YAHSHUA One — the AI-powered payroll, BIR compliance, and HR platform for Filipino businesses.",
   alternates: {

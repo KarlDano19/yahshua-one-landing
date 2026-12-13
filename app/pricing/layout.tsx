@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 
+const description =
+  "Pay for Payroll and HRIS is included. Businesses get a quote in Philippine pesos based on team size. The personal records folder is free for individuals.";
 const BASE_URL = "https://www.yahshua.one";
 
 export const metadata: Metadata = {
-  title: "Pricing — YAHSHUA One",
-  description:
-    "Simple, transparent pricing for YAHSHUA One — automated payroll, BIR compliance, HR, and accounting for Filipino SMBs. Join the early access waitlist today.",
+  title: "Pricing",
+  description,
   alternates: {
     canonical: `${BASE_URL}/pricing`,
   },
@@ -15,8 +16,7 @@ export const metadata: Metadata = {
     url: `${BASE_URL}/pricing`,
     siteName: "YAHSHUA One",
     title: "Pricing — YAHSHUA One",
-    description:
-      "Simple, transparent pricing for automated payroll, BIR compliance, HR, and accounting. Built for Filipino SMBs.",
+    description,
     images: [
       {
         url: "/opengraph-image",
@@ -29,8 +29,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Pricing — YAHSHUA One",
-    description:
-      "Simple, transparent pricing for automated payroll, BIR compliance, HR, and accounting. Built for Filipino SMBs.",
+    description,
     images: ["/opengraph-image"],
   },
 };

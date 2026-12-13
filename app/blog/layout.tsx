@@ -4,11 +4,11 @@ const BASE_URL = "https://www.yahshua.one";
 
 export const metadata: Metadata = {
   title: {
-    default: "Blog — YAHSHUA One",
+    default: "Guides",
     template: "%s | YAHSHUA One Blog",
   },
   description:
-    "Payroll, HR, and compliance guides for Filipino business owners — written by the team building YAHSHUA One.",
+    "Payroll, HR and personal records guides for Philippine teams — written by the team building YAHSHUA One.",
   alternates: {
     canonical: `${BASE_URL}/blog`,
   },
@@ -18,8 +18,7 @@ export const metadata: Metadata = {
     url: `${BASE_URL}/blog`,
     siteName: "YAHSHUA One",
     title: "Blog — YAHSHUA One",
-    description:
-      "Payroll, HR, and compliance guides for Filipino business owners.",
+    description: "Payroll, HR and personal records guides for Philippine teams.",
     images: [
       {
         url: "/opengraph-image",
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Blog — YAHSHUA One",
-    description: "Payroll, HR, and compliance guides for Filipino business owners.",
+    description: "Payroll, HR and personal records guides for Philippine teams.",
     images: ["/opengraph-image"],
   },
 };
