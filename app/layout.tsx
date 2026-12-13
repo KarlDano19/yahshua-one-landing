@@ -4,13 +4,13 @@ import Analytics from "./components/Analytics";
 import "./globals.css";
 
 const geist = Geist({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-geist",
   display: "swap",
 });
 
 const geistMono = Geist_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-geist-mono",
   display: "swap",
 });
@@ -96,7 +96,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-PH" className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en-PH" data-scroll-behavior="smooth" className={`${geist.variable} ${geistMono.variable}`}>
       <head>
         <meta name="geo.region" content="PH" />
         <meta name="geo.placename" content="Philippines" />

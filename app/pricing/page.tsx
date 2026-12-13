@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
+import Link from "next/link";
+import SiteNav from "../components/SiteNav";
+import SiteFooter from "../components/SiteFooter";
 
 function useInView<T extends Element = HTMLDivElement>(threshold = 0.12) {
   const ref = { current: null as T | null };
@@ -119,8 +121,6 @@ const MODULES: PricingModule[] = [
 
 export default function PricingPage() {
   const [ctaOpen, setCtaOpen] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [navScrolled, setNavScrolled] = useState(false);
   const [employees, setEmployees] = useState("25");
   const [moduleId, setModuleId] = useState("payroll");
   const activeModule = MODULES.find((m) => m.id === moduleId) ?? MODULES[0];
@@ -132,15 +132,8 @@ export default function PricingPage() {
   const total = subtotal + vat;
 
   useEffect(() => {
-    const onScroll = () => setNavScrolled(window.scrollY > 8);
-    document.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => document.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setCtaOpen(false); setMobileNavOpen(false); }
+      if (e.key === "Escape") { setCtaOpen(false); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -157,10 +150,6 @@ export default function PricingPage() {
     ...btnBase, background: "var(--ink)", color: "#fff", borderColor: "var(--ink)",
     boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(15,17,21,0.18)",
   };
-  const btnGhost: React.CSSProperties = {
-    ...btnBase, background: "transparent", color: "var(--ink)", borderColor: "var(--line)",
-  };
-  const btnSm: React.CSSProperties = { height: 36, padding: "0 14px", fontSize: 13.5 };
 
   const faqs = [
     {
@@ -214,80 +203,9 @@ export default function PricingPage() {
   ];
 
   return (
-    <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
-
-      {/* ── NAV ── */}
-      <div style={{
-        position: "sticky", top: 0, zIndex: 50,
-        backdropFilter: "blur(14px)",
-        background: "color-mix(in oklab, var(--bg) 78%, transparent)",
-        borderBottom: navScrolled ? "1px solid var(--line)" : "1px solid transparent",
-        transition: "border-color .2s ease",
-      }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div style={{ height: 64, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
-            <a href="/" style={{ display: "flex", alignItems: "center", gap: 10 }} aria-label="YAHSHUA One home">
-              <Image src="/logo.jpg" alt="YAHSHUA One" width={28} height={28} style={{ borderRadius: 8, objectFit: "cover", flexShrink: 0 }} priority />
-              <span style={{ fontWeight: 600, letterSpacing: "-0.02em", fontSize: 16 }}>
-                YAHSHUA <span style={{ color: "var(--muted)", fontWeight: 400 }}>One</span>
-              </span>
-            </a>
-
-            <nav className="nav-links" aria-label="Primary">
-              {[
-                { label: "Platform",     href: "/#platform" },
-                { label: "Modules",      href: "/#modules" },
-                { label: "Intelligence", href: "/#intelligence" },
-                { label: "Pricing",      href: "/pricing" },
-                { label: "Support",      href: "/support" },
-                { label: "What's New",   href: "/updates" },
-              ].map((link) => (
-                <a key={link.label} href={link.href} style={{
-                  padding: "8px 12px", borderRadius: 8, fontSize: 14,
-                  color: link.href === "/pricing" ? "var(--ink)" : "var(--ink-2)",
-                  fontWeight: link.href === "/pricing" ? 500 : 400,
-                  transition: "background .15s ease",
-                }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-
-            <div className="nav-cta">
-              <a href="https://app.yahshua.one/" style={{ ...btnGhost, ...btnSm }}>Sign in</a>
-              <button onClick={() => setCtaOpen(true)} style={{ ...btnPrimary, ...btnSm }}>
-                Book a Demo <Arrow />
-              </button>
-            </div>
-            <button className="nav-burger" onClick={() => setMobileNavOpen(v => !v)} aria-label="Toggle menu" aria-expanded={mobileNavOpen}>
-              {mobileNavOpen
-                ? <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-                : <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 6H17M3 10H17M3 14H17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-              }
-            </button>
-          </div>
-          <div className={`mobile-menu${mobileNavOpen ? " open" : ""}`}>
-            {[
-              { label: "Platform",     href: "/#platform" },
-              { label: "Modules",      href: "/#modules" },
-              { label: "Intelligence", href: "/#intelligence" },
-              { label: "Pricing",      href: "/pricing" },
-              { label: "Support",      href: "/support" },
-              { label: "What's New",   href: "/updates" },
-              { label: "Payroll",      href: "/payroll" },
-            ].map((link) => (
-              <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)}>{link.label}</a>
-            ))}
-            <hr />
-            <div className="mobile-menu__ctas">
-              <a href="https://app.yahshua.one/" style={{ ...btnGhost, ...btnSm }}>Sign in</a>
-              <button onClick={() => { setCtaOpen(true); setMobileNavOpen(false); }} style={{ ...btnPrimary, ...btnSm }}>Book a Free Demo <Arrow /></button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <>
+    <SiteNav activePath="/pricing" onGetStarted={() => setCtaOpen(true)} />
+    <div className="legacy" style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
 
       {/* ── HERO ── */}
       <section className="section-pad-lg" style={{ textAlign: "center", borderBottom: "1px solid var(--line)" }}>
@@ -430,9 +348,9 @@ export default function PricingPage() {
                 </div>
                 <div style={{ textAlign: "center", color: "var(--muted)", fontSize: 13, marginTop: 8 }}>
                   Comparing prices?{" "}
-                  <a href="/blog/payroll-software-cost-by-headcount-philippines" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>
+                  <Link href="/blog/payroll-software-cost-by-headcount-philippines" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>
                     See what payroll software costs at 10 to 500 employees.
-                  </a>
+                  </Link>
                 </div>
               </div>
             </Reveal>
@@ -613,32 +531,6 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* ── FOOTER ── */}
-      <footer style={{ padding: "40px 0", borderTop: "1px solid var(--line)", color: "var(--muted)", fontSize: 14 }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-          <a href="/" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Image src="/logo.jpg" alt="YAHSHUA One" width={24} height={24} style={{ borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
-            <span style={{ fontWeight: 600, fontSize: 14, color: "var(--ink)" }}>YAHSHUA One</span>
-          </a>
-          <nav style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-            {[
-              { label: "Home",     href: "/" },
-              { label: "Payroll",  href: "/payroll" },
-              { label: "Support",  href: "/support" },
-              { label: "Updates",  href: "/updates" },
-              { label: "Pricing",  href: "/pricing" },
-            ].map((link) => (
-              <a key={link.label} href={link.href}
-                style={{ color: "var(--muted)", transition: "color .15s ease" }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ink)")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--muted)")}>
-                {link.label}
-              </a>
-            ))}
-          </nav>
-          <span style={{ fontSize: 13 }}>© 2026 The ABBA Initiative (OPC). All rights reserved.</span>
-        </div>
-      </footer>
 
       {/* ── GET STARTED MODAL ── */}
       {ctaOpen && (
@@ -711,5 +603,7 @@ export default function PricingPage() {
         </div>
       )}
     </div>
+    <SiteFooter />
+    </>
   );
 }

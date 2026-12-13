@@ -2,7 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
+import SiteNav from "../components/SiteNav";
+import SiteFooter from "../components/SiteFooter";
 
 /* ── Intersection observer ── */
 function useInView<T extends Element = HTMLDivElement>(threshold = 0.12) {
@@ -407,11 +410,8 @@ const GUIDES = [
    PAGE
 ══════════════════════════════════════════════════════════ */
 export default function PayrollPage() {
-  const [navScrolled, setNavScrolled] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
   const [ctaOpen, setCtaOpen] = useState(false);
-  const [appsOpen, setAppsOpen] = useState(false);
   const modalVideoRef = useRef<HTMLVideoElement>(null);
 
   // Demo box: count how it is opened, and how often it is closed without a choice.
@@ -471,7 +471,7 @@ export default function PayrollPage() {
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const showSticky = isMobile && pastHero && !nearEnd && !ctaOpen && !mobileNavOpen && !videoOpen;
+  const showSticky = isMobile && pastHero && !nearEnd && !ctaOpen && !videoOpen;
   useEffect(() => {
     if (showSticky && !stickyShownSent.current) {
       stickyShownSent.current = true;
@@ -479,12 +479,6 @@ export default function PayrollPage() {
     }
   }, [showSticky, stickyVariant]);
 
-  useEffect(() => {
-    const onScroll = () => setNavScrolled(window.scrollY > 8);
-    document.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => document.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setVideoOpen(false); setCtaOpen(false); } };
@@ -529,112 +523,9 @@ export default function PayrollPage() {
   };
 
   return (
-    <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
-
-      {/* ── NAV ── */}
-      <div className="nav-wide" style={{
-        position: "sticky", top: 0, zIndex: 50,
-        backdropFilter: "blur(14px)",
-        background: "color-mix(in oklab, var(--bg) 78%, transparent)",
-        borderBottom: navScrolled ? "1px solid var(--line)" : "1px solid transparent",
-        transition: "border-color .2s ease",
-      }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div style={{ height: 64, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
-            <a href="/" style={{ display: "flex", alignItems: "center", gap: 10 }} aria-label="YAHSHUA One home">
-              <Image src="/logo.jpg" alt="YAHSHUA One" width={28} height={28} style={{ borderRadius: 8, objectFit: "cover", flexShrink: 0 }} priority />
-              <span style={{ fontWeight: 600, letterSpacing: "-0.02em", fontSize: 16 }}>
-                YAHSHUA <span style={{ color: "var(--muted)", fontWeight: 400 }}>One</span>
-              </span>
-              <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: "var(--accent-50)", color: "var(--accent-2)", fontFamily: "var(--font-geist-mono, monospace)", letterSpacing: "0.04em", fontWeight: 500, marginLeft: 2 }}>Payroll</span>
-            </a>
-            <nav className="nav-links" aria-label="Primary">
-              {[
-                { label: "Features",       href: "#features"   },
-                { label: "Compliance",     href: "#compliance" },
-                { label: "Pricing",        href: "/pricing"    },
-                { label: "FAQ",            href: "#faq"        },
-                { label: "Support",        href: "/support"    },
-                { label: "← All modules", href: "/#modules"   },
-              ].map((link) => (
-                <a key={link.label} href={link.href}
-                  style={{ padding: "8px 12px", borderRadius: 8, fontSize: 14, color: "var(--ink-2)", transition: "background .15s ease" }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                  {link.label}
-                </a>
-              ))}
-              <div style={{ position: "relative" }}
-                onMouseEnter={() => setAppsOpen(true)}
-                onMouseLeave={() => setAppsOpen(false)}>
-                <button style={{
-                  display: "flex", alignItems: "center", gap: 5,
-                  padding: "8px 12px", borderRadius: 8, fontSize: 14, color: "var(--ink-2)",
-                  background: appsOpen ? "var(--bg-tint)" : "transparent",
-                  border: "none", cursor: "pointer", fontFamily: "inherit",
-                  transition: "background .15s ease",
-                }}>
-                  Apps
-                  <svg width="11" height="11" viewBox="0 0 11 11" fill="none" style={{ transition: "transform .15s ease", transform: appsOpen ? "rotate(180deg)" : "rotate(0deg)", opacity: 0.6 }}>
-                    <path d="M2 4L5.5 7.5L9 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-                {appsOpen && (
-                  <div style={{
-                    position: "absolute", top: "calc(100% + 6px)", left: "50%", transform: "translateX(-50%)",
-                    background: "var(--bg)", border: "1px solid var(--line)",
-                    borderRadius: 12, padding: 6, minWidth: 220,
-                    boxShadow: "0 8px 24px rgba(0,0,0,0.10)",
-                    zIndex: 100,
-                  }}>
-                    <a href="/payroll" style={{
-                      display: "flex", alignItems: "center", gap: 10,
-                      padding: "10px 12px", borderRadius: 8,
-                      color: "var(--ink)", textDecoration: "none", fontSize: 14,
-                      transition: "background .15s ease",
-                    }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                      <Image src="/logo.jpg" alt="" width={22} height={22} style={{ borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
-                      <div>
-                        <div style={{ fontWeight: 500, fontSize: 13, lineHeight: 1.3 }}>YAHSHUA One Payroll</div>
-                        <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>Automated payroll & compliance</div>
-                      </div>
-                    </a>
-                  </div>
-                )}
-              </div>
-            </nav>
-            <div className="nav-cta">
-              <a href="https://app.yahshua.one/" style={{ ...btnGhost, ...btnSm }}>Sign in</a>
-              <button onClick={() => openDemo("header")} style={{ ...btnPrimary, ...btnSm }}>Book a Demo <Arrow /></button>
-            </div>
-            <button className="nav-burger" onClick={() => setMobileNavOpen(v => !v)} aria-label="Toggle menu" aria-expanded={mobileNavOpen}>
-              {mobileNavOpen
-                ? <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-                : <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 6H17M3 10H17M3 14H17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-              }
-            </button>
-          </div>
-          <div className={`mobile-menu${mobileNavOpen ? " open" : ""}`}>
-            {[
-              { label: "Features",       href: "#features"   },
-              { label: "Compliance",     href: "#compliance" },
-              { label: "Pricing",        href: "/pricing"    },
-              { label: "FAQ",            href: "#faq"        },
-              { label: "Support",        href: "/support"    },
-              { label: "← All modules", href: "/#modules"   },
-            ].map((link) => (
-              <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)}>{link.label}</a>
-            ))}
-            <hr />
-            <div className="mobile-menu__ctas">
-              <a href="https://app.yahshua.one/" style={{ ...btnGhost, ...btnSm }}>Sign in</a>
-              <button onClick={() => openDemo("mobile menu")} style={{ ...btnPrimary, ...btnSm }}>Book a Free Demo <Arrow /></button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <>
+    <SiteNav activePath="/payroll" onGetStarted={() => openDemo("header")} />
+    <div className="legacy" style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
 
       {/* ── HERO (dark) ── */}
       <div style={{ background: "var(--ink)", color: "#F7F6F1" }}>
@@ -766,7 +657,7 @@ export default function PayrollPage() {
 
       {/* ── SHOWCASE ── */}
       <div id="features">
-        {SHOWCASE.map((feat, i) => {
+        {SHOWCASE.map((feat) => {
           const d = feat.dark;
           return (
             <section
@@ -1280,9 +1171,9 @@ export default function PayrollPage() {
           </div>
           <p style={{ marginTop: 32, fontSize: 14, color: "var(--muted)" }}>
             Still comparing your options? Read our{" "}
-            <a href="/blog/payroll-software-philippines-buying-guide" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>
+            <Link href="/blog/payroll-software-philippines-buying-guide" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>
               guide to choosing payroll software in the Philippines
-            </a>
+            </Link>
             , including real published pricing from other vendors.
           </p>
         </div>
@@ -1304,9 +1195,9 @@ export default function PayrollPage() {
                 <button onClick={() => openDemo("closing section")} style={{ ...btnBase, background: "#fff", color: "var(--ink)", borderColor: "#fff", boxShadow: "0 1px 2px rgba(0,0,0,0.12)" }}>
                   Book a Free Demo <Arrow />
                 </button>
-                <a href="/" style={{ ...btnBase, background: "transparent", color: "#fff", borderColor: "oklch(0.35 0.02 250)" }}>
+                <Link href="/" style={{ ...btnBase, background: "transparent", color: "#fff", borderColor: "oklch(0.35 0.02 250)" }}>
                   See all modules
-                </a>
+                </Link>
               </div>
               <div style={{ display: "flex", justifyContent: "center", gap: 20, marginTop: 32, flexWrap: "wrap" }}>
                 {["SSS compliant", "BIR-ready", "PhilHealth", "Pag-IBIG"].map((badge) => (
@@ -1320,26 +1211,6 @@ export default function PayrollPage() {
         </div>
       </section>
 
-      {/* ── FOOTER ── */}
-      <footer style={{ padding: "40px 0", borderTop: "1px solid var(--line)", color: "var(--muted)", fontSize: 14 }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-          <a href="/" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Image src="/logo.jpg" alt="YAHSHUA One" width={24} height={24} style={{ borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
-            <span style={{ fontWeight: 600, fontSize: 14, color: "var(--ink)" }}>YAHSHUA One</span>
-          </a>
-          <nav style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-            {[{ label: "Home", href: "/" }, { label: "Modules", href: "/#modules" }, { label: "Support", href: "/support" }, { label: "Updates", href: "/updates" }, { label: "Pricing", href: "/pricing" }].map((link) => (
-              <a key={link.label} href={link.href}
-                style={{ color: "var(--muted)", transition: "color .15s ease" }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ink)")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--muted)")}>
-                {link.label}
-              </a>
-            ))}
-          </nav>
-          <span style={{ fontSize: 13, color: "var(--soft)" }}>© 2026 The ABBA Initiative (OPC). All rights reserved.</span>
-        </div>
-      </footer>
 
       {/* ── VIDEO MODAL ── */}
       {videoOpen && (
@@ -1518,5 +1389,7 @@ export default function PayrollPage() {
         </div>
       )}
     </div>
+    <SiteFooter />
+    </>
   );
 }

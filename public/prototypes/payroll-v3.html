@@ -1,0 +1,1669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>YAHSHUA One Payroll — prototype v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #FAFAF7; --ink: #14161A; --ink-2: #2A2D33; --muted: #6B6F77; --soft: #9CA0A8;
+    --line: #E7E5DE; --line-2: #EFEDE6; --pill: #F3F2EC; --pill-hover: #E7E5DE; --panel: #FFFFFF;
+    --ok: #2E9E5B; --warn: #D9730D; --warn-bg: #FBF3EA;
+    /* logo blues, deep to light */
+    --y-900: #0A4FB8; --y-700: #0A6FE0; --y-500: #1E8BFF; --y-400: #3AA8FF; --y-300: #0FB5F5; --y-200: #1EE0F0; --y-100: #6EE8EE; --y-50: #EAF6FF;
+    --blue: var(--y-500);
+    --brand-grad: linear-gradient(160deg, #1E8BFF 0%, #0FB5F5 55%, #6EE8EE 100%);
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { overflow-x: clip; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; line-height: 1.5; font-feature-settings: "cv11", "ss01"; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1272px; margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 640px) { .wrap { padding: 0 16px; } }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.035em; text-wrap: balance; }
+  .h-xl { font-size: clamp(44px, 6.4vw, 84px); font-weight: 700; line-height: 1.0; letter-spacing: -0.045em; }
+  .h-lg { font-size: clamp(34px, 4.6vw, 60px); font-weight: 700; line-height: 1.04; letter-spacing: -0.04em; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border-radius: 999px; font: 500 16px var(--sans); letter-spacing: -0.01em; cursor: pointer; border: 0; transition: background .15s, transform .15s; white-space: nowrap; }
+  .btn-black { background: var(--y-700); color: #fff; }
+  .btn-black:hover { background: var(--y-900); }
+  .btn-gray { background: var(--pill); color: var(--ink); }
+  .btn-gray:hover { background: var(--pill-hover); }
+  .proto-flag { position: fixed; bottom: 16px; left: 16px; z-index: 60; font: 500 11px var(--sans); background: rgba(255,255,255,.92); border: 1px solid var(--line); color: var(--muted); padding: 6px 10px; border-radius: 999px; }
+
+  /* ── painterly panels ── */
+  .paint { position: relative; overflow: hidden; border-radius: 18px; isolation: isolate; }
+  .paint > svg.art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+
+  /* ── NAV ── */
+  nav.top { position: sticky; top: 0; z-index: 50; background: rgba(250,250,247,.94); backdrop-filter: blur(10px); }
+  nav.top .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; font-size: 15px; }
+  .nav-left, .nav-right { display: flex; align-items: center; gap: 30px; }
+  .nav-right { justify-content: flex-end; gap: 26px; }
+  .nav-left a:hover, .nav-right a:not(.btn):hover { color: var(--muted); }
+  .mark { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -0.03em; font-size: 17px; }
+  .mark img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+  .mark .prod { font-weight: 400; color: var(--muted); }
+  .mark { white-space: nowrap; }
+  @media (max-width: 480px), (min-width: 921px) and (max-width: 1120px) { nav.top .mark .prod { display: none; } }
+  nav.top .btn { height: 34px; padding: 0 14px; font-size: 15px; }
+  @media (max-width: 920px) {
+    nav.top .wrap { grid-template-columns: auto 1fr; }
+    .nav-left { display: none; }
+    .nav-right a:not(.btn) { display: none; }
+  }
+
+  /* ── HERO ── */
+  .hero { text-align: center; padding: 80px 0 0; }
+  .hero p.sub { font-size: 19px; color: var(--muted); margin: 20px auto 30px; max-width: 620px; letter-spacing: -0.01em; }
+  .cta { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  /* people in the wild, floating around the headline */
+  .hero-top { position: relative; padding: 24px 0 8px; }
+  .hero-copy { position: relative; z-index: 2; max-width: 660px; margin: 0 auto; }
+  .ppl { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .pp { position: absolute; width: var(--w, 168px); margin: 0; text-align: left; transform: rotate(var(--r, 0deg)); animation: drift 9s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .pp .ph { position: relative; background: #fff; padding: 5px; border-radius: 16px; box-shadow: 0 1px 2px rgba(20,22,26,.06), 0 14px 34px -12px rgba(20,22,26,.28); }
+  .pp img { display: block; width: 100%; aspect-ratio: var(--ar, 4 / 5); object-fit: cover; border-radius: 12px; }
+  .pp figcaption { font-size: 12px; color: var(--soft); margin: 8px 0 0 6px; letter-spacing: -0.005em; }
+  .pp .chip { position: absolute; left: -14px; bottom: 16px; display: flex; align-items: center; gap: 6px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; padding: 6px 10px 6px 7px; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 18px -6px rgba(20,22,26,.3); }
+  .pp .chip.r { left: auto; right: -14px; }
+  .pp .chip i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #fff; background: var(--y-500); }
+  .pp .chip i.ok { background: #1F9D55; }
+  @keyframes drift { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+  .pp.l1 { left: 0; top: -40px; --w: 176px; --r: -4deg; }
+  .pp.l2 { left: 120px; top: 250px; --w: 120px; --r: 3deg; --ar: 1 / 1; --d: -3s; }
+  .pp.l3 { left: -10px; top: 450px; --w: 150px; --r: -2deg; --ar: 4 / 3; --d: -6s; }
+  .pp.r1 { right: 10px; top: -30px; --w: 168px; --r: 4deg; --ar: 4 / 3; --d: -2s; }
+  .pp.r2 { right: 128px; top: 215px; --w: 120px; --r: -3deg; --d: -5s; }
+  .pp.r3 { right: -6px; top: 330px; --w: 156px; --r: 2deg; --ar: 1 / 1; --d: -7s; }
+  .hero-top { min-height: 600px; }
+  .ppl-row { display: none; }
+  @media (max-width: 1240px) {
+    .hero-top { min-height: 0; }
+    .ppl { display: none; }
+    .ppl-row { display: flex; gap: 14px; justify-content: center; margin: 44px -32px 0; padding: 10px 16px 34px; overflow-x: auto; scrollbar-width: none; }
+    .ppl-row::-webkit-scrollbar { display: none; }
+    .ppl-row .pp { position: relative; flex: 0 0 auto; --w: 150px; animation: none; }
+    .ppl-row .pp:nth-child(odd) { --r: -2deg; } .ppl-row .pp:nth-child(even) { --r: 2deg; margin-top: 18px; }
+    .ppl-row .pp img { aspect-ratio: 4 / 5; }
+    .ppl-row .pp .chip { left: 8px; right: auto; bottom: 10px; font-size: 11px; }
+  }
+  @media (max-width: 900px) { .ppl-row { justify-content: flex-start; } }
+  @media (max-width: 640px) { .ppl-row { margin: 36px -16px 0; } .ppl-row .pp { --w: 132px; } }
+  .hero-stage { margin-top: 60px; aspect-ratio: 1252 / 780; display: grid; place-items: center; padding: 34px 8.5% 72px; }
+  @media (max-width: 760px) { .hero-stage { aspect-ratio: auto; padding: 18px 12px 70px; } }
+
+  /* app window mock */
+  .win { width: 100%; height: 100%; background: #fff; border-radius: 10px; box-shadow: 0 30px 80px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.06); overflow: hidden; display: flex; flex-direction: column; text-align: left; font-size: 13px; position: relative; }
+  .win-bar { height: 36px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 12px; background: #F7F7F5; border-bottom: 1px solid var(--line-2); color: var(--muted); font-size: 12.5px; }
+  .win-bar .dots { display: flex; gap: 6px; }
+  .win-bar .dots i { width: 11px; height: 11px; border-radius: 50%; background: #E3E2DE; }
+  .win-bar .tab { background: #fff; border: 1px solid var(--line); border-bottom: 0; border-radius: 7px 7px 0 0; padding: 6px 14px; align-self: flex-end; color: var(--ink); font-weight: 500; }
+  .win-main { flex: 1; display: grid; grid-template-columns: 210px 1fr; min-height: 0; }
+  .side { background: #F9F9F8; border-right: 1px solid var(--line-2); padding: 14px 10px; color: var(--ink-2); display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+  .side .co { display: flex; align-items: center; gap: 8px; font-weight: 600; padding: 4px 8px 12px; }
+  .side .co b { width: 22px; height: 22px; border-radius: 6px; background: #E8B04B; color: #fff; display: grid; place-items: center; font-size: 11px; }
+  .side .grp { font-size: 11px; color: var(--soft); padding: 12px 8px 4px; font-weight: 500; }
+  .side a { padding: 5px 8px; border-radius: 6px; display: flex; gap: 8px; align-items: center; }
+  .side a.on { background: #EFEEEB; font-weight: 500; }
+  .side a span { width: 14px; text-align: center; color: var(--muted); font-size: 12px; }
+  .page { padding: 26px 32px; overflow: hidden; }
+  .page .crumbs { color: var(--soft); font-size: 12px; margin-bottom: 10px; }
+  .page h4 { margin: 0; font-size: 26px; letter-spacing: -0.03em; font-weight: 700; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tag { font: 500 11.5px var(--sans); padding: 2px 8px; border-radius: 5px; letter-spacing: 0; }
+  .tag.draft { background: #FBECDD; color: #A2560E; }
+  .tag.ok { background: #DDEFE4; color: #1D6B3D; }
+  .tag.warn { background: #FBECDD; color: #A2560E; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 18px; }
+  .stats div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .stats small { display: block; color: var(--muted); font-size: 11.5px; }
+  .stats strong { font-size: 16px; letter-spacing: -0.02em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+  .tbl th { text-align: right; font-weight: 500; color: var(--soft); font-size: 11.5px; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  .tbl td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line-2); white-space: nowrap; color: var(--ink-2); }
+  .tbl th:first-child, .tbl td:first-child { text-align: left; }
+  .tbl td:first-child { color: var(--ink); font-weight: 500; }
+  .tbl td.net { color: var(--ink); font-weight: 600; }
+  .tbl tr.flag td:first-child::after { content: "No log Nov 7"; margin-left: 8px; font: 500 10.5px var(--sans); background: #FBECDD; color: #A2560E; padding: 1px 6px; border-radius: 4px; }
+  .more { color: var(--soft); font-size: 12px; padding-top: 8px; }
+  @media (max-width: 980px) { .hide-md { display: none; } }
+  @media (max-width: 760px) {
+    .win-main { grid-template-columns: 1fr; }
+    .side { display: none; }
+    .page { padding: 18px 14px; }
+    .page h4 { font-size: 20px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .hide-sm { display: none; }
+    .tbl th, .tbl td { padding: 7px 4px; }
+    .tbl tr.flag td:first-child::after { content: "No log"; margin-left: 6px; }
+  }
+
+  /* chat bubble overlay */
+  .bubble-ai { position: absolute; right: 22px; bottom: 22px; width: min(340px, 80%); background: #fff; border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.05); padding: 14px 16px; font-size: 13.5px; color: var(--ink-2); opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+  .bubble-ai.on { opacity: 1; transform: none; }
+  .bubble-ai .who { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); margin-bottom: 6px; font-size: 13px; }
+  .bubble-ai .who i { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font: 700 11px var(--sans); font-style: normal; color: #fff; background: #C96442; }
+  .bubble-ai .who small { color: var(--soft); font-weight: 400; margin-left: auto; }
+  .bubble-ai .asked { color: var(--muted); font-size: 12.5px; background: #F3F2EF; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+  @media (max-width: 760px) { .bubble-ai { position: relative; right: auto; bottom: auto; width: auto; margin: 0 12px 12px; } }
+
+  /* dock */
+  .dock { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 10px; padding: 9px; background: rgba(255,255,255,.6); backdrop-filter: blur(14px); border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.18), inset 0 0 0 1px rgba(255,255,255,.6); z-index: 2; }
+  .app-ic { width: 52px; height: 52px; border-radius: 13px; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.12); position: relative; cursor: default; }
+  .app-ic b { font: 700 17px var(--sans); letter-spacing: -0.03em; }
+  .app-ic::after { content: attr(data-name); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.78); color: #fff; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .app-ic:hover::after { opacity: 1; }
+  .app-ic.y1 { overflow: hidden; }
+  .app-ic.y1 img { width: 100%; height: 100%; object-fit: cover; }
+  .app-ic.cl { background: #D97757; color: #fff; }
+  .app-ic.gp { background: #0D0D0D; color: #fff; }
+  .app-ic.th { background: var(--brand-grad); color: #fff; }
+  .app-ic.mb { background: #fff; }
+  .app-ic.xl { background: #1F7A4D; color: #fff; }
+  .dock .sep { width: 1px; background: rgba(0,0,0,.12); margin: 6px 2px; }
+  @media (max-width: 760px) { .app-ic { width: 40px; height: 40px; border-radius: 10px; } .app-ic b { font-size: 14px; } .dock { gap: 7px; padding: 7px; bottom: 14px; } }
+
+
+  /* ── live demo in the hero ── */
+  .hero-stage { aspect-ratio: auto; display: block; position: relative; padding: 44px 6% 100px; }
+  .demo { height: 640px; }
+  .demo .win-bar { gap: 10px; height: 40px; }
+  .dtabs { display: flex; gap: 2px; align-self: flex-end; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .dtabs::-webkit-scrollbar { display: none; }
+  .dtab { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 7px; padding: 7px 14px 8px; border-radius: 8px 8px 0 0; color: var(--muted); font-weight: 500; font-size: 12.5px; white-space: nowrap; border: 1px solid transparent; border-bottom: 0; }
+  .dtab img { width: 14px; height: 14px; border-radius: 4px; object-fit: cover; }
+  .dtab .k { width: 14px; height: 14px; border-radius: 4px; background: var(--y-700); color: #fff; display: grid; place-items: center; font-size: 9px; }
+  .dtab[aria-selected="true"] { background: #fff; border-color: var(--line); color: var(--ink); }
+  .dtab:hover:not([aria-selected="true"]) { background: #EFEEEA; color: var(--ink-2); }
+  .dlive { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .dlive i { width: 7px; height: 7px; border-radius: 50%; background: #1F9D55; box-shadow: 0 0 0 3px rgba(31,157,85,.15); }
+  .dlive button { all: unset; cursor: pointer; color: var(--soft); margin-left: 8px; }
+  .dlive button:hover { color: var(--ink); }
+  .pane { flex: 1; min-height: 0; display: none; }
+  .pane.on { display: flex; flex-direction: column; }
+  .pane .win-main { flex: 1; }
+  .demo .page { overflow-y: auto; overscroll-behavior: contain; }
+  .side button.nv { all: unset; box-sizing: border-box; cursor: pointer; padding: 6px 8px; border-radius: 6px; display: flex; gap: 8px; align-items: center; width: 100%; }
+  .side button.nv:hover { background: #F1F0EC; }
+  .side button.nv.on { background: #EAE9E4; font-weight: 500; color: var(--ink); }
+  .side button.nv span { width: 14px; text-align: center; color: var(--muted); font-size: 12px; }
+  .side button.nv.more { color: var(--muted); margin-top: 6px; }
+  .side .cnt { margin-left: auto; font-size: 10.5px; font-weight: 600; background: #FBECDD; color: #A2560E; border-radius: 999px; padding: 0 6px; }
+  .side .cnt:empty { display: none; }
+  .dbtn { all: unset; box-sizing: border-box; cursor: pointer; font-size: 12.5px; font-weight: 500; padding: 7px 12px; border-radius: 7px; background: var(--pill); color: var(--ink); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .dbtn:hover { background: var(--pill-hover); }
+  .dbtn.pri { background: var(--y-700); color: #fff; }
+  .dbtn.pri:hover { background: var(--y-900); }
+  .dbtn:disabled { opacity: .45; cursor: not-allowed; }
+  .demo :is(.dbtn, .dtab, .nv, .sw, .app, .key, button):focus-visible { outline: 2px solid var(--y-500); outline-offset: 2px; }
+  .ph-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .lede { color: var(--muted); font-size: 12.5px; margin: 6px 0 16px; max-width: 580px; line-height: 1.5; }
+  .steps li { display: flex; align-items: center; white-space: nowrap; }
+  .steps { list-style: none; padding: 0; margin: 12px 0 0; display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .steps li::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--soft); margin-right: 7px; vertical-align: 0; }
+  .steps li.done::before { background: #1F9D55; border-color: #1F9D55; }
+  .steps li.todo::before { background: #E08A1E; border-color: #E08A1E; }
+  .steps button { all: unset; cursor: pointer; color: #A2560E; text-decoration: underline; text-underline-offset: 2px; }
+  .nb { margin-left: 8px; font: 500 10.5px var(--sans); background: #FBECDD; color: #A2560E; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  .nb.ok { background: #DDEFE4; color: #1D6B3D; }
+  .nb.gray { background: #EFEEEA; color: var(--muted); }
+  .note { border-radius: 9px; padding: 10px 12px; font-size: 12.5px; margin-top: 14px; display: flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; background: #FBF3E8; color: #7A4A12; line-height: 1.45; }
+  .note.blue { background: var(--y-50); color: #0A4A93; }
+  .note .grow { flex: 1; min-width: 220px; }
+  .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .cardx { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
+  .cardx strong { display: block; color: var(--ink); font-size: 15px; font-weight: 600; margin-top: 2px; letter-spacing: -0.01em; }
+  .cardx .dbtn { margin-top: 8px; font-size: 12px; padding: 5px 10px; }
+  .tbl th.l, .tbl td.l { text-align: left; }
+  .tbl tr.click { cursor: pointer; }
+  .tbl tr.click:hover td { background: #FAFAF8; }
+  .tbl tr.x > td { background: #FAFAF8; white-space: normal; text-align: left; padding: 10px 12px 14px; }
+  .tbl tfoot td { font-weight: 600; color: var(--ink); border-bottom: 0; }
+  .tl { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; font-size: 12px; margin: 2px 0 10px; color: var(--ink-2); }
+  .tl .bad { color: #A2560E; font-weight: 500; }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 18px; font-size: 12px; }
+  .kv small { display: block; color: var(--soft); font-size: 11px; }
+  .search { all: unset; box-sizing: border-box; width: min(280px, 100%); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; margin-bottom: 10px; }
+  .search:focus { border-color: var(--y-500); }
+  .masked { color: var(--soft); letter-spacing: 2px; }
+
+  .rep { display: grid; grid-template-columns: 190px 1fr; gap: 20px; }
+  .rep-list { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
+  .rep-list small { color: var(--soft); font-size: 11px; padding: 0 8px 4px; }
+  .rep-list button { all: unset; cursor: pointer; padding: 6px 8px; border-radius: 6px; color: var(--ink-2); }
+  .rep-list button:hover, .rep-list button.on { background: #F1F0EC; color: var(--ink); }
+  .ask { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 5px 5px 5px 12px; background: #fff; }
+  .ask:focus-within { border-color: var(--y-500); }
+  .ask input { all: unset; flex: 1; min-width: 0; font-size: 13px; }
+  .ask .spark { color: var(--y-500); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+  .chips button { all: unset; cursor: pointer; font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); background: #fff; }
+  .chips button:hover { background: var(--pill); }
+  .result { border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .result h6 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+  .result .sub6 { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .bars { display: grid; gap: 10px; font-size: 12px; }
+  .bars > div { display: grid; grid-template-columns: 84px 1fr 96px; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; }
+  .bars b { font-weight: 600; text-align: right; }
+  .bars .tr { display: grid; gap: 3px; }
+  .bars .bar { height: 10px; border-radius: 4px; background: var(--y-500); }
+  .bars .bar.prev { height: 5px; background: #C9DEF7; }
+  .legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-top: 10px; }
+  .legend i { display: inline-block; width: 10px; height: 6px; border-radius: 2px; margin-right: 5px; background: var(--y-500); }
+  .legend i.prev { background: #C9DEF7; }
+
+  .sw { all: unset; cursor: pointer; display: inline-block; width: 30px; height: 18px; border-radius: 999px; background: #DAD8D2; position: relative; transition: background .15s; vertical-align: middle; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .sw[aria-pressed="true"] { background: var(--y-500); }
+  .sw[aria-pressed="true"]::after { left: 14px; }
+  .sw:disabled { opacity: .5; cursor: not-allowed; }
+  .tbl td .rs { display: block; font-size: 11px; color: var(--soft); font-weight: 400; }
+  .tbl.perm td, .tbl.perm th { text-align: center; }
+
+  .hb { display: grid; grid-template-columns: 160px 1fr; gap: 22px; }
+  .hb nav { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
+  .hb nav button { all: unset; cursor: pointer; padding: 6px 8px; border-radius: 6px; color: var(--ink-2); }
+  .hb nav button:hover, .hb nav button.on { background: #F1F0EC; color: var(--ink); }
+  .hb article h6 { margin: 0 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+  .hb article p, .hb article li { font-size: 13px; line-height: 1.6; color: var(--ink-2); margin: 0 0 8px; }
+  .hb article ul { padding-left: 18px; margin: 0 0 8px; }
+  .src { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .src span { font-size: 11px; color: #0A4A93; background: var(--y-50); padding: 2px 8px; border-radius: 999px; }
+
+  .theo { display: flex; flex-direction: column; min-height: 100%; }
+  .chat { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 4px 0 14px; }
+  .msg { max-width: 86%; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  .msg.me { align-self: flex-end; background: var(--y-50); color: var(--ink); border-bottom-right-radius: 4px; }
+  .msg.th { align-self: flex-start; background: #F5F4F0; border-bottom-left-radius: 4px; }
+  .msg.th .who { font-weight: 600; font-size: 12px; color: var(--y-700); margin-bottom: 3px; }
+  .msg b { color: var(--ink); }
+  .typing span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--soft); margin-right: 3px; animation: blink 1s infinite; }
+  .typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+  .theo-foot { position: sticky; bottom: -26px; background: #fff; padding: 8px 0 26px; margin-bottom: -26px; }
+  .theo-foot .chips { margin: 0 0 8px; }
+
+  .home { flex: 1; overflow-y: auto; padding: 0 0 28px; background: linear-gradient(180deg, #F3F8FF 0%, #fff 220px); }
+  .home-hd { display: flex; align-items: center; gap: 10px; padding: 12px 28px; border-bottom: 1px solid var(--line-2); background: rgba(255,255,255,.7); font-size: 12.5px; }
+  .home-hd img { width: 22px; height: 22px; border-radius: 6px; }
+  .home-hd .co2 { color: var(--muted); }
+  .home-hd .av { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; background: #E8B04B; color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+  .home-in { padding: 26px 28px 0; }
+  .home h3 { margin: 0; font-size: 26px; letter-spacing: -0.03em; font-weight: 700; }
+  .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .app { all: unset; box-sizing: border-box; cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; transition: box-shadow .15s, transform .15s; }
+  .app:hover { box-shadow: 0 8px 22px -10px rgba(20,22,26,.25); transform: translateY(-1px); }
+  .app .ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; margin-bottom: 6px; overflow: hidden; }
+  .app .ic img { width: 100%; height: 100%; object-fit: cover; }
+  .app b { font-size: 13.5px; font-weight: 600; }
+  .app small { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+  .home-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-top: 14px; }
+  .panel { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fff; }
+  .panel h6 { margin: 0 0 8px; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .todo { list-style: none; margin: 0; padding: 0; }
+  .todo li { border-top: 1px solid var(--line-2); }
+  .todo li:first-child { border-top: 0; }
+  .todo button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; gap: 10px; align-items: center; padding: 9px 0; font-size: 13px; }
+  .todo button:hover span { text-decoration: underline; }
+  .todo i { font-style: normal; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; background: #FBECDD; color: #A2560E; flex: none; }
+  .todo i.b { background: var(--y-50); color: var(--y-700); }
+  .todo em { margin-left: auto; font-style: normal; color: var(--soft); font-size: 12px; }
+  .panel.kio { background: linear-gradient(160deg, #0A6FE0, #0FB5F5); color: #fff; border: 0; }
+  .panel.kio h6 { color: rgba(255,255,255,.8); }
+  .panel.kio p { font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
+  .panel.kio .dbtn { background: #fff; color: var(--y-900); }
+
+  .kiosk { flex: 1; overflow-y: auto; background: linear-gradient(160deg, #0A4FB8 0%, #0A6FE0 45%, #0FB5F5 100%); display: grid; place-items: center; padding: 24px; }
+  .kbox { background: #fff; border-radius: 18px; width: min(680px, 100%); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0,0,0,.35); }
+  .kclock { background: #F4F8FE; padding: 28px; display: flex; flex-direction: column; justify-content: center; }
+  .kclock small { color: var(--muted); font-size: 12px; }
+  .kclock .t { font-size: 52px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; margin: 14px 0 4px; font-variant-numeric: tabular-nums; }
+  .kclock .d { color: var(--ink-2); font-size: 14px; }
+  .kclock p { color: var(--muted); font-size: 12.5px; margin: 18px 0 0; line-height: 1.5; }
+  .kpad { padding: 26px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .kpad > b { font-size: 15px; }
+  .pin-dots { display: flex; gap: 12px; }
+  .pin-dots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--soft); }
+  .pin-dots i.f { background: var(--ink); border-color: var(--ink); }
+  .pin-dots.err { animation: shake .4s; }
+  .pin-dots.err i { border-color: #C2410C; }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .keys { display: grid; grid-template-columns: repeat(3, 62px); gap: 9px; }
+  .key { all: unset; box-sizing: border-box; cursor: pointer; height: 48px; border-radius: 12px; background: var(--pill); text-align: center; line-height: 48px; font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .key:hover { background: var(--pill-hover); }
+  .key.sm { font-size: 12px; color: var(--muted); }
+  .kpad .hint { font-size: 12px; color: var(--muted); text-align: center; }
+  .kpad .hint b { color: var(--ink); }
+  .kdash { width: min(720px, 100%); background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.35); }
+  .kd-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .kd-hd small { color: var(--muted); font-size: 12px; }
+  .kd-hd h5 { margin: 2px 0 0; font-size: 22px; letter-spacing: -0.03em; }
+  .kd-hd span { color: var(--muted); font-size: 12.5px; }
+  .kgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kc { border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 12.5px; color: var(--ink-2); }
+  .kc h6 { margin: 0 0 6px; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .kc .big { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .kc .dbtn { margin-top: 10px; }
+  .kc .lines { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin-top: 10px; font-variant-numeric: tabular-nums; font-size: 12px; }
+  .kc .lines b { font-weight: 600; color: var(--ink); }
+  .kc select, .kc input { font: inherit; font-size: 12.5px; border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; background: #fff; color: var(--ink); }
+  .kc .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .kc .bal { display: flex; gap: 18px; }
+  .kc .bal b { display: block; font-size: 20px; color: var(--ink); }
+  .clockbtn { width: 100%; justify-content: center; padding: 12px; font-size: 14px; }
+
+  .dmodal { position: absolute; inset: 0; background: rgba(20,22,26,.38); display: none; place-items: center; z-index: 8; border-radius: 10px; }
+  .dmodal.on { display: grid; }
+  .dmodal .box { background: #fff; border-radius: 14px; padding: 22px; width: min(420px, 90%); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .dmodal h6 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.02em; }
+  .dmodal p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .dmodal ul { margin: 0 0 16px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .dmodal li { font-size: 12px; background: var(--pill); padding: 4px 10px; border-radius: 999px; }
+  .toast { position: absolute; left: 50%; bottom: 18px; transform: translate(-50%, 10px); background: #14161A; color: #fff; font-size: 12.5px; padding: 9px 14px; border-radius: 9px; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 9; width: max-content; max-width: 88%; text-align: center; line-height: 1.4; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  .hero-stage .bubble-ai { right: 7%; bottom: 104px; z-index: 4; }
+  .bubble-ai .x { all: unset; cursor: pointer; margin-left: 8px; color: var(--soft); font-size: 15px; line-height: 1; }
+  .bubble-ai:not(.on) { pointer-events: none; }
+  .dock button.app-ic { all: unset; box-sizing: border-box; width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.12); position: relative; cursor: pointer; transition: transform .15s; }
+  .dock button.app-ic:hover { transform: translateY(-3px); }
+  .dock button.app-ic.cl { background: #D97757; color: #fff; }
+  .dock button.app-ic.gp { background: #0D0D0D; color: #fff; }
+  .dock button.app-ic.th { background: var(--brand-grad); color: #fff; }
+  .dock button.app-ic.mb { background: #fff; }
+  .dock button.app-ic.y1 { overflow: hidden; background: #fff; }
+
+  @media (max-width: 1000px) {
+    .cards3 { grid-template-columns: 1fr 1fr; }
+    .apps { grid-template-columns: 1fr 1fr; }
+    .rep { grid-template-columns: 1fr; }
+    .rep-list { flex-direction: row; flex-wrap: wrap; }
+    .rep-list small { display: none; }
+  }
+  @media (max-width: 760px) {
+    .hero-stage { padding: 16px 10px 88px; }
+    .demo { height: 620px; }
+    .demo .side { display: flex; flex-direction: row; overflow-x: auto; padding: 6px 8px; gap: 2px; border-right: 0; border-bottom: 1px solid var(--line-2); scrollbar-width: none; flex: none; }
+    .demo .side::-webkit-scrollbar { display: none; }
+    .demo .side .co, .demo .side .grp { display: none; }
+    .demo .side button.nv { width: auto; white-space: nowrap; flex: none; font-size: 12.5px; }
+    .demo .side button.nv.more { margin-top: 0; }
+    .demo .win-main { grid-template-rows: auto 1fr; }
+    .dlive span { display: none; }
+    .cards3 { grid-template-columns: 1fr; }
+    .hb { grid-template-columns: 1fr; gap: 12px; }
+    .hb nav { flex-direction: row; flex-wrap: wrap; }
+    .home-hd { padding: 10px 14px; } .home-in { padding: 18px 14px 0; }
+    .home h3 { font-size: 21px; }
+    .home-grid { grid-template-columns: 1fr; }
+    .kiosk { padding: 12px; place-items: start center; }
+    .kbox { grid-template-columns: 1fr; }
+    .kclock { padding: 18px 20px; } .kclock .t { font-size: 38px; margin: 8px 0 2px; } .kclock p { display: none; }
+    .kgrid { grid-template-columns: 1fr; }
+    .kdash { padding: 16px; }
+    .theo-foot { bottom: -18px; padding-bottom: 18px; margin-bottom: -18px; }
+    .hero-stage .bubble-ai { position: absolute; left: 12px; right: 12px; bottom: 84px; width: auto; margin: 0; }
+    .dock button.app-ic { width: 40px; height: 40px; border-radius: 10px; }
+  }
+
+  /* ── SECTION 2: knows what your AI doesn't ── */
+  .knows { padding: 140px 0 40px; text-align: center; }
+  .orbit { position: relative; max-width: 900px; margin: 56px auto 0; display: grid; place-items: center; }
+  .card-doc { width: min(400px, 100%); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .card-doc .cover { height: 132px; border-radius: 0; }
+  .card-doc .body { padding: 20px 22px 22px; }
+  .card-doc h3 { font-size: 26px; letter-spacing: -0.03em; display: flex; gap: 10px; align-items: center; }
+  .card-doc .props { margin-top: 14px; display: grid; gap: 1px; font-size: 13.5px; }
+  .card-doc .props div { display: grid; grid-template-columns: 130px 1fr; padding: 6px 0; border-bottom: 1px solid var(--line-2); }
+  .card-doc .props span { color: var(--muted); }
+  .float-ic { position: absolute; }
+  .float-ic .app-ic { width: 58px; height: 58px; border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.04); animation: bob 6s ease-in-out infinite; }
+  .float-ic:nth-child(2n) .app-ic { animation-delay: -3s; }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  .chat-a { position: absolute; right: -8%; top: 24%; max-width: 280px; background: #fff; border-radius: 12px; padding: 11px 14px; font-size: 13.5px; box-shadow: 0 10px 30px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.05); text-align: left; display: flex; gap: 10px; align-items: flex-start; }
+  .chat-b { position: absolute; left: -12%; top: 56%; max-width: 300px; background: #F3F2EF; border-radius: 12px; padding: 11px 14px; font-size: 13.5px; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,.08); display: flex; gap: 10px; align-items: flex-start; }
+  .avatar { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 11px var(--sans); color: #fff; }
+  @media (max-width: 900px) {
+    .float-ic { display: none; }
+    .chat-a, .chat-b { position: static; max-width: none; width: min(400px, 100%); margin-top: 10px; }
+    .orbit { display: flex; flex-direction: column; align-items: center; }
+  }
+
+  /* real assistant logos */
+  .lg { width: 55%; height: 55%; display: block; }
+  .app-ic.cl, .dock button.app-ic.cl { background: #fff; color: #D97757; }
+  .app-ic.gp, .dock button.app-ic.gp { background: #0D0D0D; color: #fff; }
+  .lgcl, .lggp { display: grid !important; place-items: center; }
+  .lgcl { background: #FBF1EC !important; color: #D97757 !important; }
+  .lggp { background: #0D0D0D !important; color: #fff !important; }
+  .lgcl .lg, .lggp .lg { width: 68%; height: 68%; }
+
+  /* section 2: icons orbit the settings card */
+  .orbit { min-height: 560px; }
+  .ring { position: absolute; inset: 0; pointer-events: none; }
+  .ring .float-ic { position: absolute; left: 50%; top: 50%; margin: -29px 0 0 -29px; will-change: transform; pointer-events: auto; }
+  .ring .float-ic .app-ic { animation: none; }
+  .card-doc { position: relative; z-index: 2; }
+  .chat-a, .chat-b { z-index: 5; }
+  .card-doc .cd-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: linear-gradient(160deg, #0A6FE0, #0FB5F5); color: #fff; font-size: 13px; }
+  .card-doc .cd-bar img { width: 22px; height: 22px; border-radius: 6px; }
+  .card-doc .cd-bar span { opacity: .8; }
+  .card-doc .cd-bar em { margin-left: auto; font-style: normal; font-size: 12px; background: rgba(255,255,255,.18); padding: 2px 9px; border-radius: 999px; }
+  .card-doc .cd-crumb { color: var(--soft); font-size: 12px; margin-bottom: 8px; }
+  .card-doc .cd-co { width: 30px; height: 30px; border-radius: 8px; background: #E8B04B; color: #fff; display: grid; place-items: center; font-size: 13px; letter-spacing: 0; flex: none; }
+  .card-doc .cd-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  .card-doc .cd-foot i { width: 7px; height: 7px; border-radius: 50%; background: #1F9D55; box-shadow: 0 0 0 3px rgba(31,157,85,.15); }
+  @media (max-width: 900px) { .orbit { min-height: 0; } .ring { display: none; } }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; text-align: left; margin-top: 72px; }
+  .three h3 { font-size: 17px; letter-spacing: -0.015em; font-weight: 600; margin-bottom: 6px; }
+  .three p { margin: 0; color: var(--muted); font-size: 16px; letter-spacing: -0.005em; }
+  @media (max-width: 820px) { .three { grid-template-columns: 1fr; gap: 26px; } }
+
+  /* ── SECTION 3: one cutoff diagram ── */
+  .cutoff { padding: 140px 0 40px; }
+  .diagram { margin-top: 56px; display: grid; grid-template-columns: 330px 1fr 1.25fr; align-items: center; gap: 0; position: relative; }
+  .sources { display: grid; gap: 12px; position: relative; z-index: 1; }
+  .src { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; background: #fff; }
+  .src .ic { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; font-size: 18px; flex: none; }
+  .src b { display: block; font-weight: 500; font-size: 14.5px; letter-spacing: -0.01em; }
+  .src small { color: var(--muted); font-size: 13px; }
+  .src .chk { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; font-size: 12px; flex: none; }
+  .hub { position: relative; height: 100%; min-height: 420px; }
+  .hub svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .hub .face { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 84px; height: 84px; border-radius: 50%; background: #fff; overflow: hidden; box-shadow: 0 0 0 6px var(--y-50), 0 10px 30px rgba(10,111,224,.25); }
+  .hub .face img { width: 100%; height: 100%; object-fit: cover; }
+  .out { border: 1px solid var(--line); border-radius: 10px; padding: 32px 40px 36px; background: #fff; position: relative; z-index: 1; }
+  .out h3 { font-size: 28px; letter-spacing: -0.03em; }
+  .out .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .out-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 36px; margin-top: 30px; }
+  .out-grid h5 { margin: 0 0 10px; font-size: 18px; letter-spacing: -0.02em; font-weight: 600; }
+  .out-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .out-grid li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line-2); padding-bottom: 6px; }
+  .out-grid li span:last-child { color: var(--muted); }
+  @media (max-width: 1060px) {
+    .diagram { grid-template-columns: 1fr; gap: 18px; }
+    .hub { min-height: 120px; }
+    .hub svg { display: none; }
+    .hub::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px dashed var(--y-300); }
+    .out { padding: 24px 20px; }
+  }
+  @media (max-width: 560px) { .out-grid { grid-template-columns: 1fr; } }
+
+  /* ── FEATURES ── */
+  .features-head { padding: 140px 0 0; }
+  .features-head p.lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 18px 0 0; letter-spacing: -0.01em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .chips a { font-size: 14.5px; padding: 7px 14px; border-radius: 999px; background: var(--pill); transition: background .15s; }
+  .chips a:hover { background: var(--y-50); color: var(--y-900); }
+  .feat { padding: 112px 0 0; scroll-margin-top: 64px; }
+  .feat-grid { display: grid; grid-template-columns: 0.82fr 1.18fr; gap: 64px; align-items: center; }
+  .feat.flip .feat-grid { grid-template-columns: 1.18fr 0.82fr; }
+  .feat.flip .feat-copy { order: 2; }
+  .feat-copy .num { font-weight: 500; font-size: 14px; color: var(--y-700); display: flex; gap: 10px; align-items: center; }
+  .feat-copy .num::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-grad); }
+  .feat-copy h3 { font-size: clamp(30px, 3.4vw, 46px); font-weight: 700; line-height: 1.04; letter-spacing: -0.04em; margin: 14px 0 16px; }
+  .feat-copy p { color: var(--muted); font-size: 17px; margin: 0 0 22px; letter-spacing: -0.005em; }
+  .feat-copy ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15.5px; }
+  .feat-copy li { display: flex; gap: 10px; }
+  .feat-copy li::before { content: "✓"; color: var(--y-700); font-weight: 600; }
+  .feat-copy .fine { font-size: 13px; color: var(--soft); margin-top: 18px; }
+  .stage { padding: 44px; min-height: 480px; display: grid; place-items: center; }
+  .mock { width: 100%; background: #fff; border-radius: 12px; box-shadow: 0 24px 60px rgba(8,47,110,.28), 0 0 0 1px rgba(0,0,0,.05); font-size: 13.5px; overflow: hidden; position: relative; z-index: 1; }
+  .mock-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line-2); }
+  .mock-head b { font-weight: 600; font-size: 14.5px; letter-spacing: -0.01em; }
+  .mock-head small { color: var(--soft); font-size: 12px; }
+  .mock-body { padding: 18px; }
+  .pill-s { font-size: 11.5px; font-weight: 500; padding: 2px 8px; border-radius: 5px; background: var(--y-50); color: var(--y-900); white-space: nowrap; }
+  .pill-s.lock { background: #F3F2EC; color: var(--muted); }
+  .pill-s.ok { background: #DDEFE4; color: #1D6B3D; }
+  .pill-s.warn { background: #FBECDD; color: #A2560E; }
+  @media (max-width: 900px) {
+    .feat { padding-top: 80px; }
+    .feat-grid, .feat.flip .feat-grid { grid-template-columns: 1fr; gap: 32px; }
+    .feat-grid > * { min-width: 0; }
+    .feat.flip .feat-copy { order: 0; }
+    .stage { padding: 18px 14px; min-height: 0; }
+  }
+  /* 1 workflows */
+  .wf-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .wf-tabs span { font-size: 12.5px; padding: 5px 11px; border-radius: 7px; color: var(--muted); }
+  .wf-tabs span.on { background: var(--y-50); color: var(--y-900); font-weight: 500; }
+  .wf { display: grid; gap: 0; }
+  .wf-step { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; position: relative; }
+  .wf-step + .wf-step::before { content: ""; position: absolute; left: 14px; top: -10px; height: 20px; border-left: 1.5px dashed #C9D9EE; }
+  .wf-step .dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--y-50); color: var(--y-900); }
+  .wf-step .dot.done { background: var(--y-700); color: #fff; }
+  .wf-step b { display: block; font-weight: 500; }
+  .wf-step small { color: var(--muted); font-size: 12.5px; }
+  .wf-add { margin-top: 8px; border: 1.5px dashed var(--line); border-radius: 8px; padding: 9px 12px; color: var(--muted); font-size: 13px; }
+  /* 2 computations */
+  .comp-list { display: grid; grid-template-columns: 170px 1fr; min-height: 300px; }
+  .comp-list aside { border-right: 1px solid var(--line-2); padding: 10px 8px; background: #FBFBF9; display: grid; align-content: start; gap: 2px; }
+  .comp-list aside div { padding: 6px 10px; border-radius: 6px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .comp-list aside div.on { background: var(--y-50); color: var(--y-900); font-weight: 500; }
+  .comp-list aside div i { font-style: normal; font-size: 11px; color: var(--soft); }
+  .comp-main { padding: 18px; display: grid; gap: 12px; align-content: start; }
+  .formula { font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; background: #F7F8FA; border: 1px solid var(--line-2); border-radius: 8px; padding: 12px 14px; color: var(--ink-2); white-space: pre-wrap; }
+  .formula .k { color: var(--y-700); }
+  .formula .n { color: #A2560E; }
+  .ask-bar { display: flex; gap: 10px; align-items: center; border: 1px solid #CFE3FA; background: #F5FAFF; border-radius: 9px; padding: 9px 12px; font-size: 13px; color: var(--ink-2); }
+  .ask-bar .spark { width: 22px; height: 22px; border-radius: 6px; background: var(--brand-grad); color: #fff; display: grid; place-items: center; font-size: 11px; flex: none; }
+  .preview-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line-2); padding-top: 10px; }
+  .preview-row b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .comp-list { grid-template-columns: 1fr; } .comp-list aside { display: none; } }
+  /* 3 handbook */
+  .doc { padding: 26px 30px 24px; }
+  .doc .toc { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--soft); margin-bottom: 18px; }
+  .doc .toc span.on { color: var(--ink); font-weight: 500; }
+  .doc h5 { margin: 0 0 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+  .doc p { margin: 0 0 12px; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+  .src-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--y-900); background: var(--y-50); border-radius: 5px; padding: 1px 7px; margin: 0 2px; white-space: nowrap; }
+  .doc .changed { margin-top: 14px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line-2); padding-top: 12px; display: flex; gap: 8px; align-items: center; }
+  /* 4 reports */
+  .prompt-box { border: 1px solid #CFE3FA; background: #F5FAFF; border-radius: 10px; padding: 12px 14px; font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .bars { display: grid; gap: 12px; margin-top: 18px; }
+  .bar-row { display: grid; grid-template-columns: 92px 1fr 96px; gap: 12px; align-items: center; font-size: 13px; }
+  .bar-row .track { height: 22px; display: grid; gap: 3px; }
+  .bar-row .track i { display: block; height: 9px; border-radius: 3px; }
+  .bar-row .track i.oct { background: var(--y-700); }
+  .bar-row .track i.sep { background: #BFE0FB; }
+  .bar-row .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 500; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .rep-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .rep-actions span { font-size: 12.5px; border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; }
+  @media (max-width: 560px) { .bar-row { grid-template-columns: 74px 1fr 84px; } }
+  /* 5 biometrics */
+  .dev { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line-2); }
+  .dev:last-of-type { border-bottom: 0; }
+  .dev .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--y-50); display: grid; place-items: center; font-size: 18px; }
+  .dev b { display: block; font-weight: 500; }
+  .dev small { color: var(--muted); font-size: 12.5px; }
+  .live { display: flex; align-items: center; gap: 10px; margin-top: 14px; background: #F7F8FA; border-radius: 9px; padding: 10px 12px; font-size: 13px; color: var(--ink-2); }
+  .live .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(46,158,91,.18); flex: none; }
+  /* 6 theo */
+  .theo-chat { display: grid; gap: 12px; padding: 18px; }
+  .t-user { justify-self: end; max-width: 78%; background: var(--y-700); color: #fff; padding: 10px 14px; border-radius: 14px 14px 4px 14px; font-size: 13.5px; }
+  .t-ai { display: flex; gap: 10px; align-items: flex-start; max-width: 92%; }
+  .t-ai .av { width: 26px; height: 26px; border-radius: 8px; background: var(--brand-grad); color: #fff; display: grid; place-items: center; font-size: 12px; flex: none; }
+  .t-ai .txt { background: #F7F8FA; border-radius: 4px 14px 14px 14px; padding: 11px 14px; font-size: 13.5px; color: var(--ink-2); }
+  .t-ai .txt ol { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; }
+  .t-ai .acts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .t-ai .acts span { font-size: 12px; background: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; }
+  .t-ai .acts span.primary { background: var(--y-700); color: #fff; border-color: var(--y-700); }
+  /* 7 roles */
+  .roles { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .roles th { font-weight: 500; color: var(--muted); font-size: 12px; padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--line); }
+  .roles th:first-child, .roles td:first-child { text-align: left; padding-left: 18px; }
+  .roles td { padding: 11px 8px; border-bottom: 1px solid var(--line-2); text-align: center; }
+  .roles td:first-child b { display: block; font-weight: 500; }
+  .roles td:first-child small { color: var(--soft); font-size: 11.5px; }
+  .roles .y { color: var(--y-700); font-weight: 700; }
+  .roles .n { color: #D4D2CC; }
+  .roles .s { font-size: 11px; color: var(--y-900); background: var(--y-50); border-radius: 5px; padding: 2px 6px; white-space: nowrap; }
+  .roles tr.custom td { background: #F8FBFF; }
+  .roles-scroll { overflow-x: auto; }
+  .roles-scroll table { min-width: 520px; }
+
+  /* ── SECTION 4: real screens carousel ── */
+  .screens { padding: 140px 0 40px; }
+  .screens-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .rail { margin-top: 48px; display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-left: max(32px, calc((100vw - 1272px) / 2 + 32px)); }
+  .rail::-webkit-scrollbar { display: none; }
+  .scard { flex: none; width: 460px; scroll-snap-align: start; position: relative; border-radius: 0; overflow: hidden; }
+  .scard:first-child { border-radius: 14px 0 0 14px; }
+  .scard:last-child { border-radius: 0 14px 14px 0; margin-right: 32px; }
+  .scard .art-top { height: 520px; padding: 26px 0 0 28px; display: flex; flex-direction: column; }
+  .scard .art-top::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 50%; background: linear-gradient(rgba(8,47,110,.55), rgba(8,47,110,0)); z-index: 0; pointer-events: none; }
+  .scard .label, .scard .say, .scard .shot { position: relative; z-index: 1; }
+  .scard .label { color: #fff; font-weight: 700; font-size: 28px; letter-spacing: -0.035em; display: flex; align-items: center; gap: 10px; text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+  .scard .label::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+  .scard .say { color: rgba(255,255,255,.92); font-size: 14.5px; margin: 6px 28px 22px 0; max-width: 360px; text-shadow: 0 1px 10px rgba(0,0,0,.25); }
+  .scard .shot { margin-top: auto; background: #fff; border-radius: 10px 0 0 0; overflow: hidden; height: 330px; position: relative; box-shadow: -8px -8px 30px rgba(0,0,0,.15); }
+  .scard .shot img { position: absolute; width: 112%; max-width: none; left: -4%; top: -6%; }
+  @media (max-width: 640px) { .rail { padding-left: 16px; } .scard { width: 84vw; } .scard .art-top { height: 460px; } .scard:last-child { margin-right: 16px; } }
+  .rail-nav { display: flex; gap: 8px; }
+  .rail-nav button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 18px; cursor: pointer; color: var(--ink); }
+  .rail-nav button:hover { background: var(--pill); }
+
+  /* ── SECTION 5: control ── */
+  .control { padding: 140px 0 40px; }
+  .control-grid { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .control-grid { grid-template-columns: 1fr; } }
+  .perm { border: 1px solid var(--line); border-radius: 14px; padding: 28px; background: #fff; }
+  .perm h3 { font-size: 20px; letter-spacing: -0.02em; margin-bottom: 18px; }
+  .perm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; font-size: 14.5px; }
+  .perm li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line-2); }
+  .toggle { flex: none; width: 34px; height: 20px; border-radius: 999px; background: var(--blue); position: relative; }
+  .toggle::after { content: ""; position: absolute; top: 2px; left: 16px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .toggle.off { background: #DAD9D5; }
+  .toggle.off::after { left: 2px; }
+  .need { flex: none; font-size: 12px; font-weight: 500; color: #A2560E; background: #FBECDD; padding: 3px 8px; border-radius: 5px; }
+
+  /* ── FINAL ── */
+  .final { padding: 170px 0 150px; text-align: center; }
+  .final .cta { margin-top: 32px; }
+  footer { border-top: 1px solid var(--line); padding: 56px 0 56px; background: #fff; }
+  .copy { margin-top: 48px; font-size: 13px; color: var(--soft); }
+  .foot { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 32px; font-size: 15px; }
+  .foot h6 { margin: 0 0 14px; font: 400 13px var(--sans); color: var(--muted); }
+  .foot a { display: block; margin-bottom: 8px; }
+  .foot blockquote { margin: 70px 0 0; font: italic 19px/1.35 var(--serif); color: var(--ink-2); max-width: 300px; }
+  .foot blockquote small { display: block; margin-top: 10px; font: 400 13px var(--sans); color: var(--muted); font-style: normal; }
+  @media (max-width: 860px) { .foot { grid-template-columns: 1fr 1fr; } .foot > div:first-child { grid-column: 1 / -1; } .foot blockquote { margin-top: 24px; } }
+
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .pp { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .reveal, .bubble-ai, .bubble-user { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="lg-claude" viewBox="0 0 24 24"><path fill="currentColor" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
+  <symbol id="lg-openai" viewBox="0 0 24 24"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></symbol>
+</svg>
+<div class="proto-flag">Prototype v3 · not live</div>
+
+<!-- shared painterly filter -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="paint" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.02" numOctaves="4" seed="7" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="140" xChannelSelector="R" yChannelSelector="G" result="d" />
+      <feGaussianBlur in="d" stdDeviation="9" />
+    </filter>
+  </defs>
+</svg>
+
+<nav class="top">
+  <div class="wrap">
+    <div class="nav-left">
+      <a href="#knows">Product</a>
+      <a href="#cutoff">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#control">Security</a>
+    </div>
+    <a class="mark" href="#"><img src="/logo.jpg" alt="">YAHSHUA One <span class="prod">Payroll</span></a>
+    <div class="nav-right">
+      <a href="#">Pricing</a>
+      <a href="#demo">Request a demo</a>
+      <a class="btn btn-gray" href="#demo">Try YAHSHUA One</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="ppl" aria-hidden="true">
+        <figure class="pp l1"><div class="ph"><img src="/prototypes/people/plants-laptop.jpg" alt=""><span class="chip r"><i class="ok">✓</i>Run #58 approved</span></div><figcaption>Owner, approving from home</figcaption></figure>
+        <figure class="pp l2"><div class="ph"><img src="/prototypes/people/phone-green.jpg" alt=""></div><figcaption>Payday, on the way to work</figcaption></figure>
+        <figure class="pp l3"><div class="ph"><img src="/prototypes/people/team-headset.jpg" alt=""><span class="chip"><i class="ok">✓</i>Leave approved</span></div><figcaption>HR, Pasig branch</figcaption></figure>
+        <figure class="pp r1"><div class="ph"><img src="/prototypes/people/cafe-laptop.jpg" alt=""><span class="chip"><i class="lgcl"><svg class="lg" aria-hidden="true"><use href="#lg-claude"/></svg></i>"Who's missing time logs?"</span></div><figcaption>Payroll officer, asking Claude</figcaption></figure>
+        <figure class="pp r2"><div class="ph"><img src="/prototypes/people/cafe-phone.jpg" alt=""></div><figcaption>Supervisor, between shifts</figcaption></figure>
+        <figure class="pp r3"><div class="ph"><img src="/prototypes/people/brick-laptop.jpg" alt=""><span class="chip r"><i>₱</i>BIR 1601-C ready</span></div><figcaption>Bookkeeper, filing day</figcaption></figure>
+      </div>
+      <div class="hero-copy">
+        <h1 class="h-xl">Payroll your AI<br>can run for you.</h1>
+        <p class="sub">YAHSHUA One computes every peso of SSS, PhilHealth, Pag-IBIG and tax. Claude and ChatGPT can run it from there.</p>
+        <div class="cta">
+          <a class="btn btn-black" href="#demo">Book a demo</a>
+          <a class="btn btn-gray" href="#knows">See how it works</a>
+        </div>
+      </div>
+      <div class="ppl-row" aria-hidden="true">
+        <figure class="pp"><div class="ph"><img src="/prototypes/people/plants-laptop.jpg" alt=""><span class="chip"><i class="ok">✓</i>Run approved</span></div></figure>
+        <figure class="pp"><div class="ph"><img src="/prototypes/people/phone-green.jpg" alt=""><span class="chip"><i>₱</i>Payslip in</span></div></figure>
+        <figure class="pp"><div class="ph"><img src="/prototypes/people/cafe-laptop.jpg" alt=""><span class="chip"><i class="lgcl"><svg class="lg" aria-hidden="true"><use href="#lg-claude"/></svg></i>Asked Claude</span></div></figure>
+        <figure class="pp"><div class="ph"><img src="/prototypes/people/team-headset.jpg" alt=""><span class="chip"><i class="ok">✓</i>Leave approved</span></div></figure>
+        <figure class="pp"><div class="ph"><img src="/prototypes/people/cafe-phone.jpg" alt=""></div></figure>
+        <figure class="pp"><div class="ph"><img src="/prototypes/people/brick-laptop.jpg" alt=""><span class="chip"><i>₱</i>1601-C ready</span></div></figure>
+      </div>
+    </div>
+
+    <div class="paint hero-stage" data-palette="dusk" id="y1demo">
+      <div class="win demo">
+        <div class="win-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div class="dtabs" role="tablist" aria-label="Demo screens">
+            <button class="dtab" role="tab" data-tab="home"><img src="/logo.jpg" alt="">YAHSHUA One</button>
+            <button class="dtab" role="tab" data-tab="payroll"><img src="/logo.jpg" alt="">Payroll</button>
+            <button class="dtab" role="tab" data-tab="kiosk"><span class="k">#</span>Employee kiosk</button>
+          </div>
+          <div class="dlive"><i></i><span>Live demo: click around</span><button data-act="reset" title="Start the demo over">↺ Reset</button></div>
+        </div>
+
+        <div class="pane" data-pane="home"><div class="home" id="d-home"></div></div>
+
+        <div class="pane" data-pane="payroll">
+          <div class="win-main">
+            <aside class="side" aria-label="Payroll menu">
+              <div class="co"><b>DC</b>Dela Cruz Bakeshop</div>
+              <div class="grp">People &amp; time</div>
+              <button class="nv" data-go="emp"><span>☺</span>Employees</button>
+              <button class="nv" data-go="att"><span>◷</span>Attendance &amp; logs<em class="cnt" id="d-cnt"></em></button>
+              <div class="grp">Payroll</div>
+              <button class="nv" data-go="run"><span>₱</span>Payroll runs</button>
+              <button class="nv" data-go="con"><span>◫</span>Contributions</button>
+              <button class="nv" data-go="rep"><span>▤</span>Reports</button>
+              <div class="grp">Administration</div>
+              <button class="nv" data-go="rol"><span>◎</span>Roles &amp; permissions</button>
+              <button class="nv" data-go="hb"><span>❏</span>Policy handbook</button>
+              <button class="nv" data-go="theo"><span>✦</span>Ask Theo</button>
+              <button class="nv more" data-go="more"><span>⋯</span>More</button>
+            </aside>
+            <div class="page" id="d-page"></div>
+          </div>
+        </div>
+
+        <div class="pane" data-pane="kiosk"><div class="kiosk" id="d-kiosk"></div></div>
+
+        <div class="dmodal" id="d-more" role="dialog" aria-modal="true" aria-labelledby="d-more-t">
+          <div class="box">
+            <h6 id="d-more-t">There's a lot more inside.</h6>
+            <p>This demo shows a slice of YAHSHUA One Payroll. Book a demo and we'll walk you through the rest with your own company's setup.</p>
+            <ul><li>Approval workflows</li><li>Custom formulas</li><li>Loans</li><li>Leave &amp; overtime</li><li>Org chart</li><li>Biometric devices</li><li>BIR reports</li><li>Mobile app</li></ul>
+            <div class="acts"><button class="dbtn pri" data-act="book">Book a demo</button><button class="dbtn" data-act="close-more">Keep exploring</button></div>
+          </div>
+        </div>
+        <div class="toast" id="d-toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="bubble-ai" id="ba" aria-live="polite"></div>
+
+      <div class="dock" aria-label="Open the demo from">
+        <button class="app-ic y1" data-tab="home" data-name="YAHSHUA One home"><img src="/logo.jpg" alt="YAHSHUA One home"></button>
+        <div class="sep"></div>
+        <button class="app-ic cl" data-act="ai" data-arg="cl" data-name="Ask Claude" aria-label="Ask Claude"><svg class="lg" aria-hidden="true"><use href="#lg-claude"/></svg></button>
+        <button class="app-ic gp" data-act="ai" data-arg="gp" data-name="Ask ChatGPT" aria-label="Ask ChatGPT"><svg class="lg" aria-hidden="true"><use href="#lg-openai"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ KNOWS ═══════════ -->
+<section class="knows" id="knows">
+  <div class="wrap">
+    <h2 class="h-lg reveal">YAHSHUA One knows what your AI doesn't.</h2>
+
+    <div class="orbit reveal">
+      <div class="ring" id="ring" aria-hidden="true">
+        <div class="float-ic"><div class="app-ic cl" data-name="Claude"><svg class="lg" aria-hidden="true"><use href="#lg-claude"/></svg></div></div>
+        <div class="float-ic"><div class="app-ic xl" data-name="Excel import"><b>X</b></div></div>
+        <div class="float-ic"><div class="app-ic gp" data-name="ChatGPT"><svg class="lg" aria-hidden="true"><use href="#lg-openai"/></svg></div></div>
+        <div class="float-ic"><div class="app-ic th" data-name="Theo"><b>✦</b></div></div>
+        <div class="float-ic"><div class="app-ic mb" data-name="Mobile"><b>📱</b></div></div>
+      </div>
+
+      <div class="card-doc">
+        <div class="cd-bar"><img src="/logo.jpg" alt=""><b>YAHSHUA One</b><span>Payroll</span><em>Settings</em></div>
+        <div class="body">
+          <div class="cd-crumb">Settings / Company</div>
+          <h3><b class="cd-co">DC</b>Dela Cruz Bakeshop</h3>
+          <div class="props">
+            <div><span>Pay schedule</span>Semi-monthly · 15th &amp; 30th</div>
+            <div><span>Employees</span>42 across 3 branches</div>
+            <div><span>Overtime</span>125% of hourly rate</div>
+            <div><span>Night diff</span>10%, 10 PM to 6 AM</div>
+            <div><span>Meal allowance</span>₱100/day · de minimis</div>
+          </div>
+          <div class="cd-foot"><i></i>Claude and ChatGPT read these settings live</div>
+        </div>
+      </div>
+      <div class="chat-a"><span class="avatar" style="background:#7A6FF0">RM</span><span>What's our overtime rate, and is the meal allowance taxable?</span></div>
+      <div class="chat-b"><span class="avatar lgcl"><svg class="lg" aria-hidden="true"><use href="#lg-claude"/></svg></span><span>Overtime is 125% of hourly. The ₱100 meal allowance is tax-free until the ₱8,000 yearly cap, around April.</span></div>
+    </div>
+
+    <div class="three">
+      <div class="reveal"><h3>Your rules, already set up</h3><p>Pay schedules, overtime, night diff, allowances and every government rate live in one place. Your AI reads them instead of guessing.</p></div>
+      <div class="reveal"><h3>Use Claude or ChatGPT</h3><p>Connect the assistant you already pay for. Draft a run, explain a payslip, or add a new hire by just asking.</p></div>
+      <div class="reveal"><h3>Nothing posts without you</h3><p>Your AI can draft and prepare. Posting payroll and changing pay rules always wait for your yes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CUTOFF DIAGRAM ═══════════ -->
+<section class="cutoff" id="cutoff">
+  <div class="wrap">
+    <h2 class="h-lg reveal">Every cutoff, in one place.</h2>
+    <div class="three" style="margin-top:28px">
+      <div class="reveal"><h3>Time comes in on its own</h3><p>Staff clock in on the phone with a face scan or ID. Leave and overtime get filed and approved there too.</p></div>
+      <div class="reveal"><h3>The math does itself</h3><p>SSS, PhilHealth, Pag-IBIG, TRAIN-law tax and 13th month are computed and locked. No spreadsheet formulas to break.</p></div>
+      <div class="reveal"><h3>Everything comes out ready</h3><p>Payslips, remittance totals and reports are done the moment you approve the run.</p></div>
+    </div>
+
+    <div class="diagram reveal">
+      <div class="sources">
+        <div class="src"><span class="ic" style="background:var(--y-50)">📱</span><div><b>Mobile clock-ins</b><small>1,284 time logs</small></div><span class="chk">✓</span></div>
+        <div class="src"><span class="ic" style="background:var(--y-50)">🌴</span><div><b>Leave requests</b><small>37 approved</small></div><span class="chk">✓</span></div>
+        <div class="src"><span class="ic" style="background:var(--y-50)">🌙</span><div><b>Overtime &amp; night diff</b><small>212 hours</small></div><span class="chk">✓</span></div>
+        <div class="src"><span class="ic" style="background:var(--y-50)">💳</span><div><b>Loans &amp; deductions</b><small>SSS, Pag-IBIG, cash advances</small></div><span class="chk">✓</span></div>
+        <div class="src"><span class="ic" style="background:var(--y-50)">📄</span><div><b>Old payroll file</b><small>Imported from Excel</small></div><span class="chk" style="background:#B9D9C5">✓</span></div>
+      </div>
+      <div class="hub">
+        <svg viewBox="0 0 200 420" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke="#C9C7C1" stroke-width="1" stroke-dasharray="2 4" vector-effect="non-scaling-stroke">
+            <path d="M0 42 L100 210" /><path d="M0 126 L100 210" /><path d="M0 210 L100 210" /><path d="M0 294 L100 210" /><path d="M0 378 L100 210" />
+            <path d="M100 210 L200 60" /><path d="M100 210 L200 360" />
+          </g>
+          <circle r="3" fill="#0FB5F5"><animateMotion dur="3s" repeatCount="indefinite" path="M0 42 L100 210" /></circle>
+          <circle r="3" fill="#0FB5F5"><animateMotion dur="3.6s" repeatCount="indefinite" path="M0 294 L100 210" /></circle>
+          <circle r="3" fill="#1E8BFF"><animateMotion dur="3.2s" repeatCount="indefinite" path="M100 210 L200 60" /></circle>
+          <circle r="3" fill="#1E8BFF"><animateMotion dur="4s" repeatCount="indefinite" path="M100 210 L200 360" /></circle>
+        </svg>
+        <div class="face"><img src="/logo.jpg" alt="YAHSHUA One Payroll"></div>
+      </div>
+      <div class="out">
+        <h3>Payroll run #58</h3>
+        <div class="sub">Nov 1–15, 2026 · 42 employees · approved Nov 18</div>
+        <div class="out-grid">
+          <div><h5>Payslips</h5><ul><li><span>Sent to phones</span><span>42</span></li><li><span>Emailed as PDF</span><span>42</span></li><li><span>Net pay</span><span>₱549,432.35</span></li></ul></div>
+          <div><h5>Government</h5><ul><li><span>SSS (EE)</span><span>₱27,900.00</span></li><li><span>PhilHealth (EE)</span><span>₱15,711.25</span></li><li><span>Pag-IBIG (EE)</span><span>₱4,200.00</span></li></ul></div>
+          <div><h5>BIR</h5><ul><li><span>Withholding tax</span><span>₱31,206.40</span></li><li><span>1601-C</span><span>Ready</span></li><li><span>2316 at year end</span><span>Tracked</span></li></ul></div>
+          <div><h5>Reports</h5><ul><li><span>Cost by branch</span><span>3</span></li><li><span>Overtime trend</span><span>6 mo</span></li><li><span>Custom, from a sentence</span><span>Ask</span></li></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FEATURES ═══════════ -->
+<section class="features-head" id="features">
+  <div class="wrap">
+    <h2 class="h-lg reveal">Built around how your company already works.</h2>
+    <p class="lead reveal">Every business pays people a little differently. YAHSHUA One Payroll bends to your rules, your approvals and your people, instead of the other way around.</p>
+    <div class="chips reveal">
+      <a href="#f-workflows">Workflows</a><a href="#f-computations">Computations</a><a href="#f-handbook">Policy handbook</a><a href="#f-reports">AI reports</a><a href="#f-biometrics">Biometrics</a><a href="#f-theo">Theo</a><a href="#f-roles">Roles &amp; permissions</a>
+    </div>
+  </div>
+</section>
+
+<!-- 1. Workflows -->
+<section class="feat" id="f-workflows">
+  <div class="wrap feat-grid">
+    <div class="feat-copy reveal">
+      <div class="num">01 · Customized workflows</div>
+      <h3>Approvals that follow your chain of command.</h3>
+      <p>Set who approves leave, overtime and payroll runs, in what order, for each branch or department. When someone's on leave, their approvals go to a stand-in automatically.</p>
+      <ul><li>Different approval steps per request type</li><li>Separate chains per branch or department</li><li>Stand-in approvers while someone is away</li></ul>
+    </div>
+    <div class="paint stage reveal" data-palette="dusk">
+      <div class="mock">
+        <div class="mock-head"><b>Approval workflow</b><small>Marikina branch</small></div>
+        <div class="mock-body">
+          <div class="wf-tabs"><span>Leave</span><span>Overtime</span><span class="on">Payroll run</span><span>Loans</span></div>
+          <div class="wf">
+            <div class="wf-step"><span class="dot done">✓</span><div><b>Payroll officer prepares the run</b><small>Ana Reyes</small></div><span class="pill-s ok">Done</span></div>
+            <div class="wf-step"><span class="dot done">✓</span><div><b>Branch supervisor checks attendance</b><small>Joseph Bautista</small></div><span class="pill-s ok">Done</span></div>
+            <div class="wf-step"><span class="dot">3</span><div><b>Finance reviews totals</b><small>Camille Castro · stand-in: Miguel Bautista</small></div><span class="pill-s warn">Waiting</span></div>
+            <div class="wf-step"><span class="dot">4</span><div><b>Owner approves and posts</b><small>Ramon Dela Cruz</small></div><span class="pill-s lock">Next</span></div>
+          </div>
+          <div class="wf-add">+ Add an approval step</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Computations -->
+<section class="feat flip" id="f-computations">
+  <div class="wrap feat-grid">
+    <div class="feat-copy reveal">
+      <div class="num">02 · Customized computations</div>
+      <h3>Your pay rules, computed your way.</h3>
+      <p>Every pay component is a formula you can open, read and change: allowances, incentives, overtime, night diff, deductions. Not sure how to write it? Describe the rule and Theo drafts the formula.</p>
+      <ul><li>Custom allowances, incentives and deductions</li><li>Test a formula on a real employee before saving</li><li>SSS, PhilHealth, Pag-IBIG and tax stay locked and compliant</li></ul>
+    </div>
+    <div class="paint stage reveal" data-palette="sea">
+      <div class="mock">
+        <div class="mock-head"><b>Components &amp; formulas</b><small>Earnings</small></div>
+        <div class="comp-list">
+          <aside>
+            <div>Basic pay</div><div>Overtime</div><div>Night diff</div><div class="on">Meal allowance</div><div>Sales incentive</div><div>SSS <i>🔒</i></div><div>PhilHealth <i>🔒</i></div><div>Withholding tax <i>🔒</i></div>
+          </aside>
+          <div class="comp-main">
+            <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">Meal allowance</b><span class="pill-s">De minimis</span></div>
+            <div class="formula"><span class="k">IF</span>(days_present &gt; <span class="n">0</span>,
+   <span class="n">100</span> * days_present,
+   <span class="n">0</span>)</div>
+            <div class="ask-bar"><span class="spark">✦</span>"Only pay it on days they actually worked, and keep it under the ₱8,000 yearly cap."</div>
+            <div class="preview-row"><span>Test on Angelica Aguilar · 12 days present</span><b>₱1,200.00</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Handbook -->
+<section class="feat" id="f-handbook">
+  <div class="wrap feat-grid">
+    <div class="feat-copy reveal">
+      <div class="num">03 · Automated policy handbook</div>
+      <h3>A policy handbook that writes itself.</h3>
+      <p>YAHSHUA One reads your company and payroll settings and turns them into a plain-language handbook your team can read. Change a setting and the handbook updates with it.</p>
+      <ul><li>Written from your actual settings, not a template</li><li>Every policy links back to the setting behind it</li><li>Always matches how payroll really computes</li></ul>
+    </div>
+    <div class="paint stage reveal" data-palette="mango">
+      <div class="mock">
+        <div class="doc">
+          <div class="toc"><span>Pay schedule</span><span class="on">Overtime</span><span>Night differential</span><span>Allowances</span><span>Leave</span></div>
+          <h5>Overtime</h5>
+          <p>Work beyond your scheduled 8 hours is paid as overtime at <b>125% of your hourly rate</b><span class="src-link">↗ Overtime multiplier</span>. On rest days and special holidays, overtime is paid at <b>169%</b><span class="src-link">↗ Holiday rules</span>.</p>
+          <p>Overtime must be filed in the app and approved by your branch supervisor before the cutoff on the <b>15th and last day</b> of the month<span class="src-link">↗ Pay schedule</span>.</p>
+          <div class="changed"><span class="pill-s">Updated Nov 3</span>Overtime approver changed from HR to Branch supervisor.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Reports -->
+<section class="feat flip" id="f-reports">
+  <div class="wrap feat-grid">
+    <div class="feat-copy reveal">
+      <div class="num">04 · Customizable reports with AI</div>
+      <h3>Any report. Just describe it.</h3>
+      <p>Standard payroll reports are built in. For anything else, type what you need in plain words and YAHSHUA One builds the report from your own data. Save it and run it again every cutoff.</p>
+      <ul><li>Contribution summaries, overtime trends, cost by branch</li><li>Built from your real payroll data</li><li>Save, export to Excel, or rerun anytime</li></ul>
+    </div>
+    <div class="paint stage reveal" data-palette="jeep">
+      <div class="mock">
+        <div class="mock-body">
+          <div class="prompt-box"><span class="spark" style="width:22px;height:22px;border-radius:6px;background:var(--brand-grad);color:#fff;display:grid;place-items:center;font-size:11px;flex:none">✦</span>Payroll cost by branch for October, compared with September.</div>
+          <div class="bars">
+            <div class="bar-row"><span>Marikina</span><div class="track"><i class="oct" style="width:92%"></i><i class="sep" style="width:86%"></i></div><span class="v">₱512,840</span></div>
+            <div class="bar-row"><span>Pasig</span><div class="track"><i class="oct" style="width:74%"></i><i class="sep" style="width:75%"></i></div><span class="v">₱411,260</span></div>
+            <div class="bar-row"><span>Commissary</span><div class="track"><i class="oct" style="width:62%"></i><i class="sep" style="width:51%"></i></div><span class="v">₱344,130</span></div>
+          </div>
+          <div class="legend"><span><i style="background:var(--y-700)"></i>October</span><span><i style="background:#BFE0FB"></i>September</span><span style="margin-left:auto">Commissary +21%: holiday overtime</span></div>
+          <div class="rep-actions"><span>Save report</span><span>Export to Excel</span><span>Run every cutoff</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Biometrics -->
+<section class="feat" id="f-biometrics">
+  <div class="wrap feat-grid">
+    <div class="feat-copy reveal">
+      <div class="num">05 · Biometric devices*</div>
+      <h3>Clock-ins straight from your biometric devices.</h3>
+      <p>Connect the face and fingerprint terminals at your branches. Time logs flow into YAHSHUA One on their own, so nobody retypes attendance before the cutoff.</p>
+      <ul><li>Face and fingerprint terminals per branch</li><li>Logs sync automatically, no exporting files</li><li>Works alongside mobile clock-in</li></ul>
+      <div class="fine">*Available for selected biometric devices. Ask us if your model is supported.</div>
+    </div>
+    <div class="paint stage reveal" data-palette="night">
+      <div class="mock">
+        <div class="mock-head"><b>Biometric devices</b><small>3 connected</small></div>
+        <div class="mock-body" style="padding-top:6px">
+          <div class="dev"><span class="ic">🙂</span><div><b>Face terminal · Marikina</b><small>Last sync 2 min ago · 418 logs today</small></div><span class="pill-s ok">Online</span></div>
+          <div class="dev"><span class="ic">☝️</span><div><b>Fingerprint scanner · Pasig</b><small>Last sync 4 min ago · 236 logs today</small></div><span class="pill-s ok">Online</span></div>
+          <div class="dev"><span class="ic">🙂</span><div><b>Face terminal · Commissary</b><small>Last sync 1 hr ago · reconnecting</small></div><span class="pill-s warn">Check</span></div>
+          <div class="live"><span class="pulse"></span>Jose Aquino clocked in at 7:58 AM · Marikina face terminal</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Theo -->
+<section class="feat flip" id="f-theo">
+  <div class="wrap feat-grid">
+    <div class="feat-copy reveal">
+      <div class="num">06 · Theo, your AI partner</div>
+      <h3>Theo knows your payroll as well as you do.</h3>
+      <p>Theo is built into YAHSHUA One. Ask about an employee, a payslip or a rule, and Theo answers from your real data. It can also do the work, like drafting a formula or a report, and waits for your okay.</p>
+      <ul><li>Answers from your own company data</li><li>Explains any payslip line by line</li><li>Follows your permissions, and asks before changing anything</li></ul>
+    </div>
+    <div class="paint stage reveal" data-palette="rice">
+      <div class="mock">
+        <div class="mock-head"><b style="display:flex;gap:8px;align-items:center"><span class="spark" style="width:22px;height:22px;border-radius:6px;background:var(--brand-grad);color:#fff;display:grid;place-items:center;font-size:11px">✦</span>Theo</b><small>Dela Cruz Bakeshop</small></div>
+        <div class="theo-chat">
+          <div class="t-user">Why is Leo's net pay lower this cutoff?</div>
+          <div class="t-ai"><span class="av">✦</span><div class="txt">Leo Aquino's net is <b>₱7,605.68</b>, down ₱850.57 from last cutoff. One reason:
+            <ol><li>No time logs on <b>Nov 7</b>, so the day was counted as absent (−₱850.57).</li></ol>
+            His contributions and tax didn't change.
+            <div class="acts"><span class="primary">Ask his supervisor to confirm</span><span>Show payslip</span></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Roles -->
+<section class="feat" id="f-roles">
+  <div class="wrap feat-grid">
+    <div class="feat-copy reveal">
+      <div class="num">07 · Roles &amp; permissions</div>
+      <h3>Everyone sees exactly what they should.</h3>
+      <p>Start with ready-made roles, or build your own. Decide who can see salaries, run payroll, approve requests or edit formulas, down to a single branch.</p>
+      <ul><li>Custom roles for how your team is set up</li><li>Limit access to a branch or department</li><li>The same rules apply to Theo, Claude and ChatGPT</li></ul>
+    </div>
+    <div class="paint stage reveal" data-palette="dusk">
+      <div class="mock">
+        <div class="mock-head"><b>Users &amp; access</b><small>5 roles</small></div>
+        <div class="roles-scroll">
+          <table class="roles">
+            <thead><tr><th>Role</th><th>See salaries</th><th>Run payroll</th><th>Approve leave</th><th>Edit formulas</th></tr></thead>
+            <tbody>
+              <tr><td><b>Owner</b><small>Full access</small></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+              <tr><td><b>Payroll officer</b><small>Prepares runs</small></td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td></tr>
+              <tr><td><b>HR admin</b><small>People and leave</small></td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="n">—</td></tr>
+              <tr class="custom"><td><b>Branch supervisor</b><small>Custom role</small></td><td class="n">—</td><td class="n">—</td><td><span class="s">Marikina only</span></td><td class="n">—</td></tr>
+              <tr><td><b>Employee</b><small>Self-service</small></td><td><span class="s">Own payslip</span></td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ REAL SCREENS ═══════════ -->
+<section class="screens" id="screens">
+  <div class="wrap screens-head">
+    <h2 class="h-lg reveal">The real app, not a mockup.</h2>
+    <div class="rail-nav"><button type="button" id="prev" aria-label="Previous">←</button><button type="button" id="next" aria-label="Next">→</button></div>
+  </div>
+  <div class="rail" id="rail">
+    <div class="scard"><div class="paint art-top" data-palette="night" style="border-radius:0"><div class="label">Theo</div><div class="say">"Is the meal allowance going to hit the de minimis cap?"</div><div class="shot"><img src="/ss-theo.jpg" alt="Theo AI answering a de minimis question"></div></div></div>
+    <div class="scard"><div class="paint art-top" data-palette="mango" style="border-radius:0"><div class="label">Payslips</div><div class="say">₱16,537.50 earned − ₱2,588.76 taken out = ₱14,705.62. Every line explained.</div><div class="shot"><img src="/ss-payroll.jpg" alt="Payslip breakdown"></div></div></div>
+    <div class="scard"><div class="paint art-top" data-palette="sea" style="border-radius:0"><div class="label">Formulas</div><div class="say">Every pay rule is a formula you can read. Theo writes new ones from plain words.</div><div class="shot"><img src="/ss-formulas.jpg" alt="Components and formulas editor"></div></div></div>
+    <div class="scard"><div class="paint art-top" data-palette="jeep" style="border-radius:0"><div class="label">Payroll flow</div><div class="say">Contributions and tax are locked steps. Custom rules can't break compliance.</div><div class="shot"><img src="/ss-flow.jpg" alt="Payroll flow builder"></div></div></div>
+    <div class="scard"><div class="paint art-top" data-palette="rice" style="border-radius:0"><div class="label">Reports</div><div class="say">Standard reports built in. Anything else, describe it in a sentence.</div><div class="shot"><img src="/ss-reports.jpg" alt="Reports page"></div></div></div>
+    <div class="scard"><div class="paint art-top" data-palette="dusk" style="border-radius:0"><div class="label">Policy Handbook</div><div class="say">Your HR manual, written from your actual settings.</div><div class="shot"><img src="/ss-handbook.jpg" alt="Policy handbook"></div></div></div>
+    <div class="scard"><div class="paint art-top" data-palette="sea" style="border-radius:0"><div class="label">Org chart</div><div class="say">Builds itself from your departments and branches.</div><div class="shot"><img src="/ss-orgchart.jpg" alt="Organization chart"></div></div></div>
+  </div>
+</section>
+
+<!-- ═══════════ CONTROL ═══════════ -->
+<section class="control" id="control">
+  <div class="wrap">
+    <h2 class="h-lg reveal">You decide what your AI can touch.</h2>
+    <div class="three" style="margin-top:28px">
+      <div class="reveal"><h3>Same permissions as the app</h3><p>Your assistant sees only what your login sees. An HR staff account can't read the owner's salary in chat either.</p></div>
+      <div class="reveal"><h3>One company per connection</h3><p>Each connection is tied to a single company. It can't read or switch to another.</p></div>
+      <div class="reveal"><h3>Every action on record</h3><p>What your AI did, and when, sits in the audit log next to everyone else's work.</p></div>
+    </div>
+    <div class="control-grid reveal">
+      <div class="perm">
+        <h3>Your AI can, on its own</h3>
+        <ul>
+          <li>Answer questions about employees, rates and runs<span class="toggle"></span></li>
+          <li>Explain any payslip line by line<span class="toggle"></span></li>
+          <li>Draft a payroll run<span class="toggle"></span></li>
+          <li>Preview a spreadsheet import<span class="toggle"></span></li>
+        </ul>
+      </div>
+      <div class="perm">
+        <h3>Your AI needs your yes to</h3>
+        <ul>
+          <li>Post a payroll run<span class="need">Needs approval</span></li>
+          <li>Change pay rules or formulas<span class="need">Needs approval</span></li>
+          <li>Import employees or past payroll<span class="need">Needs approval</span></li>
+          <li>Anything your own role can't do<span class="toggle off"></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FINAL ═══════════ -->
+<section class="final" id="demo">
+  <div class="wrap">
+    <h2 class="h-xl reveal">Run your next cutoff with us.</h2>
+    <div class="cta">
+      <a class="btn btn-black" href="#">Book a demo</a>
+      <a class="btn btn-gray" href="#knows">See how it works</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="mark" href="#" style="font-size:22px"><img src="/logo.jpg" alt="">YAHSHUA One <span class="prod">Payroll</span></a>
+      <blockquote>"Built in the Philippines, for the way Philippine businesses actually pay people."<small>The YAHSHUA One team</small></blockquote>
+    </div>
+    <div><h6>Product</h6><a>Payroll</a><a>Theo AI</a><a>Mobile app</a><a>Pricing</a></div>
+    <div><h6>Connect</h6><a>Claude</a><a>ChatGPT</a><a>Import from Excel</a></div>
+    <div><h6>Resources</h6><a>Blog</a><a>Updates</a><a>Support</a></div>
+    <div><h6>Company</h6><a>About</a><a>Privacy</a><a>Terms</a></div>
+  </div>
+  <div class="wrap copy">© 2026 The ABBA Initiative (OPC). All rights reserved.</div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── painterly backgrounds: colour blobs smeared by an SVG turbulence filter ── */
+  const palettes = {
+    dusk:  { base: '#0A4FB8', blobs: ['#1E8BFF', '#0FB5F5', '#6EE8EE', '#F4F1E6', '#0A6FE0', '#1EE0F0'] },
+    mango: { base: '#1E8BFF', blobs: ['#6EE8EE', '#0FB5F5', '#F4F1E6', '#3AA8FF', '#0A6FE0', '#BFF3F5'] },
+    sea:   { base: '#0FB5F5', blobs: ['#1EE0F0', '#1E8BFF', '#6EE8EE', '#0A6FE0', '#F4F1E6', '#3AA8FF'] },
+    night: { base: '#082F6E', blobs: ['#0A6FE0', '#1E8BFF', '#0FB5F5', '#0A4FB8', '#6EE8EE', '#13234A'] },
+    jeep:  { base: '#0A6FE0', blobs: ['#3AA8FF', '#1EE0F0', '#F4F1E6', '#0A4FB8', '#6EE8EE', '#1E8BFF'] },
+    rice:  { base: '#1EE0F0', blobs: ['#6EE8EE', '#0FB5F5', '#F4F1E6', '#3AA8FF', '#BFF3F5', '#1E8BFF'] },
+  };
+  let seed = 11;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  document.querySelectorAll('.paint[data-palette]').forEach(el => {
+    const p = palettes[el.dataset.palette]; if (!p) return;
+    let shapes = '';
+    for (let i = 0; i < 16; i++) {
+      const c = p.blobs[i % p.blobs.length];
+      const cx = rnd() * 1000, cy = rnd() * 700, rx = 80 + rnd() * 260, ry = 40 + rnd() * 160, rot = rnd() * 180;
+      shapes += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${0.55 + rnd() * 0.45}" transform="rotate(${rot} ${cx} ${cy})"/>`;
+    }
+    el.insertAdjacentHTML('afterbegin',
+      `<svg class="art" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="700" fill="${p.base}"/><g filter="url(#paint)">${shapes}</g></svg>`);
+  });
+
+
+  /* ── reveal on scroll ── */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => reduce ? el.classList.add('in') : io.observe(el));
+
+  /* ── carousel arrows ── */
+  const rail = document.getElementById('rail');
+  const step = () => rail.querySelector('.scard').offsetWidth;
+  document.getElementById('next').onclick = () => rail.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' });
+  document.getElementById('prev').onclick = () => rail.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' });
+})();
+</script>
+<script>
+/* ── live demo in the hero ── */
+(() => {
+  const root = document.getElementById('y1demo'); if (!root) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => root.querySelector(s);
+  const fmt = n => n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const P = n => '₱' + fmt(n);
+  const r2 = n => Math.round(n * 100) / 100;
+  const sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
+  const first = n => n.split(' ')[0];
+
+  /* people: the 5 in run #58, plus staff who only appear in Employees */
+  const EMP = [
+    { id: 'ang', name: 'Angelica Aguilar', pos: 'Cashier', br: 'Marikina', rate: 28000, dev: 'Face terminal' },
+    { id: 'jos', name: 'Jose Aquino', pos: 'Baker', br: 'Pasig', rate: 22000, dev: 'Fingerprint scanner' },
+    { id: 'leo', name: 'Leo Aquino', pos: 'Delivery rider', br: 'Commissary', rate: 18500, dev: 'Face terminal', gap: true },
+    { id: 'mig', name: 'Miguel Bautista', pos: 'Head baker', br: 'Marikina', rate: 42000, dev: 'Face terminal' },
+    { id: 'gra', name: 'Grace Castro', pos: 'Kitchen helper', br: 'Commissary', rate: 16000, dev: 'Face terminal', gap: true },
+  ];
+  const STAFF = [
+    { id: 'ana', name: 'Ana Reyes', pos: 'Payroll officer', br: 'Marikina', rate: 30000, dev: 'Face terminal' },
+    { id: 'jbt', name: 'Joseph Bautista', pos: 'Branch supervisor', br: 'Marikina', rate: 32000, dev: 'Face terminal' },
+    { id: 'cam', name: 'Camille Castro', pos: 'Finance', br: 'Pasig', rate: 38000, dev: 'Fingerprint scanner' },
+  ];
+  const SUP = { Marikina: 'Joseph Bautista', Pasig: 'Rosa Mendoza', Commissary: 'Nestor Ramos' };
+  const byId = id => EMP.concat(STAFF).find(e => e.id === id);
+
+  /* semi-monthly pay: SSS 5% of MSC (capped ₱35,000), PhilHealth 2.5%, Pag-IBIG ₱100, TRAIN withholding */
+  const wtax = t => t <= 10417 ? 0 : t <= 16667 ? (t - 10417) * .15 : t <= 33333 ? 937.5 + (t - 16667) * .2 : t <= 83333 ? 4270.7 + (t - 33333) * .25 : 16770.7 + (t - 83333) * .3;
+  const calc = (e, st = S) => {
+    const absent = !!e.gap && st.decided[e.id] !== 'present';
+    const gross = r2(e.rate / 2 - (absent ? r2(e.rate * 12 / 261) : 0));
+    const sss = Math.min(e.rate, 35000) * .05 / 2, ph = e.rate * .025 / 2, pag = 100;
+    const tax = r2(wtax(gross - sss - ph - pag));
+    const ded = r2(sss + ph + pag + tax);
+    return { gross, sss, ph, pag, tax, ded, net: r2(gross - ded), absent };
+  };
+
+  const ROLES = [
+    { id: 'own', name: 'Owner', scope: 'All branches', lock: true, who: 'Ramon Dela Cruz (Owner)' },
+    { id: 'pay', name: 'Payroll officer', scope: 'All branches', who: 'Ana Reyes (Payroll officer)' },
+    { id: 'hr', name: 'HR admin', scope: 'All branches', who: 'Liza Gomez (HR admin)' },
+    { id: 'sup', name: 'Branch supervisor', scope: 'Own branch only', who: 'Joseph Bautista (Branch supervisor, Marikina)' },
+    { id: 'emp', name: 'Employee', scope: 'Own payslip only', who: 'every employee' },
+  ];
+  const PERMS = ['See salaries', 'Run payroll', 'Verify time logs', 'Approve leave', 'Edit formulas'];
+  const PERMS0 = { own: [1, 1, 1, 1, 1], pay: [1, 1, 1, 0, 1], hr: [0, 0, 1, 1, 0], sup: [0, 0, 1, 1, 0], emp: [0, 0, 0, 0, 0] };
+
+  const init = () => ({
+    tab: 'payroll', view: 'run', decided: { leo: null, gra: null }, approved: false, confirm: false,
+    att: null, emp: null, rep: null, repQ: '', hb: 'hours', chat: [], perms: JSON.parse(JSON.stringify(PERMS0)),
+    pin: '', pinErr: false, user: null, clock: null, out: null, leave: null, leaveForm: false, slip: false, ai: null,
+  });
+  let S = init();
+
+  /* the other 37 people are fixed, so the run still totals ₱628,450.00 gross / ₱79,017.65 deductions */
+  const base = EMP.map(e => calc(e, S));
+  const OTH = { gross: r2(628450 - sum(base, 'gross')), ded: r2(79017.65 - sum(base, 'ded')) };
+  const totals = () => {
+    const c = EMP.map(e => calc(e));
+    const gross = r2(OTH.gross + sum(c, 'gross')), ded = r2(OTH.ded + sum(c, 'ded'));
+    return { gross, ded, net: r2(gross - ded) };
+  };
+  const open = () => EMP.filter(e => e.gap && S.decided[e.id] === null);
+  const can = (role, i) => !!S.perms[role][i];
+
+  /* ── payroll views ── */
+  const tag = () => S.approved ? '<span class="tag ok">Approved</span>' : '<span class="tag draft">Draft</span>';
+  const badge = e => {
+    if (!e.gap) return '';
+    const d = S.decided[e.id];
+    return d === 'present' ? '<span class="nb ok">Confirmed Nov 7</span>' : d === 'absent' ? '<span class="nb gray">Absent Nov 7</span>' : '<span class="nb">No log Nov 7</span>';
+  };
+
+  const vRun = () => {
+    const T = totals(), u = open().length, canRun = can('pay', 1);
+    const action = S.approved ? '<span class="nb ok" style="font-size:12px;padding:4px 10px">Payslips sent to 42 kiosks</span>'
+      : `<button class="dbtn pri" data-act="approve" ${canRun ? '' : 'disabled title="Your role can\'t run payroll"'}>Approve &amp; send payslips</button>`;
+    return `<div class="crumbs">Payroll runs / #58</div>
+      <div class="ph-row"><h4>Nov 1–15, 2026 ${tag()}</h4>${action}</div>
+      <ol class="steps">
+        <li class="done">Time logs pulled from 3 devices</li>
+        <li class="${u ? 'todo' : 'done'}">${u ? `<button data-go="att">${u} time log${u > 1 ? 's' : ''} to verify</button>` : 'Attendance verified'}</li>
+        <li class="done">Pay computed</li>
+        <li class="${S.approved ? 'done' : ''}">Approved</li>
+      </ol>
+      ${!canRun && !S.approved ? '<div class="note blue"><span class="grow">Your role (Payroll officer) can\'t run payroll right now. Switch it back on in Roles &amp; permissions.</span><button class="dbtn" data-go="rol">Open roles</button></div>' : ''}
+      ${S.confirm ? `<div class="note"><span class="grow"><b>${u} time log${u > 1 ? 's aren\'t' : ' isn\'t'} verified yet.</b> ${open().map(e => first(e.name)).join(' and ')} will be paid as absent on Nov 7.</span><button class="dbtn" data-go="att">Review logs</button><button class="dbtn pri" data-act="approve-anyway">Approve anyway</button></div>` : ''}
+      <div class="stats">
+        <div><small>Employees</small><strong>42</strong></div>
+        <div><small>Gross pay</small><strong>${P(T.gross)}</strong></div>
+        <div><small>Deductions</small><strong>${P(T.ded)}</strong></div>
+        <div><small>Net pay</small><strong>${P(T.net)}</strong></div>
+      </div>
+      <table class="tbl">
+        <thead><tr><th>Employee</th><th>Gross</th><th class="hide-sm">SSS</th><th class="hide-md">PhilHealth</th><th class="hide-md">Pag-IBIG</th><th class="hide-sm">Tax</th><th>Net</th></tr></thead>
+        <tbody>${EMP.map(e => { const c = calc(e); return `<tr><td>${e.name}${badge(e)}</td><td>${fmt(c.gross)}</td><td class="hide-sm">${fmt(c.sss)}</td><td class="hide-md">${fmt(c.ph)}</td><td class="hide-md">${fmt(c.pag)}</td><td class="hide-sm">${fmt(c.tax)}</td><td class="net">${fmt(c.net)}</td></tr>`; }).join('')}</tbody>
+      </table>
+      <div class="more">+ 37 more employees</div>`;
+  };
+
+  const vEmp = () => {
+    const see = can('pay', 0);
+    const rows = EMP.concat(STAFF).map(e => {
+      const c = EMP.includes(e) ? calc(e) : null;
+      const exp = S.emp === e.id ? `<tr class="x"><td colspan="5"><div class="kv">
+          <div><small>Schedule</small>Mon–Sat, 7:00 AM–4:00 PM</div>
+          <div><small>Time logs</small>${e.dev}, ${e.br}</div>
+          <div><small>Approver</small>${SUP[e.br]}</div>
+          <div><small>Kiosk PIN</small>Set</div>
+          ${c ? `<div><small>Net this cutoff</small>${see ? P(c.net) : '<span class="masked">••••</span>'}</div>` : ''}
+        </div>${e.id === 'ang' ? '<div class="acts"><button class="dbtn" data-act="kiosk-ang">Open Angelica\'s kiosk</button></div>' : ''}</td></tr>` : '';
+      return `<tr class="click" data-act="emp" data-arg="${e.id}" data-name="${e.name.toLowerCase()} ${e.br.toLowerCase()} ${e.pos.toLowerCase()}"><td>${e.name}</td><td class="l hide-sm">${e.pos}</td><td class="l">${e.br}</td><td>${see ? P(e.rate) : '<span class="masked">••••</span>'}</td><td class="l hide-md">${e.dev}</td></tr>${exp}`;
+    }).join('');
+    return `<div class="crumbs">People / Employees</div>
+      <h4>Employees <span class="tag" style="background:var(--pill);color:var(--muted)">42</span></h4>
+      <p class="lede">Click anyone to see their schedule, device and approver.${see ? '' : ' Salaries are hidden because your role can\'t see them.'}</p>
+      <input class="search" id="d-q" type="search" placeholder="Search name, branch or position" aria-label="Search employees">
+      <table class="tbl"><thead><tr><th>Name</th><th class="l hide-sm">Position</th><th class="l">Branch</th><th>Monthly rate</th><th class="l hide-md">Time logs</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="more">+ 34 more employees</div>`;
+  };
+
+  const vAtt = () => {
+    const u = open().length;
+    const rows = EMP.map(e => {
+      const d = S.decided[e.id];
+      const days = e.gap && d !== 'present' ? '11 of 12' : '12 of 12';
+      const st = !e.gap ? '<span class="nb ok">Verified</span>' : d === 'present' ? '<span class="nb ok">Present, confirmed</span>' : d === 'absent' ? '<span class="nb gray">Absent Nov 7</span>' : '<span class="nb">Needs a look</span>';
+      const exp = S.att === e.id ? `<tr class="x"><td colspan="5">
+          <div class="tl"><span>Fri, Nov 6</span><span>6:57 AM in · 4:02 PM out</span><span class="bad">Sat, Nov 7</span><span class="bad">No clock-in, no clock-out. Commissary face terminal was offline.</span><span>Mon, Nov 9</span><span>6:59 AM in · 4:05 PM out</span></div>
+          ${S.approved ? '<div class="note blue">Run #58 is approved. A correction now goes into the next cutoff.</div>' : `<div class="acts"><button class="dbtn pri" data-act="mark" data-arg="${e.id}">Mark present</button><button class="dbtn" data-act="absent" data-arg="${e.id}">Keep as absent</button><button class="dbtn" data-act="asksup" data-arg="${e.id}">Ask ${SUP[e.br]} to confirm</button></div>`}
+        </td></tr>` : '';
+      return `<tr class="${e.gap ? 'click' : ''}" ${e.gap ? `data-act="att" data-arg="${e.id}"` : ''}><td>${e.name}</td><td class="l">${e.br}</td><td class="l hide-sm">${e.dev}</td><td>${days}</td><td>${st}</td></tr>${exp}`;
+    }).join('');
+    return `<div class="crumbs">People / Attendance &amp; logs</div>
+      <h4>Time log check: Nov 1–15</h4>
+      <p class="lede">Every clock-in from your biometric devices, checked before payroll runs. ${u ? 'Click a flagged row to fix it.' : 'Everything is verified.'}</p>
+      <div class="cards3">
+        <div class="cardx">Verified<strong>${42 - u} of 42</strong></div>
+        <div class="cardx">Need a look<strong>${u}</strong></div>
+        <div class="cardx">Devices<strong>3 online</strong>Commissary was offline Nov 7</div>
+      </div>
+      <table class="tbl"><thead><tr><th>Employee</th><th class="l">Branch</th><th class="l hide-sm">Device</th><th>Days logged</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="more">+ 37 more employees, all verified</div>`;
+  };
+
+  const vCon = () => {
+    const rows = EMP.map(e => {
+      const c = calc(e), msc = Math.min(e.rate, 35000);
+      const sssEr = msc * .10 / 2 + 15;
+      return { e, c, sssEr, phEr: c.ph, pagEr: 100 };
+    });
+    const tot = k => fmt(rows.reduce((s, r) => s + (typeof k === 'function' ? k(r) : r[k]), 0));
+    return `<div class="crumbs">Payroll / Contributions</div>
+      <h4>Government contributions</h4>
+      <p class="lede">Employee and employer shares for run #58 (Nov 1–15), worked out from each person's salary. Files are ready for each agency.</p>
+      <div class="cards3">
+        <div class="cardx">SSS<strong>Contribution list</strong><button class="dbtn" data-act="file" data-arg="SSS contribution list">Generate file</button></div>
+        <div class="cardx">PhilHealth<strong>RF-1</strong><button class="dbtn" data-act="file" data-arg="PhilHealth RF-1">Generate file</button></div>
+        <div class="cardx">Pag-IBIG<strong>MCRF</strong><button class="dbtn" data-act="file" data-arg="Pag-IBIG MCRF">Generate file</button></div>
+      </div>
+      <table class="tbl">
+        <thead><tr><th>Employee</th><th>SSS (EE)</th><th class="hide-sm">SSS (ER)</th><th>PhilHealth (EE)</th><th class="hide-sm">PhilHealth (ER)</th><th class="hide-md">Pag-IBIG (EE)</th><th class="hide-md">Pag-IBIG (ER)</th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td>${r.e.name}</td><td>${fmt(r.c.sss)}</td><td class="hide-sm">${fmt(r.sssEr)}</td><td>${fmt(r.c.ph)}</td><td class="hide-sm">${fmt(r.phEr)}</td><td class="hide-md">${fmt(r.c.pag)}</td><td class="hide-md">${fmt(r.pagEr)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>These 5</td><td>${tot(r => r.c.sss)}</td><td class="hide-sm">${tot('sssEr')}</td><td>${tot(r => r.c.ph)}</td><td class="hide-sm">${tot('phEr')}</td><td class="hide-md">${tot(r => r.c.pag)}</td><td class="hide-md">${tot('pagEr')}</td></tr></tfoot>
+      </table>
+      <div class="more">+ 37 more employees. SSS employer share includes EC.</div>`;
+  };
+
+  const REPS = {
+    cost: 'Payroll cost by branch for October, compared with September.',
+    head: 'Headcount and gross pay by branch for run #58.',
+    logs: 'Who has no time logs on Nov 7?',
+  };
+  const repResult = () => {
+    if (!S.rep) return '<div class="result"><h6>Describe the report you need</h6><div class="sub6">Theo builds it from your payroll data. Try one of the suggestions above.</div></div>';
+    const tools = '<div class="acts"><button class="dbtn" data-act="saved">Save</button><button class="dbtn" data-act="file" data-arg="Excel report">Export to Excel</button></div>';
+    if (S.rep === 'cost') {
+      const B = [['Marikina', 512840, 498120], ['Pasig', 411260, 405900], ['Commissary', 344130, 284400]], max = 520000;
+      return `<div class="result"><h6>Payroll cost by branch, October vs September</h6><div class="sub6">Gross pay, both cutoffs. Commissary is up 21% because of holiday overtime.</div>
+        <div class="bars">${B.map(([n, o, s]) => `<div><span>${n}</span><span class="tr"><span class="bar" style="width:${o / max * 100}%"></span><span class="bar prev" style="width:${s / max * 100}%"></span></span><b>${P(o)}</b></div>`).join('')}</div>
+        <div class="legend"><span><i></i>October</span><span><i class="prev"></i>September</span></div>${tools}</div>`;
+    }
+    if (S.rep === 'head') {
+      const adj = sum(EMP.filter(e => e.gap).map(e => calc(e)), 'gross') - sum(EMP.filter(e => e.gap).map(e => calc(e, { decided: {} })), 'gross');
+      const B = [['Marikina', 18, 271900], ['Pasig', 14, 205350], ['Commissary', 10, r2(151200 + adj)]];
+      return `<div class="result"><h6>Headcount and gross pay by branch, run #58</h6><div class="sub6">Nov 1–15, 2026 · ${S.approved ? 'approved' : 'draft'}</div>
+        <table class="tbl"><thead><tr><th>Branch</th><th>People</th><th>Gross pay</th></tr></thead><tbody>${B.map(([n, h, g]) => `<tr><td>${n}</td><td>${h}</td><td>${P(g)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>Total</td><td>42</td><td>${P(totals().gross)}</td></tr></tfoot></table>${tools}</div>`;
+    }
+    if (S.rep === 'logs') {
+      const g = EMP.filter(e => e.gap);
+      return `<div class="result"><h6>No time logs on Nov 7</h6><div class="sub6">Both at the Commissary, where the face terminal was offline that day.</div>
+        <table class="tbl"><thead><tr><th>Employee</th><th class="l">Branch</th><th>Status</th></tr></thead><tbody>${g.map(e => `<tr><td>${e.name}</td><td class="l">${e.br}</td><td>${badge(e)}</td></tr>`).join('')}</tbody></table>
+        <div class="acts"><button class="dbtn" data-go="att">Open time logs</button></div></div>`;
+    }
+    return `<div class="result"><h6>"${S.repQ.replace(/[<>&"]/g, '')}"</h6><div class="sub6">This demo only knows the three suggestions above. In the real app, Theo builds any report from your data.</div><div class="acts"><button class="dbtn pri" data-act="more">Book a demo</button></div></div>`;
+  };
+  const vRep = () => `<div class="crumbs">Payroll / Reports</div>
+      <h4>Reports</h4>
+      <p class="lede">Open a saved report, or describe a new one in plain words.</p>
+      <div class="rep">
+        <div class="rep-list"><small>Saved</small>
+          <button data-go="run">Payroll register</button>
+          <button class="${S.rep === 'cost' ? 'on' : ''}" data-act="rep" data-arg="cost">Payroll cost by branch</button>
+          <button class="${S.rep === 'head' ? 'on' : ''}" data-act="rep" data-arg="head">Headcount by branch</button>
+          <button class="${S.rep === 'logs' ? 'on' : ''}" data-act="rep" data-arg="logs">Missing time logs</button>
+          <button data-go="con">Contributions</button>
+          <button data-go="more">13th month pay</button>
+          <button data-go="more">BIR reports</button>
+        </div>
+        <div>
+          <form class="ask" data-form="rep"><span class="spark">✦</span><input placeholder="Describe a report…" aria-label="Describe a report"><button class="dbtn pri">Build</button></form>
+          <div class="chips">${Object.entries(REPS).map(([k, t]) => `<button data-act="rep" data-arg="${k}">${t}</button>`).join('')}</div>
+          ${repResult()}
+        </div>
+      </div>`;
+
+  const vRol = () => `<div class="crumbs">Administration / Roles &amp; permissions</div>
+      <h4>Roles &amp; permissions</h4>
+      <p class="lede">You're signed in as Ana Reyes, Payroll officer. Try switching off <b>See salaries</b> for Payroll officer, then open Employees. Theo, Claude and ChatGPT follow the same rules.</p>
+      <table class="tbl perm"><thead><tr><th class="l">Role</th>${PERMS.map((p, i) => `<th class="${i > 2 ? 'hide-sm' : ''}">${p}</th>`).join('')}</tr></thead>
+        <tbody>${ROLES.map(r => `<tr><td class="l">${r.name}<span class="rs">${r.scope}</span></td>${PERMS.map((p, i) => `<td class="${i > 2 ? 'hide-sm' : ''}"><button class="sw" aria-label="${r.name}: ${p}" aria-pressed="${!!S.perms[r.id][i]}" data-act="perm" data-arg="${r.id}:${i}" ${r.lock ? 'disabled' : ''}></button></td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="acts"><button class="dbtn" data-go="more">+ Add a custom role</button></div>`;
+
+  const HB = {
+    hours: ['Work hours', '<p>The regular shift is <b>7:00 AM to 4:00 PM</b>, Monday to Saturday, with a one-hour unpaid meal break.</p><p>Clock-ins up to 10 minutes after the start of the shift are not counted as late.</p>', ['Settings › Schedules', 'Settings › Grace period']],
+    logs: ['Time logs', '<p>Clock in and out at the face terminal or fingerprint scanner in your branch.</p><p>If a log is missing, your branch supervisor confirms the day before payroll runs. Days that aren\'t confirmed are paid as absent.</p>', ['Settings › Biometric devices', 'Workflows › Time log check']],
+    ot: ['Overtime', '<ul><li>Overtime on a regular day is paid at <b>125%</b> of your hourly rate.</li><li>Overtime on a rest day or special non-working day is paid at <b>169%</b>.</li><li>Overtime needs approval from your <b>branch supervisor</b> before it counts.</li></ul><div class="note blue">Updated Nov 3: overtime approver changed from HR to Branch supervisor.</div>', ['Settings › Overtime rates', 'Workflows › Overtime']],
+    leave: ['Leave', '<ul><li><b>Vacation leave:</b> 7 days a year. File in the employee kiosk at least 3 days ahead.</li><li><b>Sick leave:</b> 7 days a year. File when you\'re back.</li><li>Your branch supervisor approves leave. Unused leave doesn\'t carry over.</li></ul>', ['Settings › Leave types', 'Workflows › Leave']],
+    hol: ['Holidays', '<ul><li>Work on a <b>regular holiday</b> is paid at 200% of your daily rate.</li><li>Work on a <b>special non-working day</b> is paid at 130%.</li></ul><p>Coming up: Nov 30 (Bonifacio Day, regular), Dec 8 (Immaculate Conception, special non-working), Dec 25 (Christmas Day, regular).</p>', ['Settings › Holiday calendar']],
+    pay: ['Pay schedule', '<p>Pay is computed twice a month. Cutoffs end on the <b>15th</b> and the <b>last day</b> of the month.</p><p>Your payslip appears in the employee kiosk as soon as payroll is approved.</p>', ['Settings › Pay schedule', 'Settings › Employee kiosk']],
+  };
+  const vHb = () => {
+    const [t, body, src] = HB[S.hb];
+    return `<div class="crumbs">Administration / Policy handbook</div>
+      <h4>Policy handbook</h4>
+      <p class="lede">Written from your company and payroll settings. Change a setting and the handbook updates itself.</p>
+      <div class="hb"><nav aria-label="Handbook sections">${Object.entries(HB).map(([k, v]) => `<button class="${S.hb === k ? 'on' : ''}" data-act="hb" data-arg="${k}">${v[0]}</button>`).join('')}</nav>
+        <article><h6>${t}</h6>${body}<div class="src">${src.map(s => `<span>From ${s}</span>`).join('')}</div></article></div>`;
+  };
+
+  const TQ = [
+    ['leo', "Why is Leo's net pay lower this cutoff?"],
+    ['total', 'What is the total net pay for run #58?'],
+    ['mig', 'How much does Miguel take home this cutoff?'],
+    ['leave', 'Who can approve leave at the Marikina branch?'],
+    ['memo', 'Draft a memo about the Dec 8 holiday.'],
+  ];
+  const theoAns = k => {
+    const T = totals(), u = open();
+    if (k === 'leo') {
+      const c = calc(EMP[2]), full = calc(EMP[2], { decided: { leo: 'present' } });
+      if (S.decided.leo === 'present') return `Leo's net pay is <b>${P(c.net)}</b>, his full amount. Nov 7 was confirmed present, so he's paid for all 12 days.`;
+      return `Leo's net pay is <b>${P(c.net)}</b>, ${P(r2(full.net - c.net))} less than usual. He has no time logs on <b>Nov 7</b>, so he's counted absent that day. The Commissary face terminal was offline on Nov 7, and Grace Castro has the same gap.`
+        + (S.approved || S.decided.leo ? '' : '<div class="acts"><button class="dbtn" data-act="asksup" data-arg="leo">Ask his supervisor</button><button class="dbtn" data-go="att">Open time logs</button></div>');
+    }
+    if (k === 'total') return `Run #58 (Nov 1–15) pays <b>${P(T.net)}</b> net to 42 people. Gross is ${P(T.gross)} and deductions are ${P(T.ded)}. It's ${S.approved ? 'approved, and payslips are in the kiosk' : 'still a draft'}.${u.length ? ` ${u.length} time log${u.length > 1 ? 's' : ''} still need${u.length > 1 ? '' : 's'} a look.` : ''}`;
+    if (k === 'mig') { const c = calc(EMP[3]); return `Miguel takes home <b>${P(c.net)}</b>: ${P(c.gross)} gross, minus SSS ${P(c.sss)}, PhilHealth ${P(c.ph)}, Pag-IBIG ${P(c.pag)} and withholding tax ${P(c.tax)}.`; }
+    if (k === 'leave') {
+      const who = ROLES.filter(r => r.id !== 'emp' && can(r.id, 3)).map(r => r.who);
+      return who.length ? `At Marikina, leave can be approved by ${who.length > 1 ? who.slice(0, -1).join(', ') + ' and ' + who[who.length - 1] : who[0]}. That comes from your Roles &amp; permissions settings.` : 'Right now nobody can approve leave at Marikina. Check Roles &amp; permissions.';
+    }
+    if (k === 'memo') return '<b>Memo: Dec 8 holiday</b><br>Tuesday, Dec 8 is a special non-working day (Feast of the Immaculate Conception). If you work that day, you\'re paid 130% of your daily rate. Branches stay open; your supervisor will post the duty schedule by Dec 3.<div class="acts"><button class="dbtn" data-act="saved">Copy to handbook</button></div>';
+    return 'I only know a few questions in this demo. Try one of the suggestions, or book a demo and ask me about your own payroll.';
+  };
+  const vTheo = () => `<div class="theo"><div class="crumbs">Ask Theo</div>
+      <h4>Theo <span class="tag" style="background:var(--y-50);color:var(--y-700)">AI partner</span></h4>
+      <div class="chat" id="d-chat">
+        <div class="msg th"><div class="who">✦ Theo</div>Hi Ana. I know Dela Cruz Bakeshop's settings, people and every payroll run. Ask me anything, or pick a question below.</div>
+        ${S.chat.map(m => m.me ? `<div class="msg me">${m.t}</div>` : `<div class="msg th"><div class="who">✦ Theo</div>${m.t || '<span class="typing"><span></span><span></span><span></span></span>'}</div>`).join('')}
+      </div>
+      <div class="theo-foot"><div class="chips">${TQ.map(([k, t]) => `<button data-act="theo" data-arg="${k}">${t}</button>`).join('')}</div>
+        <form class="ask" data-form="theo"><span class="spark">✦</span><input placeholder="Ask Theo about your payroll…" aria-label="Ask Theo"><button class="dbtn pri">Ask</button></form></div></div>`;
+
+  const VIEWS = { run: vRun, emp: vEmp, att: vAtt, con: vCon, rep: vRep, rol: vRol, hb: vHb, theo: vTheo };
+
+  /* ── home ── */
+  const vHome = () => {
+    const u = open().length;
+    const items = [];
+    if (u) items.push(`<li><button data-go="att"><i>!</i><span>Verify ${u} time log${u > 1 ? 's' : ''} from Nov 7</span><em>Commissary</em></button></li>`);
+    if (!S.approved) items.push('<li><button data-go="run"><i>₱</i><span>Approve payroll run #58</span><em>Nov 1–15</em></button></li>');
+    if (S.leave && !S.leave.ok) items.push(`<li><button data-act="leave-ok"><i class="b">✓</i><span>Approve leave: Angelica Aguilar, ${S.leave.d}</span><em>${S.leave.type}</em></button></li>`);
+    if (!items.length) items.push('<li><button data-go="theo"><i class="b">✓</i><span>All caught up. Ask Theo what\'s next?</span></button></li>');
+    return `<div class="home-hd"><img src="/logo.jpg" alt=""><b>YAHSHUA One</b><span class="co2">· Dela Cruz Bakeshop</span><span class="av">AR</span></div>
+      <div class="home-in">
+        <h3>Good morning, Ana.</h3>
+        <p class="lede">Monday, Nov 16, 2026 · The Nov 1–15 cutoff closed yesterday.</p>
+        <div class="apps">
+          <button class="app" data-go="run"><span class="ic"><img src="/logo.jpg" alt=""></span><b>Payroll</b><small>Runs, contributions, reports</small></button>
+          <button class="app" data-tab="kiosk"><span class="ic" style="background:var(--y-700)">#</span><b>Employee kiosk</b><small>Clock in, payslips, leave</small></button>
+          <button class="app" data-go="theo"><span class="ic" style="background:var(--brand-grad)">✦</span><b>Theo</b><small>Ask about your payroll</small></button>
+          <button class="app" data-go="more"><span class="ic" style="background:#9CA0A8">⋯</span><b>More apps</b><small>See what else is inside</small></button>
+        </div>
+        <div class="home-grid">
+          <div class="panel"><h6>Waiting on you</h6><ul class="todo">${items.join('')}</ul></div>
+          <div class="panel kio"><h6>Employee kiosk</h6><p>Your 42 employees clock in, see their payslips and file leave with a 4-digit PIN. No app to install.</p><button class="dbtn" data-tab="kiosk">Open the kiosk →</button></div>
+        </div>
+      </div>`;
+  };
+
+  /* ── kiosk ── */
+  const now = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  const vKiosk = () => {
+    if (!S.user) {
+      const dots = [0, 1, 2, 3].map(i => `<i class="${i < S.pin.length ? 'f' : ''}"></i>`).join('');
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(k => `<button class="key" data-act="key" data-arg="${k}">${k}</button>`).join('')
+        + '<button class="key sm" data-act="key" data-arg="clr">Clear</button><button class="key" data-act="key" data-arg="0">0</button><button class="key sm" data-act="key" data-arg="del" aria-label="Delete">⌫</button>';
+      return `<div class="kbox"><div class="kclock"><small>Dela Cruz Bakeshop · Employee kiosk</small><div class="t" id="d-time">${now()}</div><div class="d">Monday, Nov 16</div><p>Clock in, see your payslip and file leave. Your PIN keeps it private.</p></div>
+        <div class="kpad"><b>Enter your PIN</b><div class="pin-dots ${S.pinErr ? 'err' : ''}" aria-label="${S.pin.length} of 4 digits">${dots}</div><div class="keys">${keys}</div>
+        <div class="hint">${S.pinErr ? 'That PIN didn\'t match. ' : ''}Demo: Angelica Aguilar's PIN is <b>1234</b></div></div></div>`;
+    }
+    const e = EMP[0], c = calc(e);
+    const period = S.approved ? 'Nov 1–15, 2026' : 'Oct 16–31, 2026';
+    const clock = S.out ? `<div class="big">Done</div>Clocked in ${S.clock}, out ${S.out}. See you tomorrow.`
+      : S.clock ? `<div class="big">${S.clock}</div>Clocked in at the Marikina kiosk.<button class="dbtn clockbtn" data-act="clock">Clock out</button>`
+      : `<div class="big">${now()}</div>Shift 7:00 AM – 4:00 PM<button class="dbtn pri clockbtn" data-act="clock">Clock in</button>`;
+    const leave = S.leave ? `<div class="row"><span class="nb ${S.leave.ok ? 'ok' : ''}">${S.leave.ok ? 'Approved' : 'Waiting for Joseph Bautista'}</span> ${S.leave.type} leave, ${S.leave.d}</div>`
+      : S.leaveForm ? `<div class="row"><select id="d-lt" aria-label="Leave type"><option>Vacation</option><option>Sick</option></select><input id="d-ld" type="date" value="2026-11-23" min="2026-11-16" aria-label="Date"><button class="dbtn pri" data-act="leave-send">Send</button></div>`
+      : '<button class="dbtn" data-act="leave-form">File leave</button>';
+    return `<div class="kdash"><div class="kd-hd"><div><small>Employee kiosk · Dela Cruz Bakeshop</small><h5>Hi, Angelica.</h5><span>${e.pos} · ${e.br}</span></div><button class="dbtn" data-act="logout">Log out</button></div>
+      <div class="kgrid">
+        <div class="kc"><h6>Time clock</h6>${clock}</div>
+        <div class="kc"><h6>Latest payslip · ${period}</h6><div class="big">${P(c.net)}</div>Net pay${S.approved ? ' <span class="nb ok">New</span>' : ''}
+          ${S.slip ? `<div class="lines"><span>Gross pay</span><b>${fmt(c.gross)}</b><span>SSS</span><span>−${fmt(c.sss)}</span><span>PhilHealth</span><span>−${fmt(c.ph)}</span><span>Pag-IBIG</span><span>−${fmt(c.pag)}</span><span>Withholding tax</span><span>−${fmt(c.tax)}</span><span>Net pay</span><b>${fmt(c.net)}</b></div>` : ''}
+          <div><button class="dbtn" data-act="slip">${S.slip ? 'Hide' : 'See'} breakdown</button></div></div>
+        <div class="kc"><h6>Leave balance</h6><div class="bal"><div><b>${S.leave && S.leave.type === 'Vacation' ? 4 : 5}</b>Vacation days</div><div><b>${S.leave && S.leave.type === 'Sick' ? 5 : 6}</b>Sick days</div></div>${leave}</div>
+        <div class="kc"><h6>This cutoff · Nov 1–15</h6><div class="big">12 of 12</div>Days logged, no lates. Next payslip: ${S.approved ? 'Nov 16–30' : 'Nov 1–15'}.</div>
+      </div></div>`;
+  };
+
+  /* ── AI bubble from the dock ── */
+  const vAI = () => {
+    const T = totals(), u = open();
+    if (S.ai === 'cl') return `<div class="who"><i class="lgcl"><svg class="lg" aria-hidden="true"><use href="#lg-claude"/></svg></i>Claude <small>via YAHSHUA One</small><button class="x" data-act="ai-x" aria-label="Close">×</button></div>
+      <div class="asked">"Draft the Nov 1–15 payroll. Flag anyone missing time logs."</div>
+      ${S.approved ? `Run #58 is approved: ${P(T.net)} net for 42 people. Payslips are already in the employee kiosk.` : `Draft run #58 is ready: ${P(T.net)} net for 42 people. ${u.length ? `${u.map(e => first(e.name)).join(' and ')} ${u.length > 1 ? 'have' : 'has'} no time logs for Nov 7, so Nov 7 counts as an absence for now.` : 'All time logs are verified.'} Nothing is posted until you approve.`}`;
+    return `<div class="who"><i class="lggp"><svg class="lg" aria-hidden="true"><use href="#lg-openai"/></svg></i>ChatGPT <small>via YAHSHUA One</small><button class="x" data-act="ai-x" aria-label="Close">×</button></div>
+      <div class="asked">"Who still needs their time logs checked?"</div>
+      ${u.length ? `${u.map(e => e.name).join(' and ')}, both at the Commissary, for Nov 7. The face terminal there was offline that day. Want me to ask their supervisor, Nestor Ramos?` : 'Nobody. All 42 people are verified for Nov 1–15.'}`;
+  };
+
+  /* ── render ── */
+  const page = $('#d-page'), ba = document.getElementById('ba');
+  function render() {
+    root.querySelectorAll('.dtab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === S.tab));
+    root.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === S.tab));
+    if (S.tab === 'payroll') {
+      root.querySelectorAll('.side .nv').forEach(n => n.classList.toggle('on', n.dataset.go === S.view));
+      page.innerHTML = VIEWS[S.view]();
+      const ch = $('#d-chat'); if (ch) page.scrollTop = page.scrollHeight;
+    }
+    $('#d-cnt').textContent = open().length || '';
+    if (S.tab === 'home') $('#d-home').innerHTML = vHome();
+    if (S.tab === 'kiosk') $('#d-kiosk').innerHTML = vKiosk();
+    ba.classList.toggle('on', !!S.ai);
+    if (S.ai) ba.innerHTML = vAI();
+  }
+  let tt;
+  const toast = m => { const t = $('#d-toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
+  const more = on => { $('#d-more').classList.toggle('on', on); if (on) $('#d-more .dbtn.pri').focus(); };
+  const go = v => {
+    if (v === 'more') return more(true);
+    const moved = S.tab !== 'payroll' || S.view !== v;
+    S.tab = 'payroll'; S.view = v; S.confirm = false; render();
+    if (moved && v !== 'theo') page.scrollTop = 0;
+  };
+  const approve = () => {
+    S.approved = true; S.confirm = false; S.att = null;
+    open().forEach(e => S.decided[e.id] = 'absent');
+    render(); toast('Run #58 approved. 42 payslips sent to the employee kiosk.');
+  };
+  const ask = (k, text) => {
+    const label = text || TQ.find(x => x[0] === k)[1];
+    S.chat.push({ me: true, t: label.replace(/[<>&]/g, '') }, { t: '' });
+    const slot = S.chat[S.chat.length - 1];
+    go('theo');
+    const done = () => { slot.t = theoAns(k); if (S.view === 'theo' && S.tab === 'payroll') render(); };
+    reduce ? done() : setTimeout(done, 750);
+  };
+
+  root.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-tab],[data-go],[data-act]'); if (!t || t.disabled) return;
+    if (t.dataset.tab) { S.tab = t.dataset.tab; return render(); }
+    if (t.dataset.go) return go(t.dataset.go);
+    const a = t.dataset.act, x = t.dataset.arg;
+    const e = x && byId(x);
+    switch (a) {
+      case 'approve': if (open().length) { S.confirm = true; render(); } else approve(); break;
+      case 'approve-anyway': approve(); break;
+      case 'att': S.att = S.att === x ? null : x; render(); break;
+      case 'mark': S.decided[x] = 'present'; S.att = null; render(); toast(`${first(e.name)} marked present on Nov 7. Pay recomputed: ${P(calc(e).net)} net.`); break;
+      case 'absent': S.decided[x] = 'absent'; S.att = null; render(); toast(`Kept as absent. ${first(e.name)} is paid for 11 of 12 days.`); break;
+      case 'asksup': toast(`Asked ${SUP[e.br]} to confirm ${first(e.name)}'s Nov 7.`); break;
+      case 'emp': S.emp = S.emp === x ? null : x; render(); break;
+      case 'kiosk-ang': S.tab = 'kiosk'; S.user = null; S.pin = ''; render(); toast('Type 1234 to sign in as Angelica.'); break;
+      case 'file': toast(`In the real app, this downloads the ${x}, ready to upload.`); break;
+      case 'saved': toast('Saved. It will be here next cutoff.'); break;
+      case 'rep': S.rep = x; render(); break;
+      case 'perm': { const [r, i] = x.split(':'); S.perms[r][i] = S.perms[r][i] ? 0 : 1; render(); toast('Saved. Theo, Claude and ChatGPT follow the same rule.'); break; }
+      case 'hb': S.hb = x; render(); break;
+      case 'theo': ask(x); break;
+      case 'more': more(true); break;
+      case 'close-more': more(false); break;
+      case 'book': more(false); document.getElementById('demo').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); break;
+      case 'reset': S = init(); render(); toast('Demo reset.'); break;
+      case 'ai': S.ai = S.ai === x ? null : x; render(); break;
+      case 'ai-x': S.ai = null; render(); break;
+      case 'key': {
+        S.pinErr = false;
+        if (x === 'clr') S.pin = ''; else if (x === 'del') S.pin = S.pin.slice(0, -1); else if (S.pin.length < 4) S.pin += x;
+        if (S.pin.length === 4) { if (S.pin === '1234') { S.user = 'ang'; S.pin = ''; } else { S.pin = ''; S.pinErr = true; } }
+        render(); break;
+      }
+      case 'logout': S.user = null; S.leaveForm = false; S.slip = false; render(); break;
+      case 'clock': if (!S.clock) { S.clock = now(); toast(`Clocked in at ${S.clock}.`); } else { S.out = now(); toast(`Clocked out at ${S.out}.`); } render(); break;
+      case 'slip': S.slip = !S.slip; render(); break;
+      case 'leave-form': S.leaveForm = true; render(); break;
+      case 'leave-send': {
+        const d = $('#d-ld').value || '2026-11-23';
+        S.leave = { type: $('#d-lt').value, d: new Date(d + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), ok: false };
+        S.leaveForm = false; render(); toast('Sent to Joseph Bautista. It also shows up on the YAHSHUA One home page.'); break;
+      }
+      case 'leave-ok': S.leave.ok = true; render(); toast('Leave approved. Angelica sees it in her kiosk.'); break;
+    }
+  });
+  root.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const f = ev.target, v = f.querySelector('input').value.trim(); if (!v) return;
+    if (f.dataset.form === 'rep') {
+      const l = v.toLowerCase();
+      S.rep = /cost|october|september/.test(l) ? 'cost' : /headcount|branch/.test(l) ? 'head' : /log|nov 7|absent/.test(l) ? 'logs' : 'none';
+      S.repQ = v; render();
+    } else {
+      const l = v.toLowerCase();
+      const k = /leo/.test(l) ? 'leo' : /miguel/.test(l) ? 'mig' : /total|net pay|run/.test(l) ? 'total' : /approve leave|leave/.test(l) ? 'leave' : /memo|dec 8|holiday/.test(l) ? 'memo' : 'none';
+      ask(k, v);
+    }
+  });
+  root.addEventListener('input', ev => {
+    if (ev.target.id !== 'd-q') return;
+    const v = ev.target.value.toLowerCase();
+    page.querySelectorAll('tr[data-name]').forEach(tr => { const hide = !tr.dataset.name.includes(v); tr.hidden = hide; const nx = tr.nextElementSibling; if (nx && nx.classList.contains('x')) nx.hidden = hide; });
+  });
+  root.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && $('#d-more').classList.contains('on')) more(false);
+    if (S.tab === 'kiosk' && !S.user && /^[0-9]$/.test(ev.key) && !ev.target.matches('input')) { root.querySelector(`.key[data-arg="${ev.key}"]`).click(); }
+  });
+  $('#d-more').addEventListener('click', ev => { if (ev.target.id === 'd-more') more(false); });
+  setInterval(() => { const t = $('#d-time'); if (t) t.textContent = now(); }, 15000);
+  render();
+})();
+</script>
+<script>
+/* ── section 2: logos orbit the settings card ── */
+(() => {
+  const ring = document.getElementById('ring'); if (!ring) return;
+  const icons = [...ring.children], n = icons.length;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let a = 0, last = 0, on = false;
+  const place = () => {
+    const w = ring.clientWidth, h = ring.clientHeight, rx = Math.min(w * .47, 440), ry = h * .44;
+    icons.forEach((el, i) => {
+      const t = a + i * 2 * Math.PI / n, x = Math.cos(t) * rx, y = Math.sin(t) * ry;
+      const depth = (Math.sin(t) + 1) / 2;          /* 0 = back (top), 1 = front (bottom) */
+      el.style.transform = `translate(${x}px, ${y}px) scale(${0.78 + depth * 0.3})`;
+      el.style.zIndex = depth > .5 ? 4 : 1;
+      el.style.opacity = 0.55 + depth * 0.45;
+    });
+  };
+  const tick = () => { if (!on) return; const now = performance.now(); if (last) a += Math.min(now - last, 64) * 0.00018; last = now; place(); requestAnimationFrame(tick); };
+  place();
+  if (reduce) return;
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; last = 0; if (on) requestAnimationFrame(tick); }).observe(ring);
+  addEventListener('resize', place);
+})();
+</script>
+</body>
+</html>
