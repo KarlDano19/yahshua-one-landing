@@ -32,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/platform`,
-      lastModified: new Date("2026-12-09"),
+      lastModified: new Date("2026-12-14"),
       changeFrequency: "monthly",
       priority: 0.7,
     },

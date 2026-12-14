@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 const CALENDLY = "https://calendly.com/clientrelations-abba/presentation?utm_source=platform&utm_medium=web&utm_campaign=yahshuaone";
-const STATUS_DATE = "December 9, 2026";
+const STATUS_DATE = "December 14, 2026";
 
 type Status = "live" | "early" | "separate" | "soon";
 
