@@ -241,7 +241,6 @@ export default function PricingPage() {
               {[
                 { label: "Platform",     href: "/platform" },
                 { label: "Modules",      href: "/#modules" },
-                { label: "Intelligence", href: "/#intelligence" },
                 { label: "Pricing",      href: "/pricing" },
                 { label: "Support",      href: "/support" },
                 { label: "What's New",   href: "/updates" },
@@ -276,12 +275,11 @@ export default function PricingPage() {
             {[
               { label: "Platform",     href: "/platform" },
               { label: "Modules",      href: "/#modules" },
-              { label: "Intelligence", href: "/#intelligence" },
               { label: "Pricing",      href: "/pricing" },
               { label: "Support",      href: "/support" },
               { label: "What's New",   href: "/updates" },
               { label: "Payroll",      href: "/payroll" },
-              { label: "HRIS",         href: "https://yahshuahris.com" },
+              { label: "HRIS",         href: "/hris" },
             ].map((link) => (
               <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}</a>
             ))}
@@ -462,7 +460,8 @@ export default function PricingPage() {
                     YAHSHUA HRIS, included
                   </h2>
                   <p style={{ margin: "0 0 14px", fontSize: 14.5, lineHeight: 1.6, color: "var(--muted)" }}>
-                    An app inside YAHSHUA One, opened from the same sign-in as Payroll. You can also start with HRIS alone at the same price and add Payroll later at no extra charge.
+                    An app inside YAHSHUA One, opened from the same sign-in as Payroll. You can also start with HRIS alone at the same price and add Payroll later at no extra charge.{" "}
+                    <a href="/hris" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>About YAHSHUA HRIS</a>
                   </p>
                   <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
                     {HRIS_INCLUDES.map((item) => (

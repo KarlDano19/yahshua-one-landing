@@ -44,7 +44,7 @@ const ROWS: Row[] = [
     status: "live",
     text: "An app inside YAHSHUA One, opened from the same sign-in as Payroll. Employee management and 201 files, job posting and recruitment, leave, attendance and time tracking, DOLE compliance reports, and performance management.",
     extra: "Same price as Payroll: ₱7,000 a month for up to 100 employees, ₱60 for each additional employee, VAT excluded. Start with HRIS alone and add Payroll at no extra charge, or take Payroll and get HRIS at no extra charge.",
-    links: [{ label: "Pricing", href: "/pricing" }],
+    links: [{ label: "About HRIS", href: "/hris" }, { label: "Pricing", href: "/pricing" }],
   },
   {
     name: "Tax and compliance",

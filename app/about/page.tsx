@@ -86,7 +86,6 @@ export default function AboutPage() {
   const navLinks = [
     { label: "Platform",     href: "/platform" },
     { label: "Modules",      href: "/#modules" },
-    { label: "Intelligence", href: "/#intelligence" },
     { label: "Pricing",      href: "/pricing" },
     { label: "What's New",   href: "/updates" },
   ];
@@ -139,7 +138,7 @@ export default function AboutPage() {
             </button>
           </div>
           <div className={`mobile-menu${mobileNavOpen ? " open" : ""}`}>
-            {[...navLinks, { label: "Payroll", href: "/payroll" }, { label: "HRIS", href: "https://yahshuahris.com" }, { label: "About", href: "/about" }].map((link) => (
+            {[...navLinks, { label: "Payroll", href: "/payroll" }, { label: "HRIS", href: "/hris" }, { label: "About", href: "/about" }].map((link) => (
               <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}</a>
             ))}
             <hr />

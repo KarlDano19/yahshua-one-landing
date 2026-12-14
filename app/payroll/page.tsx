@@ -602,7 +602,7 @@ export default function PayrollPage() {
                         <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>Automated payroll & compliance</div>
                       </div>
                     </a>
-                    <a href="https://yahshuahris.com" target="_blank" rel="noopener noreferrer" style={{
+                    <a href="/hris" style={{
                       display: "flex", alignItems: "center", gap: 10,
                       padding: "10px 12px", borderRadius: 8,
                       color: "var(--ink)", textDecoration: "none", fontSize: 14,
@@ -610,18 +610,7 @@ export default function PayrollPage() {
                     }}
                       onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
                       onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                      <span aria-hidden="true" style={{
-                        width: 22, height: 22, borderRadius: 6, flexShrink: 0,
-                        display: "inline-flex", alignItems: "center", justifyContent: "center",
-                        background: "var(--bg-tint)", border: "1px solid var(--line)", color: "var(--accent-2)",
-                      }}>
-                        <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
-                          <circle cx="5" cy="4.5" r="2" stroke="currentColor" strokeWidth="1.3" />
-                          <path d="M1.5 11.5c0-2 1.6-3.2 3.5-3.2s3.5 1.2 3.5 3.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-                          <circle cx="10" cy="5" r="1.5" stroke="currentColor" strokeWidth="1.2" />
-                          <path d="M10.3 8.4c1.5.1 2.7 1 2.7 2.6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-                        </svg>
-                      </span>
+                      <Image src="/hris-logo.jpg" alt="" width={22} height={22} style={{ borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
                       <div>
                         <div style={{ fontWeight: 500, fontSize: 13, lineHeight: 1.3 }}>YAHSHUA HRIS</div>
                         <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>Hiring, 201 files & DOLE reports</div>
@@ -650,7 +639,7 @@ export default function PayrollPage() {
               { label: "Platform",       href: "/platform"   },
               { label: "FAQ",            href: "#faq"        },
               { label: "Support",        href: "/support"    },
-              { label: "HRIS",           href: "https://yahshuahris.com" },
+              { label: "HRIS",           href: "/hris" },
               { label: "← All modules", href: "/#modules"   },
             ].map((link) => (
               <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}</a>
