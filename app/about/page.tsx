@@ -84,7 +84,7 @@ export default function AboutPage() {
   const accentWord: React.CSSProperties = { fontStyle: "normal", color: "var(--accent-2)" };
 
   const navLinks = [
-    { label: "Platform",     href: "/#platform" },
+    { label: "Platform",     href: "/platform" },
     { label: "Modules",      href: "/#modules" },
     { label: "Intelligence", href: "/#intelligence" },
     { label: "Pricing",      href: "/pricing" },
@@ -95,7 +95,7 @@ export default function AboutPage() {
     <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
 
       {/* ── NAV ── */}
-      <div style={{
+      <div className="nav-wide" style={{
         position: "sticky", top: 0, zIndex: 50,
         backdropFilter: "blur(14px)",
         background: "color-mix(in oklab, var(--bg) 78%, transparent)",
@@ -139,8 +139,8 @@ export default function AboutPage() {
             </button>
           </div>
           <div className={`mobile-menu${mobileNavOpen ? " open" : ""}`}>
-            {[...navLinks, { label: "Payroll", href: "/payroll" }, { label: "About", href: "/about" }].map((link) => (
-              <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)}>{link.label}</a>
+            {[...navLinks, { label: "Payroll", href: "/payroll" }, { label: "HRIS", href: "https://yahshuahris.com" }, { label: "About", href: "/about" }].map((link) => (
+              <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}</a>
             ))}
             <hr />
             <div className="mobile-menu__ctas">

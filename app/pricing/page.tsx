@@ -221,7 +221,7 @@ export default function PricingPage() {
     <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
 
       {/* ── NAV ── */}
-      <div style={{
+      <div className="nav-wide" style={{
         position: "sticky", top: 0, zIndex: 50,
         backdropFilter: "blur(14px)",
         background: "color-mix(in oklab, var(--bg) 78%, transparent)",
@@ -239,7 +239,7 @@ export default function PricingPage() {
 
             <nav className="nav-links" aria-label="Primary">
               {[
-                { label: "Platform",     href: "/#platform" },
+                { label: "Platform",     href: "/platform" },
                 { label: "Modules",      href: "/#modules" },
                 { label: "Intelligence", href: "/#intelligence" },
                 { label: "Pricing",      href: "/pricing" },
@@ -274,15 +274,16 @@ export default function PricingPage() {
           </div>
           <div className={`mobile-menu${mobileNavOpen ? " open" : ""}`}>
             {[
-              { label: "Platform",     href: "/#platform" },
+              { label: "Platform",     href: "/platform" },
               { label: "Modules",      href: "/#modules" },
               { label: "Intelligence", href: "/#intelligence" },
               { label: "Pricing",      href: "/pricing" },
               { label: "Support",      href: "/support" },
               { label: "What's New",   href: "/updates" },
               { label: "Payroll",      href: "/payroll" },
+              { label: "HRIS",         href: "https://yahshuahris.com" },
             ].map((link) => (
-              <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)}>{link.label}</a>
+              <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}</a>
             ))}
             <hr />
             <div className="mobile-menu__ctas">
