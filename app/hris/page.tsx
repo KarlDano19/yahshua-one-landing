@@ -62,11 +62,81 @@ function External({ size = 12 }: { size?: number }) {
   );
 }
 
-function BothWays() {
+/* ── Looping screen recordings ──
+   They ship with preload="none", so nothing downloads until the clip is near the screen. Each clip plays only
+   while it is on screen. Reduced-motion, data-saver and 2G visitors get the still image and a Play button. */
+function mayAutoplay(): boolean {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (conn?.saveData) return false;
+  if (conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") return false;
+  return true;
+}
+
+function LoopClip({ src, poster, label, width, height }: { src: string; poster: string; label: string; width: number; height: number }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const holder = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const userPaused = useRef(false);
+
+  useEffect(() => {
+    const el = holder.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "600px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
+    el.addEventListener("play", onPlay);
+    el.addEventListener("pause", onPause);
+    let obs: IntersectionObserver | undefined;
+    if (mayAutoplay()) {
+      let onScreen = false;
+      const sync = () => { if (onScreen && !userPaused.current) el.play().catch(() => {}); else el.pause(); };
+      obs = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; sync(); }, { threshold: 0.35 });
+      obs.observe(el);
+    }
+    return () => { obs?.disconnect(); el.removeEventListener("play", onPlay); el.removeEventListener("pause", onPause); };
+  }, [near]);
+
+  const toggle = () => {
+    const el = ref.current;
+    if (!el) return;
+    if (el.paused) { userPaused.current = false; el.play().catch(() => {}); }
+    else { userPaused.current = true; el.pause(); }
+  };
+
   return (
-    <svg width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-      <path d="M2 4H20M20 4L16.5 1M2 8H20M2 8L5.5 11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <div ref={holder} style={{
+      position: "relative", width: "100%", aspectRatio: `${width} / ${height}`,
+      borderRadius: 14, overflow: "hidden", background: "#fff",
+      border: "1px solid oklch(0.3 0.015 250)", boxShadow: "0 30px 80px rgba(0,0,0,0.45)",
+    }}>
+      {near && (
+        <>
+          <video ref={ref} muted loop playsInline preload="none" poster={poster} aria-label={label} onClick={toggle}
+            style={{ width: "100%", height: "100%", display: "block", cursor: "pointer" }}>
+            <source src={src} type="video/mp4" />
+          </video>
+          <button onClick={toggle} aria-label={playing ? "Pause the clip" : "Play the clip"} style={{
+            position: "absolute", right: 12, bottom: 12, width: 34, height: 34, borderRadius: "50%",
+            display: "grid", placeItems: "center", cursor: "pointer",
+            background: "rgba(10,14,20,0.72)", color: "#fff", border: "1px solid rgba(255,255,255,0.16)",
+            backdropFilter: "blur(8px)", fontFamily: "inherit",
+          }}>
+            {playing
+              ? <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx="0.6" /><rect x="7.2" y="1.5" width="2.8" height="9" rx="0.6" /></svg>
+              : <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5L10.5 6L3 10.5V1.5Z" /></svg>}
+          </button>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -109,10 +179,31 @@ const COVERS: { title: string; text: string }[] = [
   { title: "Performance management", text: "Run performance reviews in the same app as everything else about your people." },
 ];
 
-const SHARED: { title: string; text: string }[] = [
-  { title: "Employees", text: "Add an employee in HRIS and the same details are in Payroll. Add one in Payroll and they are already in HRIS." },
-  { title: "Departments", text: "Add a department in HRIS and the Payroll employee form lists it right away." },
-  { title: "Users", text: "Add a user in HRIS and they show up in Payroll as a pending user, without anyone setting them up a second time." },
+const CLIPS: { key: string; title: string; text: string; src: string; poster: string; width: number; height: number; label: string }[] = [
+  {
+    key: "apps", title: "One sign-in, one place to open your apps",
+    text: "HRIS sits next to Payroll in your YAHSHUA One apps. Open it from there and you are already signed in.",
+    src: "/hris/clip-apps.mp4", poster: "/hris/ss-apps.jpg", width: 1280, height: 432,
+    label: "Screen recording: opening YAHSHUA HRIS from the YAHSHUA One apps page",
+  },
+  {
+    key: "employees", title: "Add an employee once",
+    text: "Add an employee in HRIS and the same details are in Payroll. Add one in Payroll and they are already in HRIS.",
+    src: "/hris/clip-employees.mp4", poster: "/hris/ss-employees.jpg", width: 1280, height: 656,
+    label: "Screen recording: an employee added in HRIS appears in the Payroll employee list",
+  },
+  {
+    key: "departments", title: "Departments stay in step",
+    text: "Add a department in HRIS and the Payroll employee form lists it right away.",
+    src: "/hris/clip-departments.mp4", poster: "/hris/ss-departments.jpg", width: 1280, height: 656,
+    label: "Screen recording: a department created in HRIS appears in the Payroll employee form",
+  },
+  {
+    key: "users", title: "Users come across too",
+    text: "Add a user in HRIS and they show up in Payroll's user accounts as a pending user, so nobody sets them up twice.",
+    src: "/hris/clip-users.mp4", poster: "/hris/ss-users.jpg", width: 1280, height: 656,
+    label: "Screen recording: a user added in HRIS appears in the Payroll user accounts as pending",
+  },
 ];
 
 const STEPS: { title: string; text: string }[] = [
@@ -357,48 +448,30 @@ export default function HrisPage() {
                 </HeroIn>
               </div>
 
-              {/* Right: what stays in step */}
+              {/* Right: real screenshot */}
               <HeroIn from="left" delay={80}>
-                <div style={{
-                  borderRadius: 18, padding: "26px 26px 22px",
-                  background: "oklch(0.17 0.012 250)",
-                  border: "1px solid oklch(0.26 0.014 250)",
-                  boxShadow: "0 40px 100px rgba(0,0,0,0.55)",
-                }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 14, paddingBottom: 20, borderBottom: "1px solid oklch(0.26 0.014 250)" }}>
-                    <Image src="/hris-logo.jpg" alt="" width={48} height={48} style={{ borderRadius: 12, objectFit: "cover", flexShrink: 0 }} />
-                    <div>
-                      <div style={{ fontSize: 16, fontWeight: 600, color: "#F7F6F1", letterSpacing: "-0.01em" }}>YAHSHUA HRIS</div>
-                      <div style={{ fontSize: 13, color: "oklch(0.62 0.01 250)", marginTop: 2 }}>An app inside YAHSHUA One</div>
-                    </div>
-                  </div>
-                  <div style={{ fontSize: 12.5, color: "oklch(0.62 0.01 250)", fontFamily: "var(--font-geist-mono, monospace)", letterSpacing: "0.04em", textTransform: "uppercase", margin: "18px 0 6px" }}>
-                    Shared with Payroll, both ways
-                  </div>
-                  {[
-                    ["Employees", "Same details in both apps"],
-                    ["Departments", "Listed in Payroll right away"],
-                    ["Users", "Added once, shown in both"],
-                  ].map(([name, note], i) => (
-                    <div key={name} style={{
-                      display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14,
-                      padding: "14px 0", borderTop: i === 0 ? "none" : "1px solid oklch(0.24 0.012 250)",
-                    }}>
-                      <div>
-                        <div style={{ fontSize: 15.5, fontWeight: 500, color: "#F7F6F1" }}>{name}</div>
-                        <div style={{ fontSize: 13, color: "oklch(0.62 0.01 250)", marginTop: 2 }}>{note}</div>
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--accent-3)", flexShrink: 0 }}>
-                        <span style={{ fontSize: 11.5, fontFamily: "var(--font-geist-mono, monospace)", padding: "3px 8px", borderRadius: 6, border: "1px solid oklch(0.32 0.02 250)", color: "oklch(0.8 0.01 250)" }}>HRIS</span>
-                        <BothWays />
-                        <span style={{ fontSize: 11.5, fontFamily: "var(--font-geist-mono, monospace)", padding: "3px 8px", borderRadius: 6, border: "1px solid oklch(0.32 0.02 250)", color: "oklch(0.8 0.01 250)" }}>Payroll</span>
+                <figure style={{ margin: 0 }}>
+                  <div style={{
+                    borderRadius: 18, overflow: "hidden",
+                    boxShadow: "0 40px 100px rgba(0,0,0,0.55)",
+                    border: "1px solid oklch(0.22 0.012 250)",
+                  }}>
+                    <div style={{ height: 36, background: "oklch(0.1 0.01 250)", display: "flex", alignItems: "center", gap: 6, padding: "0 14px", borderBottom: "1px solid oklch(0.18 0.01 250)" }}>
+                      {["oklch(0.55 0.18 25)", "oklch(0.7 0.16 70)", "oklch(0.6 0.18 145)"].map((bg, i) => (
+                        <div key={i} style={{ width: 10, height: 10, borderRadius: "50%", background: bg }} />
+                      ))}
+                      <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
+                        <span style={{ fontSize: 11, color: "oklch(0.5 0.01 250)", fontFamily: "var(--font-geist-mono, monospace)", background: "oklch(0.15 0.01 250)", border: "1px solid oklch(0.22 0.01 250)", borderRadius: 5, padding: "2px 12px" }}>
+                          YAHSHUA HRIS
+                        </span>
                       </div>
                     </div>
-                  ))}
-                  <p style={{ margin: "6px 0 0", paddingTop: 16, borderTop: "1px solid oklch(0.24 0.012 250)", fontSize: 13, lineHeight: 1.6, color: "oklch(0.62 0.01 250)" }}>
-                    Employee records are stored in YAHSHUA One. HRIS and Payroll both use them.
-                  </p>
-                </div>
+                    <Image src="/hris/ss-dashboard.jpg" alt="The YAHSHUA HRIS dashboard with Job Posting, Talent Search, Screen Applicants, Onboarding, Manage, Evaluation, Offboarding, DOLE, Analytics, Settings and Audit Logs" width={1280} height={656} priority sizes="(max-width: 900px) 100vw, 620px" style={{ width: "100%", height: "auto", display: "block" }} />
+                  </div>
+                  <figcaption style={{ marginTop: 12, fontSize: 13, color: "oklch(0.58 0.01 250)" }}>
+                    The YAHSHUA HRIS dashboard, shown with demo data.
+                  </figcaption>
+                </figure>
               </HeroIn>
 
             </div>
@@ -451,28 +524,39 @@ export default function HrisPage() {
         </div>
       </section>
 
-      {/* ── WITH PAYROLL (dark panel) ── */}
+      {/* ── WITH PAYROLL (dark panel, screen recordings) ── */}
       <section id="together" style={{ background: "var(--ink)", color: "#F7F6F1", padding: "clamp(64px, 8vw, 100px) 0", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(50% 60% at 85% 0%, oklch(0.78 0.13 215 / 0.14), transparent 65%)" }} />
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px", position: "relative", zIndex: 1 }}>
           <Reveal>
             <h2 style={{ ...headingStyle, color: "#F7F6F1", maxWidth: 640 }}>Add it once. See it in both apps.</h2>
-            <p style={{ margin: "0 0 44px", fontSize: 16, lineHeight: 1.65, color: "oklch(0.68 0.01 250)", maxWidth: 640 }}>
+            <p style={{ margin: "0 0 18px", fontSize: 16, lineHeight: 1.65, color: "oklch(0.68 0.01 250)", maxWidth: 640 }}>
               Your employee records live in YAHSHUA One, and YAHSHUA HRIS and Payroll both use them. A change in one app shows up in the other, and each company keeps its own data.
             </p>
+            <p style={{ margin: "0 0 56px", fontSize: 13.5, lineHeight: 1.6, color: "oklch(0.56 0.01 250)", maxWidth: 640 }}>
+              The clips below are screen recordings of the product, using a test company with demo data.
+            </p>
           </Reveal>
-          <div className="grid-3">
-            {SHARED.map((item, i) => (
-              <Reveal key={item.title} delay={i * 50}>
-                <div style={{ borderTop: "1px solid oklch(0.3 0.015 250)", paddingTop: 22, height: "100%" }}>
-                  <h3 style={{ margin: "0 0 10px", fontSize: 20, fontWeight: 500, letterSpacing: "-0.02em", color: "var(--accent-3)" }}>{item.title}</h3>
-                  <p style={{ margin: 0, fontSize: 15, lineHeight: 1.65, color: "oklch(0.72 0.01 250)" }}>{item.text}</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(56px, 7vw, 88px)" }}>
+            {CLIPS.map((clip, i) => (
+              <Reveal key={clip.key}>
+                <div style={{ display: "flex", flexWrap: "wrap", flexDirection: i % 2 === 1 ? "row-reverse" : "row", alignItems: "center", gap: "28px 56px" }}>
+                  <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+                    <div style={{ fontSize: 12.5, fontFamily: "var(--font-geist-mono, monospace)", letterSpacing: "0.04em", color: "var(--accent-3)", marginBottom: 14 }}>
+                      {String(i + 1).padStart(2, "0")}
+                    </div>
+                    <h3 style={{ margin: "0 0 12px", fontSize: "clamp(1.375rem, 2.6vw, 1.75rem)", fontWeight: 500, letterSpacing: "-0.02em", lineHeight: 1.2, color: "#F7F6F1" }}>{clip.title}</h3>
+                    <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: "oklch(0.72 0.01 250)" }}>{clip.text}</p>
+                  </div>
+                  <div style={{ flex: "2 1 480px", minWidth: 0 }}>
+                    <LoopClip src={clip.src} poster={clip.poster} label={clip.label} width={clip.width} height={clip.height} />
+                  </div>
                 </div>
               </Reveal>
             ))}
           </div>
-          <Reveal delay={120}>
-            <p style={{ margin: "44px 0 0", fontSize: 14.5, lineHeight: 1.65, color: "oklch(0.62 0.01 250)", maxWidth: 640 }}>
+          <Reveal delay={60}>
+            <p style={{ margin: "64px 0 0", fontSize: 14.5, lineHeight: 1.65, color: "oklch(0.62 0.01 250)", maxWidth: 640 }}>
               Want HRIS without Payroll? That works too, at the same price, and you can add Payroll later at no extra charge.{" "}
               <a href="/payroll" style={{ color: "var(--accent-3)", textDecoration: "underline", textUnderlineOffset: 2 }}>See YAHSHUA One Payroll</a>
             </p>

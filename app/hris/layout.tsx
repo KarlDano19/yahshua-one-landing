@@ -48,6 +48,7 @@ const schema = {
       name: "YAHSHUA HRIS",
       url: `${BASE_URL}/hris`,
       sameAs: ["https://yahshuahris.com"],
+      screenshot: [`${BASE_URL}/hris/ss-dashboard.jpg`, `${BASE_URL}/hris/ss-employees.jpg`],
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description:
