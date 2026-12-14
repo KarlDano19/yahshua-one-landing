@@ -164,7 +164,7 @@ export default function AboutPage() {
               <em style={gradientText}>17 years.</em>
             </h1>
             <p style={{ fontSize: "clamp(16px, 1.6vw, 19px)", lineHeight: 1.6, color: "var(--muted)", margin: 0 }}>
-              YAHSHUA One is an AI-native back-office platform for Filipino businesses: ERP, HR, payroll, accounting, and tax compliance unified in one workspace, built specifically for how Philippine businesses actually operate.
+              YAHSHUA One is an AI-native back-office platform for Filipino businesses, built specifically for how Philippine businesses actually operate. It starts with payroll and includes HRIS, with accounting in early access.
             </p>
           </Reveal>
         </div>
@@ -260,9 +260,9 @@ export default function AboutPage() {
             <p style={{ fontSize: 16, lineHeight: 1.6, color: "var(--muted)", margin: 0 }}>
               The ABBA Initiative also builds{" "}
               <a href="https://www.yahshuapayroll.com" target="_blank" rel="noopener noreferrer" style={linkStyle}>YAHSHUA Payroll</a>
-              {" "}and{" "}
-              <a href="https://www.yahshuahris.com" target="_blank" rel="noopener noreferrer" style={linkStyle}>YAHSHUA HRIS</a>
-              , our earlier products, still fully supported for existing customers. Prefer a done-for-you service instead?{" "}
+              , our earlier payroll product, still fully supported for existing customers. YAHSHUA HRIS, an app inside YAHSHUA One, also has its own site at{" "}
+              <a href="https://www.yahshuahris.com" target="_blank" rel="noopener noreferrer" style={linkStyle}>yahshuahris.com</a>
+              . Prefer a done-for-you service instead?{" "}
               <a href="https://www.yahshua-abba.com/" target="_blank" rel="noopener noreferrer" style={linkStyle}>YAHSHUA Outsourcing Worldwide</a>
               {" "}runs it for you.
             </p>

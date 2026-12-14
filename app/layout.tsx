@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | YAHSHUA One",
   },
   description:
-    "YAHSHUA One Payroll computes SSS, PhilHealth, Pag-IBIG and withholding tax, generates payslips and BIR files, and adds an Android clock-in app.",
+    "YAHSHUA One Payroll computes SSS, PhilHealth, Pag-IBIG and withholding tax, generates payslips and BIR files, and adds mobile apps for Android and iPhone.",
   keywords: [
     "automated payroll Philippines",
     "payroll system Philippines",
@@ -112,7 +112,7 @@ export default function RootLayout({
                   name: "YAHSHUA One",
                   alternateName: ["YAHSHUA 1", "Yahshua One"],
                   description:
-                    "An AI-powered back-office platform for Filipino SMBs, starting with payroll: salary computation, SSS, PhilHealth and Pag-IBIG contributions, withholding tax, payslips, BIR and government files, leave and attendance tracking, and an Android clock-in app.",
+                    "An AI-powered back-office platform for Filipino SMBs, starting with payroll: salary computation, SSS, PhilHealth and Pag-IBIG contributions, withholding tax, payslips, BIR and government files, leave and attendance tracking, and mobile apps for Android and iPhone.",
                   url: BASE_URL,
                   applicationCategory: "BusinessApplication",
                   operatingSystem: "Web",
@@ -183,7 +183,7 @@ export default function RootLayout({
                       name: "Can YAHSHUA One handle HR onboarding and offboarding?",
                       acceptedAnswer: {
                         "@type": "Answer",
-                        text: "Partly. YAHSHUA One Payroll keeps employee records and handles leave requests, attendance and time tracking: employees clock in and file requests from the Android app, and managers approve them. A fuller HR toolset, YAHSHUA HRIS, is included at no extra charge. Today it runs as a separate web app, and it is moving inside YAHSHUA One.",
+                        text: "Partly. YAHSHUA One Payroll keeps employee records and handles leave requests, attendance and time tracking: employees record attendance and file requests from the Android or iPhone app, and managers approve them. A fuller HR toolset, YAHSHUA HRIS, is an app inside YAHSHUA One and is included at no extra charge. You open it from the same sign-in as Payroll, and employees, departments and users are shared between the two.",
                       },
                     },
                     {
@@ -199,7 +199,7 @@ export default function RootLayout({
                       name: "How is YAHSHUA One different from other payroll or HR systems?",
                       acceptedAnswer: {
                         "@type": "Answer",
-                        text: "Most systems only cover one area: payroll, HR, or accounting. YAHSHUA One brings them together in one AI-powered platform. Payroll is available today, YAHSHUA One Numbers (accounting) is in early access, and YAHSHUA HRIS is included, running as a separate web app until it moves inside YAHSHUA One. It is built specifically for Filipino SMBs, not adapted from a foreign product.",
+                        text: "Most systems only cover one area: payroll, HR, or accounting. YAHSHUA One brings them together in one AI-powered platform. Payroll is available today, YAHSHUA One Numbers (accounting) is in early access, and YAHSHUA HRIS is an app inside YAHSHUA One, included at no extra charge. It is built specifically for Filipino SMBs, not adapted from a foreign product.",
                       },
                     },
                   ],
