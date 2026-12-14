@@ -36,7 +36,7 @@ const ROWS: Row[] = [
   {
     name: "YAHSHUA One Numbers",
     status: "early",
-    text: "The accounting and ERP core of the platform: accounting, sales, purchases and stock. Ledger and journals with an approval flow, sales from quote to collection, purchases with three-way matching, bank reconciliation, fixed assets, and inventory with batches and expiry dates. Philippine withholding tax, the 2307 register and the seven books of accounts are included.",
+    text: "Accounting, sales, purchases and stock. Ledger and journals with an approval flow, sales from quote to collection, purchases with three-way matching, bank reconciliation, fixed assets, and inventory with batches and expiry dates. Philippine withholding tax, the 2307 register and the seven books of accounts are included.",
     extra: "It is not priced yet. Book a demo and we will walk you through it.",
     links: [{ label: "Book a demo", href: CALENDLY, external: true }],
   },
