@@ -177,7 +177,7 @@ export default function PricingPage() {
     },
     {
       q: "Which YAHSHUA One modules can I buy today?",
-      a: "YAHSHUA One Payroll is available today, and YAHSHUA HRIS is included at no extra charge. YAHSHUA One Numbers, our accounting module, is in early access and is not priced yet; book a demo and we will walk you through it. Tax and compliance, which would prepare BIR returns, is coming soon and is not priced yet.",
+      a: "YAHSHUA One Payroll and YAHSHUA HRIS are both available today at one price: start with either one and add the other at no extra charge. YAHSHUA One Numbers, our accounting module, is in early access and is not priced yet; book a demo and we will walk you through it. Tax and compliance, which would prepare BIR returns, is coming soon and is not priced yet.",
     },
     {
       q: "What happens when I go over 100 employees?",
@@ -189,7 +189,11 @@ export default function PricingPage() {
     },
     {
       q: "Does YAHSHUA One Payroll come with YAHSHUA HRIS?",
-      a: "Yes. YAHSHUA HRIS is included at no extra charge. Today it runs as a separate web app that works in a mobile browser, and it is moving inside YAHSHUA One. It covers employee management and 201 files, job posting and recruitment, leave, attendance and time tracking, DOLE compliance reports, and performance management.",
+      a: "Yes. YAHSHUA HRIS is an app inside YAHSHUA One and is included at no extra charge. You open it from the same sign-in as Payroll, and employees, departments and users are shared between the two apps. It covers employee management and 201 files, job posting and recruitment, leave, attendance and time tracking, DOLE compliance reports, and performance management.",
+    },
+    {
+      q: "Can I use YAHSHUA HRIS without Payroll?",
+      a: "Yes. You can start with YAHSHUA HRIS alone at the same price as Payroll: ₱7,000 per month for up to 100 employees, then ₱60 per additional employee per month, with plan prices excluding VAT. If you later want Payroll, you can add it at no extra charge. Employees, departments and users are shared between the two apps.",
     },
     {
       q: "Is there a free trial?",
@@ -457,7 +461,7 @@ export default function PricingPage() {
                     YAHSHUA HRIS, included
                   </h2>
                   <p style={{ margin: "0 0 14px", fontSize: 14.5, lineHeight: 1.6, color: "var(--muted)" }}>
-                    A separate web app today that works in a mobile browser. It is moving inside YAHSHUA One.
+                    An app inside YAHSHUA One, opened from the same sign-in as Payroll. You can also start with HRIS alone at the same price and add Payroll later at no extra charge.
                   </p>
                   <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
                     {HRIS_INCLUDES.map((item) => (

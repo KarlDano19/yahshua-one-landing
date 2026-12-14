@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 const BASE_URL = "https://www.yahshua.one";
 
 const DESCRIPTION =
-  "Payroll is live, Numbers accounting is in early access, HRIS is included as a separate web app, and Tax is coming soon. A dated status for each YAHSHUA One module.";
+  "Payroll is live, Numbers accounting is in early access, HRIS is an app inside YAHSHUA One, and Tax is coming soon. A dated status for each YAHSHUA One module.";
 
 export const metadata: Metadata = {
   // absolute: skip the root "%s | YAHSHUA One" template so the brand appears once

@@ -3,12 +3,11 @@ import Image from "next/image";
 const CALENDLY = "https://calendly.com/clientrelations-abba/presentation?utm_source=platform&utm_medium=web&utm_campaign=yahshuaone";
 const STATUS_DATE = "December 14, 2026";
 
-type Status = "live" | "early" | "separate" | "soon";
+type Status = "live" | "early" | "soon";
 
 const STATUS_LABEL: Record<Status, string> = {
   live: "Available now",
   early: "Early access",
-  separate: "Included, separate app",
   soon: "Coming soon",
 };
 
@@ -42,8 +41,10 @@ const ROWS: Row[] = [
   },
   {
     name: "YAHSHUA HRIS",
-    status: "separate",
-    text: "Included at no extra charge. Today it runs as a separate web app that works in a mobile browser, and it is moving inside YAHSHUA One. We have not published a date.",
+    status: "live",
+    text: "An app inside YAHSHUA One, opened from the same sign-in as Payroll. Employee management and 201 files, job posting and recruitment, leave, attendance and time tracking, DOLE compliance reports, and performance management.",
+    extra: "Same price as Payroll: ₱7,000 a month for up to 100 employees, ₱60 for each additional employee, VAT excluded. Start with HRIS alone and add Payroll at no extra charge, or take Payroll and get HRIS at no extra charge.",
+    links: [{ label: "Pricing", href: "/pricing" }],
   },
   {
     name: "Tax and compliance",
@@ -54,7 +55,7 @@ const ROWS: Row[] = [
 
 const CONNECT = [
   "Payroll to Numbers: export and import. Payroll produces a journal file that you import into Numbers. Automatic posting is not available yet, and we have not published a date.",
-  "HRIS and Payroll: separate apps for now. Each one keeps its own employee records.",
+  "HRIS and Payroll: employees, departments and users are shared between the two apps, so a change in one shows up in the other. Each company keeps its own data.",
   "Mobile: the YAHSHUA One app is on Google Play for Android and on the App Store for iPhone.",
 ];
 
@@ -74,7 +75,6 @@ function chipStyle(status: Status): React.CSSProperties {
   };
   if (status === "live") return { ...base, background: "var(--ink)", color: "#fff", borderColor: "var(--ink)" };
   if (status === "early") return { ...base, background: "var(--bg-tint)", color: "var(--accent-2)", borderColor: "var(--accent-2)" };
-  if (status === "separate") return { ...base, background: "transparent", color: "var(--ink-2)" };
   return { ...base, background: "transparent", color: "var(--muted)", borderStyle: "dashed" };
 }
 
@@ -122,7 +122,7 @@ export default function PlatformPage() {
             What YAHSHUA One does <span style={{ color: "var(--accent-2)" }}>today.</span>
           </h1>
           <p style={{ fontSize: 19, lineHeight: 1.6, color: "var(--muted)", maxWidth: 680, margin: 0 }}>
-            YAHSHUA One is a back-office platform that starts with payroll. Payroll is live. Numbers, the accounting module, is in early access. YAHSHUA HRIS is included and runs as a separate web app for now. Tax and compliance is coming soon. We update this page when a module changes status.
+            YAHSHUA One is a back-office platform that starts with payroll. Payroll is live. Numbers, the accounting module, is in early access. YAHSHUA HRIS is an app inside YAHSHUA One, at the same price. Tax and compliance is coming soon. We update this page when a module changes status.
           </p>
         </section>
 
