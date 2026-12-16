@@ -6,6 +6,7 @@ description: "Run DOLE Labor Advisory No. 21's four worked examples and six case
 category: "Payroll Operations"
 author: "YAHSHUA One Editorial Team"
 readTime: "8 min read"
+coverImage: "/Blog/13th%20Month%20Pay.jpg"
 ctaHeading: "Bring your 13th month numbers."
 ctaBody: "Book a free demo and bring last year's 13th month register with the names removed. We will tell you plainly which of the ten checks we can show live today."
 faq:

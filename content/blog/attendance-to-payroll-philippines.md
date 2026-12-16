@@ -6,6 +6,7 @@ description: "Seven checks to run on attendance data before payroll, from missin
 category: "Payroll Operations"
 author: "YAHSHUA One Editorial Team"
 readTime: "8 min read"
+coverImage: "/Blog/Attendance%20to%20Payroll.jpg"
 ctaHeading: "Bring one missing punch and one overtime line."
 ctaBody: "Book a free 30-minute demo and bring a missing time-out, an overtime line and a corrected record from your last cutoff. We will tell you plainly which of the seven checks YAHSHUA One Payroll covers and which it does not."
 faq:
