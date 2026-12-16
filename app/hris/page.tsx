@@ -797,6 +797,7 @@ export default function HrisPage() {
             </div>
           </Reveal>
           <p style={{ textAlign: "center", fontSize: 13, color: "var(--soft)", margin: "20px 0 0" }}>
+            Above 100 employees, each additional employee is ₱60 a month.{" "}
             <a href="/pricing" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>See full YAHSHUA One pricing</a>
           </p>
         </div>

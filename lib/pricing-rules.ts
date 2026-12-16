@@ -1,6 +1,6 @@
 // How YAHSHUA HRIS and YAHSHUA One Payroll are priced together. One source for /hris, /pricing and their FAQs,
 // so the wording cannot drift between pages. Management supplied these five rules on 2026-12-16.
-// Do not add an amount for the Payroll setup fee: none has been given.
+// Do not add an amount for the Payroll setup fee. The standard price has none; a one-off fee exists only if a signed client agreement says so.
 
 export const SALES_CALENDLY_URL =
   "https://calendly.com/clientrelations-abba/presentation?utm_source=website&utm_medium=web&utm_campaign=yahshuaone";
@@ -29,7 +29,7 @@ export const HRIS_PRICING_RULES: PricingRule[] = [
     key: "hris-to-payroll",
     label: "HRIS, then Payroll",
     title: "Moving from HRIS to Payroll",
-    text: "If a company on HRIS only later subscribes to YAHSHUA One Payroll, no additional monthly HRIS subscription fee applies. The applicable Payroll setup fee will be charged.",
+    text: "If a company on HRIS only later subscribes to YAHSHUA One Payroll, no additional monthly HRIS subscription fee applies. Any applicable Payroll setup fee is charged as set out in your client agreement.",
   },
   {
     key: "both",
@@ -44,4 +44,4 @@ export const PRICING_INQUIRY_TEXT =
 
 // Plain text for FAQ answers, schema and llms.txt. Keep in step with HRIS_PRICING_RULES above.
 export const HRIS_PRICING_SUMMARY =
-  "YAHSHUA HRIS is complimentary for companies that subscribe to YAHSHUA One Payroll. A company that only needs HRIS, for example because it already has a payroll system, pays ₱7,000 a month for up to 100 employees with no setup fee. If an HRIS-only company later subscribes to YAHSHUA One Payroll, no additional monthly HRIS subscription fee applies, and the applicable Payroll setup fee will be charged. A company that subscribes to both pays nothing extra each month for HRIS. Plan prices exclude VAT.";
+  "YAHSHUA HRIS is complimentary for companies that subscribe to YAHSHUA One Payroll. A company that only needs HRIS, for example because it already has a payroll system, pays ₱7,000 a month for up to 100 employees, then ₱60 for each additional employee, with no setup fee. If an HRIS-only company later subscribes to YAHSHUA One Payroll, no additional monthly HRIS subscription fee applies, and any applicable Payroll setup fee is charged as set out in the client agreement. A company that subscribes to both pays nothing extra each month for HRIS. Plan prices exclude VAT.";

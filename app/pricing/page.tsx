@@ -522,7 +522,7 @@ export default function PricingPage() {
             </div>
           </Reveal>
           <p style={{ textAlign: "center", color: "var(--muted)", fontSize: 13, margin: "24px 0 0" }}>
-            Plan prices are VAT excluded.
+            Plan prices are VAT excluded. Above 100 employees, each additional employee is ₱60 a month.
           </p>
         </div>
       </section>

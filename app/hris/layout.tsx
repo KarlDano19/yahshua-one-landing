@@ -74,7 +74,7 @@ const schema = {
           valueAddedTaxIncluded: false,
         },
         description:
-          "HRIS-only subscription: PHP 7,000 per month for up to 100 employees, with no setup fee. HRIS is complimentary for companies that subscribe to YAHSHUA One Payroll. Plan prices exclude VAT. 30-day trial.",
+          "HRIS-only subscription: PHP 7,000 per month for up to 100 employees, plus PHP 60 per additional employee, with no setup fee. HRIS is complimentary for companies that subscribe to YAHSHUA One Payroll. Plan prices exclude VAT. 30-day trial.",
         url: `${BASE_URL}/pricing`,
       },
       audience: {

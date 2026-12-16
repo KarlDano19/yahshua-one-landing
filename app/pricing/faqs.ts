@@ -15,7 +15,7 @@ export const PRICING_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Which YAHSHUA One modules can I buy today?",
-    a: "YAHSHUA One Payroll and YAHSHUA HRIS are both available today. HRIS is complimentary with Payroll, and a company that only needs HRIS can subscribe to it on its own for ₱7,000 per month for up to 100 employees, with no setup fee. YAHSHUA One Numbers, our accounting module, is in early access and is not priced yet; book a demo and we will walk you through it. Tax and compliance, which would prepare BIR returns, is coming soon and is not priced yet.",
+    a: "YAHSHUA One Payroll and YAHSHUA HRIS are both available today. HRIS is complimentary with Payroll, and a company that only needs HRIS can subscribe to it on its own for ₱7,000 per month for up to 100 employees, then ₱60 per additional employee, with no setup fee. YAHSHUA One Numbers, our accounting module, is in early access and is not priced yet; book a demo and we will walk you through it. Tax and compliance, which would prepare BIR returns, is coming soon and is not priced yet.",
   },
   {
     q: "What happens when I go over 100 employees?",
@@ -23,7 +23,7 @@ export const PRICING_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Is there a setup fee?",
-    a: "There is no setup fee when you start with YAHSHUA One Payroll, and none for HRIS on its own. A company that starts with HRIS only and later subscribes to Payroll is charged the applicable Payroll setup fee.",
+    a: "No. The standard price has no setup fee, for YAHSHUA One Payroll or for HRIS on its own. If a one-off fee applies to your company, it is set out in your client agreement.",
   },
   {
     q: "Does YAHSHUA One Payroll come with YAHSHUA HRIS?",
@@ -31,11 +31,11 @@ export const PRICING_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can I use YAHSHUA HRIS without Payroll?",
-    a: "Yes. A company that already has a payroll system and only needs HRIS can subscribe to it on its own for ₱7,000 per month for up to 100 employees, with no setup fee. Plan prices exclude VAT. Employees, departments and users are shared with YAHSHUA One, so you can add Payroll later.",
+    a: "Yes. A company that already has a payroll system and only needs HRIS can subscribe to it on its own for ₱7,000 per month for up to 100 employees, then ₱60 per additional employee, with no setup fee. Plan prices exclude VAT. Employees, departments and users are shared with YAHSHUA One, so you can add Payroll later.",
   },
   {
     q: "What happens if I start with HRIS and add Payroll later?",
-    a: "No additional monthly HRIS subscription fee applies once you subscribe to YAHSHUA One Payroll. The applicable Payroll setup fee will be charged.",
+    a: "No additional monthly HRIS subscription fee applies once you subscribe to YAHSHUA One Payroll. Any applicable Payroll setup fee is charged as set out in your client agreement. The standard price has no setup fee.",
   },
   {
     q: "What do I pay if I use both HRIS and Payroll?",
