@@ -42,7 +42,7 @@ const webPageSchema = {
   name: "YAHSHUA One Platform Status: What Is Live Today",
   description: DESCRIPTION,
   url: `${BASE_URL}/platform`,
-  dateModified: "2026-12-14",
+  dateModified: "2026-12-16",
   inLanguage: "en-PH",
 };
 

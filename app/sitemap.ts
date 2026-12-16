@@ -26,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/hris`,
-      lastModified: new Date("2026-12-14"),
+      lastModified: new Date("2026-12-16"),
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -38,7 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/platform`,
-      lastModified: new Date("2026-12-14"),
+      lastModified: new Date("2026-12-16"),
       changeFrequency: "monthly",
       priority: 0.7,
     },

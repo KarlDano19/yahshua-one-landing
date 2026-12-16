@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { trackEvent } from "@/lib/analytics";
 import { HRIS_FAQS } from "./faqs";
+import { HRIS_PRICING_RULES, PRICING_INQUIRY_TEXT } from "@/lib/pricing-rules";
 
 const CALENDLY_URL = "https://calendly.com/clientrelations-abba/presentation?utm_source=website&utm_medium=web&utm_campaign=yahshuaone";
 const HRIS_SITE = "https://yahshuahris.com";
@@ -25,12 +26,42 @@ function useInView<T extends Element = HTMLDivElement>(threshold = 0.12) {
   return { ref, visible };
 }
 
+/* ── Count-up animation ── */
+function useCountUp(from: number, to: number, duration: number, active: boolean): number {
+  const [val, setVal] = useState(to);
+  const rafRef = useRef<number>(0);
+  useEffect(() => {
+    if (!active) return;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const ease = 1 - Math.pow(1 - t, 4);
+      setVal(from + (to - from) * ease);
+      if (t < 1) rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [active, from, to, duration]);
+  return val;
+}
+
 /* ── Reveal wrapper ── */
-function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
+function Reveal({ children, delay = 0, className = "", direction = "up" }: {
+  children: React.ReactNode; delay?: number; className?: string;
+  direction?: "up" | "left" | "right" | "scale" | "clip" | "blur" | "img";
+}) {
   const { ref, visible } = useInView();
+  const base =
+    direction === "left"  ? "reveal-left"  :
+    direction === "right" ? "reveal-right" :
+    direction === "scale" ? "reveal-scale" :
+    direction === "clip"  ? "reveal-clip"  :
+    direction === "blur"  ? "reveal-blur"  :
+    direction === "img"   ? "reveal-img"   :
+    "reveal";
   return (
     <div ref={ref}
-      className={`reveal${visible ? " visible" : ""}${className ? " " + className : ""}`}
+      className={`${base}${visible ? " visible" : ""}${className ? " " + className : ""}`}
       style={{ transitionDelay: `${delay}ms` }}>
       {children}
     </div>
@@ -51,6 +82,42 @@ function Arrow({ size = 14 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
       <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+function Dot({ light = false }: { light?: boolean }) {
+  return (
+    <span style={{
+      display: "inline-block", width: 6, height: 6, borderRadius: "50%",
+      background: light ? "var(--accent-3)" : "var(--accent)",
+      boxShadow: light ? "0 0 0 4px oklch(0.78 0.13 215 / 0.2)" : "0 0 0 4px var(--accent-glow)",
+      flexShrink: 0,
+    }} />
+  );
+}
+
+function Check({ size = 14, color = "var(--accent-2)" }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
+      <path d="M2.5 7L5.5 10L11.5 4" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function AnimatedStat({ from, to, format, delay, lbl }: {
+  from: number; to: number; format: (v: number) => string; delay: number; lbl: string;
+}) {
+  const { ref, visible } = useInView<HTMLDivElement>(0.3);
+  const val = useCountUp(from, to, 1400, visible);
+  return (
+    <div ref={ref} className="stat-item" style={{ padding: "40px 28px" }}>
+      <Reveal delay={delay}>
+        <div style={{ fontSize: "clamp(38px, 4.8vw, 60px)", letterSpacing: "-0.04em", fontWeight: 700, lineHeight: 1, marginBottom: 10 }}>
+          <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>{format(val)}</em>
+        </div>
+        <div style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.5 }}>{lbl}</div>
+      </Reveal>
+    </div>
   );
 }
 
@@ -112,16 +179,13 @@ function LoopClip({ src, poster, label, width, height }: { src: string; poster: 
     else { userPaused.current = true; el.pause(); }
   };
 
+  // The frame (radius, border, shadow) comes from the .showcase-img rules in globals.css, as on /payroll.
   return (
-    <div ref={holder} style={{
-      position: "relative", width: "100%", aspectRatio: `${width} / ${height}`,
-      borderRadius: 14, overflow: "hidden", background: "#fff",
-      border: "1px solid oklch(0.3 0.015 250)", boxShadow: "0 30px 80px rgba(0,0,0,0.45)",
-    }}>
+    <div ref={holder} style={{ position: "relative", width: "100%", aspectRatio: `${width} / ${height}` }}>
       {near && (
         <>
           <video ref={ref} muted loop playsInline preload="none" poster={poster} aria-label={label} onClick={toggle}
-            style={{ width: "100%", height: "100%", display: "block", cursor: "pointer" }}>
+            style={{ width: "100%", height: "100%", display: "block", cursor: "pointer", background: "#fff" }}>
             <source src={src} type="video/mp4" />
           </video>
           <button onClick={toggle} aria-label={playing ? "Pause the clip" : "Play the clip"} style={{
@@ -179,37 +243,72 @@ const COVERS: { title: string; text: string }[] = [
   { title: "Performance management", text: "Run performance reviews in the same app as everything else about your people." },
 ];
 
-const CLIPS: { key: string; title: string; text: string; src: string; poster: string; width: number; height: number; label: string }[] = [
+const SHOWCASE: {
+  num: string; dark: boolean; flip: boolean; label: string; title: string; body: string; bullets: string[];
+  clip: string; img: string; width: number; height: number; alt: string;
+}[] = [
   {
-    key: "apps", title: "One sign-in, one place to open your apps",
-    text: "HRIS sits next to Payroll in your YAHSHUA One apps. Open it from there and you are already signed in.",
-    src: "/hris/clip-apps.mp4", poster: "/hris/ss-apps.jpg", width: 1280, height: 432,
-    label: "Screen recording: opening YAHSHUA HRIS from the YAHSHUA One apps page",
+    num: "01", dark: true, flip: true,
+    label: "One sign-in",
+    title: "One sign-in. Both apps.",
+    body: "HRIS sits next to Payroll in your YAHSHUA One apps. Open it from there and you are already signed in. Your employee records are stored in YAHSHUA One, so HRIS and Payroll work from the same people.",
+    bullets: [
+      "HRIS and Payroll open from the same apps page",
+      "No second login to manage",
+      "Each company keeps its own data",
+      "Use HRIS on its own or alongside Payroll",
+    ],
+    clip: "/hris/clip-apps.mp4", img: "/hris/ss-apps.jpg", width: 1280, height: 432,
+    alt: "Screen recording: opening YAHSHUA HRIS from the YAHSHUA One apps page",
   },
   {
-    key: "employees", title: "Add an employee once",
-    text: "Add an employee in HRIS and the same details are in Payroll. Add one in Payroll and they are already in HRIS.",
-    src: "/hris/clip-employees.mp4", poster: "/hris/ss-employees.jpg", width: 1280, height: 656,
-    label: "Screen recording: an employee added in HRIS appears in the Payroll employee list",
+    num: "02", dark: false, flip: false,
+    label: "Employees",
+    title: "Add an employee once.",
+    body: "Add an employee in HRIS and the same details are in Payroll. Add one in Payroll and they are already in HRIS.",
+    bullets: [
+      "Employees are shared both ways",
+      "One record per person, kept in YAHSHUA One",
+      "No retyping between apps",
+      "Payroll reads the same details HRIS holds",
+    ],
+    clip: "/hris/clip-employees.mp4", img: "/hris/ss-employees.jpg", width: 1280, height: 656,
+    alt: "Screen recording: an employee added in HRIS appears in the Payroll employee list",
   },
   {
-    key: "departments", title: "Departments stay in step",
-    text: "Add a department in HRIS and the Payroll employee form lists it right away.",
-    src: "/hris/clip-departments.mp4", poster: "/hris/ss-departments.jpg", width: 1280, height: 656,
-    label: "Screen recording: a department created in HRIS appears in the Payroll employee form",
+    num: "03", dark: true, flip: true,
+    label: "Departments",
+    title: "Departments stay in step.",
+    body: "Add a department in HRIS and the Payroll employee form lists it right away.",
+    bullets: [
+      "Create a department once",
+      "Pick it when you add or edit an employee in Payroll",
+      "Departments added in Payroll show up in HRIS",
+      "One department list for both apps",
+    ],
+    clip: "/hris/clip-departments.mp4", img: "/hris/ss-departments.jpg", width: 1280, height: 656,
+    alt: "Screen recording: a department created in HRIS appears in the Payroll employee form",
   },
   {
-    key: "users", title: "Users come across too",
-    text: "Add a user in HRIS and they show up in Payroll's user accounts as a pending user, so nobody sets them up twice.",
-    src: "/hris/clip-users.mp4", poster: "/hris/ss-users.jpg", width: 1280, height: 656,
-    label: "Screen recording: a user added in HRIS appears in the Payroll user accounts as pending",
+    num: "04", dark: false, flip: false,
+    label: "Users",
+    title: "Users come across too.",
+    body: "Add a user in HRIS and they show up in Payroll's user accounts as a pending user, so nobody sets them up twice.",
+    bullets: [
+      "New users arrive in Payroll as pending users",
+      "Users added in Payroll show up in HRIS",
+      "Nobody sets a person up twice",
+      "Users are shared within your own company only",
+    ],
+    clip: "/hris/clip-users.mp4", img: "/hris/ss-users.jpg", width: 1280, height: 656,
+    alt: "Screen recording: a user added in HRIS appears in the Payroll user accounts as pending",
   },
 ];
 
 const STEPS: { title: string; text: string }[] = [
   { title: "Choose HRIS", text: "In YAHSHUA One, pick HRIS when you set up your company. Take it on its own or with Payroll." },
-  { title: "Start the trial", text: "There is a 30-day trial and no setup fee. The price is the same as Payroll." },
-  { title: "Open it from one sign-in", text: "HRIS opens inside YAHSHUA One, already signed in. Add Payroll later at no extra charge." },
+  { title: "Start the trial", text: "There is a 30-day trial. On its own, HRIS has no setup fee, and it is complimentary if you subscribe to Payroll." },
+  { title: "Open it from one sign-in", text: "HRIS opens inside YAHSHUA One, already signed in. If you add Payroll later, there is no additional monthly HRIS fee." },
 ];
 
 /* ══════════════════════════════════════════════════════════
@@ -266,6 +365,10 @@ export default function HrisPage() {
   };
   const btnGhost: React.CSSProperties = { ...btnBase, background: "transparent", color: "var(--ink)", borderColor: "var(--line)" };
   const btnSm: React.CSSProperties = { height: 36, padding: "0 14px", fontSize: 13.5 };
+  const btnDarkCta: React.CSSProperties = {
+    ...btnBase, background: "#F7F6F1", color: "var(--ink)", borderColor: "#F7F6F1",
+    boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+  };
   const btnHeroPrimary: React.CSSProperties = {
     ...btnBase, background: "#F7F6F1", color: "var(--ink)", borderColor: "#F7F6F1",
     boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
@@ -301,9 +404,9 @@ export default function HrisPage() {
             </a>
             <nav className="nav-links" aria-label="Primary">
               {[
+                { label: "Features",       href: "#features" },
                 { label: "What it covers", href: "#covers" },
-                { label: "With Payroll",   href: "#together" },
-                { label: "Pricing",        href: "/pricing" },
+                { label: "Pricing",        href: "#pricing" },
                 { label: "FAQ",            href: "#faq" },
                 { label: "Support",        href: "/support" },
                 { label: "← All modules", href: "/#modules" },
@@ -373,9 +476,9 @@ export default function HrisPage() {
           </div>
           <div className={`mobile-menu${mobileNavOpen ? " open" : ""}`}>
             {[
+              { label: "Features",       href: "#features" },
               { label: "What it covers", href: "#covers" },
-              { label: "With Payroll",   href: "#together" },
-              { label: "Pricing",        href: "/pricing" },
+              { label: "Pricing",        href: "#pricing" },
               { label: "Platform",       href: "/platform" },
               { label: "FAQ",            href: "#faq" },
               { label: "Support",        href: "/support" },
@@ -433,11 +536,11 @@ export default function HrisPage() {
                 <HeroIn delay={180}>
                   <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                     <button onClick={() => openDemo("hero")} style={btnHeroPrimary}>Book a Free Demo <Arrow /></button>
-                    <a href="#covers" style={btnHeroGhost}>See what it covers</a>
+                    <a href="#features" style={btnHeroGhost}>See how it works</a>
                   </div>
                   <p style={{ fontSize: 14, lineHeight: 1.55, color: "oklch(0.68 0.01 250)", maxWidth: 520, margin: "18px 0 0" }}>
-                    ₱7,000 a month for up to 100 employees, before VAT. No setup fee, 30-day trial.{" "}
-                    <a href="/pricing" style={{ color: "var(--accent-3)", textDecoration: "underline", textUnderlineOffset: 2 }}>See full pricing</a>
+                    Complimentary with YAHSHUA One Payroll. On its own, ₱7,000 a month for up to 100 employees, before VAT, with no setup fee. 30-day trial.{" "}
+                    <a href="#pricing" style={{ color: "var(--accent-3)", textDecoration: "underline", textUnderlineOffset: 2 }}>See how pricing works</a>
                   </p>
                   <p style={{ fontSize: 14, lineHeight: 1.55, color: "oklch(0.68 0.01 250)", maxWidth: 520, margin: "8px 0 0" }}>
                     YAHSHUA HRIS also has its own website:{" "}
@@ -462,7 +565,7 @@ export default function HrisPage() {
                       ))}
                       <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
                         <span style={{ fontSize: 11, color: "oklch(0.5 0.01 250)", fontFamily: "var(--font-geist-mono, monospace)", background: "oklch(0.15 0.01 250)", border: "1px solid oklch(0.22 0.01 250)", borderRadius: 5, padding: "2px 12px" }}>
-                          YAHSHUA HRIS
+                          YAHSHUA One · HRIS
                         </span>
                       </div>
                     </div>
@@ -483,92 +586,142 @@ export default function HrisPage() {
       <section style={{ borderBottom: "1px solid var(--line)" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div className="stat-strip">
-            {[
-              ["1", "Sign-in for HRIS and Payroll"],
-              ["3", "Kinds of records shared both ways: employees, departments and users"],
-              ["30 days", "Free trial before you decide"],
-              ["₱0", "Setup fee"],
-            ].map(([value, label], i) => (
-              <div key={label} className="stat-item" style={{ padding: "40px 28px" }}>
-                <Reveal delay={i * 40}>
-                  <div style={{ fontSize: "clamp(38px, 4.8vw, 60px)", letterSpacing: "-0.04em", fontWeight: 700, lineHeight: 1, marginBottom: 10 }}>
-                    <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>{value}</em>
-                  </div>
-                  <div style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.5 }}>{label}</div>
-                </Reveal>
-              </div>
-            ))}
+            <div className="stat-item" style={{ padding: "40px 28px" }}>
+              <Reveal delay={0}>
+                <div style={{ fontSize: "clamp(38px, 4.8vw, 60px)", letterSpacing: "-0.04em", fontWeight: 700, lineHeight: 1, marginBottom: 10 }}>
+                  <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>1</em>
+                </div>
+                <div style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.5 }}>Sign-in for HRIS and Payroll</div>
+              </Reveal>
+            </div>
+            <div className="stat-item" style={{ padding: "40px 28px" }}>
+              <Reveal delay={40}>
+                <div style={{ fontSize: "clamp(38px, 4.8vw, 60px)", letterSpacing: "-0.04em", fontWeight: 700, lineHeight: 1, marginBottom: 10 }}>
+                  <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>3</em>
+                </div>
+                <div style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.5 }}>Kinds of records shared both ways: employees, departments and users</div>
+              </Reveal>
+            </div>
+            <AnimatedStat from={0} to={30}
+              format={(v) => Math.round(v).toString() + " days"}
+              delay={80} lbl="Free trial before you decide" />
+            <AnimatedStat from={0} to={0}
+              format={() => "₱0"}
+              delay={120} lbl="Setup fee for HRIS on its own" />
           </div>
         </div>
       </section>
+
+      {/* ── SHOWCASE: HRIS and Payroll sharing records, one clip per section (same pattern as /payroll) ── */}
+      <div id="features">
+        {SHOWCASE.map((feat) => {
+          const d = feat.dark;
+          return (
+            <section
+              key={feat.num}
+              className={`showcase-section${d ? " dark" : ""}`}
+              style={{ background: d ? "var(--ink)" : "var(--bg)" }}
+            >
+              <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
+                <div className={`showcase-grid${feat.flip ? " flip" : ""}`}>
+
+                  {/* Text */}
+                  <Reveal delay={60} direction="blur">
+                    <div>
+                      <div style={{
+                        display: "flex", alignItems: "center", gap: 8, marginBottom: 20,
+                        fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11,
+                        letterSpacing: "0.1em", textTransform: "uppercase",
+                        color: d ? "var(--accent-3)" : "var(--accent-2)",
+                      }}>
+                        <Dot light={d} />{feat.label}
+                      </div>
+                      <h2 style={{
+                        fontSize: "clamp(28px, 3.2vw, 44px)", fontWeight: 600,
+                        letterSpacing: "-0.03em", lineHeight: 1.1,
+                        margin: "0 0 18px",
+                        color: d ? "#F7F6F1" : "var(--ink)",
+                        textWrap: "balance" as React.CSSProperties["textWrap"],
+                      }}>
+                        {feat.title}
+                      </h2>
+                      <p style={{
+                        fontSize: 16, lineHeight: 1.7,
+                        color: d ? "oklch(0.65 0.01 250)" : "var(--muted)",
+                        margin: "0 0 28px", maxWidth: 480,
+                      }}>
+                        {feat.body}
+                      </p>
+                      <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px", display: "flex", flexDirection: "column", gap: 10 }}>
+                        {feat.bullets.map((b) => (
+                          <li key={b} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14.5, color: d ? "oklch(0.78 0.01 250)" : "var(--ink-2)" }}>
+                            <span style={{ width: 20, height: 20, borderRadius: 6, background: d ? "oklch(0.2 0.025 215)" : "var(--accent-50)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+                              <Check size={11} color={d ? "var(--accent-3)" : "var(--accent-2)"} />
+                            </span>
+                            {b}
+                          </li>
+                        ))}
+                      </ul>
+                      <button onClick={() => openDemo(`feature ${feat.label}`)} style={d ? btnDarkCta : btnPrimary}>Book a Free Demo <Arrow /></button>
+                    </div>
+                  </Reveal>
+
+                  {/* Clip */}
+                  <Reveal delay={0} direction="img" className="showcase-img">
+                    <LoopClip src={feat.clip} poster={feat.img} label={feat.alt} width={feat.width} height={feat.height} />
+                  </Reveal>
+
+                </div>
+              </div>
+            </section>
+          );
+        })}
+        <div style={{ borderTop: "1px solid var(--line)", padding: "18px 28px", textAlign: "center", fontSize: 13, color: "var(--soft)" }}>
+          The clips above are screen recordings of the product, using a test company with demo data.
+        </div>
+      </div>
 
       {/* ── WHAT IT COVERS ── */}
-      <section id="covers" style={{ padding: "clamp(64px, 8vw, 100px) 0" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
+      <section id="covers" className="section-pad" aria-labelledby="covers-heading" style={{ borderTop: "1px solid var(--line)" }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto", padding: "0 28px" }}>
           <Reveal>
-            <h2 style={{ ...headingStyle, maxWidth: 640 }}>Everything about your people, in one app.</h2>
-            <p style={{ margin: "0 0 40px", fontSize: 16, lineHeight: 1.65, color: "var(--muted)", maxWidth: 620 }}>
-              YAHSHUA HRIS covers the HR work Philippine companies do every week, and it opens from the same sign-in as the rest of YAHSHUA One.
-            </p>
+            <div style={{ textAlign: "center", marginBottom: 48 }}>
+              <h2 id="covers-heading" style={{
+                fontSize: "clamp(1.75rem, 4vw, 2.75rem)", letterSpacing: "-0.03em",
+                fontWeight: 500, lineHeight: 1.1, margin: "0 0 14px",
+                textWrap: "balance" as React.CSSProperties["textWrap"],
+              }}>
+                Everything about your people,{" "}
+                <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>in one app.</em>
+              </h2>
+              <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 520, margin: "0 auto" }}>
+                YAHSHUA HRIS covers the HR work Philippine companies do every week, and it opens from the same sign-in as the rest of YAHSHUA One.
+              </p>
+            </div>
           </Reveal>
-          <div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 16 }}>
             {COVERS.map((item, i) => (
-              <Reveal key={item.title} delay={i * 30}>
-                <div className="feature-row">
-                  <h3 style={{ margin: 0, fontSize: 18, fontWeight: 500, letterSpacing: "-0.015em" }}>{item.title}</h3>
-                  <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: "var(--muted)", maxWidth: 560 }}>{item.text}</p>
+              <Reveal key={item.title} delay={i * 50}>
+                <div style={{
+                  height: "100%", padding: "24px 24px 26px", borderRadius: "var(--radius)",
+                  background: "var(--surface)", border: "1px solid var(--line)",
+                }}>
+                  <h3 style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em", lineHeight: 1.35, margin: "0 0 10px", color: "var(--ink)" }}>
+                    {item.title}
+                  </h3>
+                  <p style={{ fontSize: 14.5, lineHeight: 1.65, color: "var(--muted)", margin: 0 }}>{item.text}</p>
                 </div>
               </Reveal>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ── WITH PAYROLL (dark panel, screen recordings) ── */}
-      <section id="together" style={{ background: "var(--ink)", color: "#F7F6F1", padding: "clamp(64px, 8vw, 100px) 0", position: "relative", overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(50% 60% at 85% 0%, oklch(0.78 0.13 215 / 0.14), transparent 65%)" }} />
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px", position: "relative", zIndex: 1 }}>
-          <Reveal>
-            <h2 style={{ ...headingStyle, color: "#F7F6F1", maxWidth: 640 }}>Add it once. See it in both apps.</h2>
-            <p style={{ margin: "0 0 18px", fontSize: 16, lineHeight: 1.65, color: "oklch(0.68 0.01 250)", maxWidth: 640 }}>
-              Your employee records live in YAHSHUA One, and YAHSHUA HRIS and Payroll both use them. A change in one app shows up in the other, and each company keeps its own data.
-            </p>
-            <p style={{ margin: "0 0 56px", fontSize: 13.5, lineHeight: 1.6, color: "oklch(0.56 0.01 250)", maxWidth: 640 }}>
-              The clips below are screen recordings of the product, using a test company with demo data.
-            </p>
-          </Reveal>
-          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(56px, 7vw, 88px)" }}>
-            {CLIPS.map((clip, i) => (
-              <Reveal key={clip.key}>
-                <div style={{ display: "flex", flexWrap: "wrap", flexDirection: i % 2 === 1 ? "row-reverse" : "row", alignItems: "center", gap: "28px 56px" }}>
-                  <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-                    <div style={{ fontSize: 12.5, fontFamily: "var(--font-geist-mono, monospace)", letterSpacing: "0.04em", color: "var(--accent-3)", marginBottom: 14 }}>
-                      {String(i + 1).padStart(2, "0")}
-                    </div>
-                    <h3 style={{ margin: "0 0 12px", fontSize: "clamp(1.375rem, 2.6vw, 1.75rem)", fontWeight: 500, letterSpacing: "-0.02em", lineHeight: 1.2, color: "#F7F6F1" }}>{clip.title}</h3>
-                    <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: "oklch(0.72 0.01 250)" }}>{clip.text}</p>
-                  </div>
-                  <div style={{ flex: "2 1 480px", minWidth: 0 }}>
-                    <LoopClip src={clip.src} poster={clip.poster} label={clip.label} width={clip.width} height={clip.height} />
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal delay={60}>
-            <p style={{ margin: "64px 0 0", fontSize: 14.5, lineHeight: 1.65, color: "oklch(0.62 0.01 250)", maxWidth: 640 }}>
-              Want HRIS without Payroll? That works too, at the same price, and you can add Payroll later at no extra charge.{" "}
-              <a href="/payroll" style={{ color: "var(--accent-3)", textDecoration: "underline", textUnderlineOffset: 2 }}>See YAHSHUA One Payroll</a>
-            </p>
-          </Reveal>
         </div>
       </section>
 
       {/* ── HOW YOU START ── */}
-      <section id="start" style={{ padding: "clamp(64px, 8vw, 100px) 0" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
+      <section id="start" className="section-pad" aria-labelledby="start-heading" style={{ borderTop: "1px solid var(--line)" }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto", padding: "0 28px" }}>
           <Reveal>
-            <h2 style={{ ...headingStyle, maxWidth: 640 }}>Start in three steps.</h2>
+            <h2 id="start-heading" style={{ ...headingStyle, maxWidth: 640 }}>Start in three steps.</h2>
           </Reveal>
           <div className="grid-3" style={{ marginTop: 36 }}>
             {STEPS.map((step, i) => (
@@ -584,6 +737,71 @@ export default function HrisPage() {
         </div>
       </section>
 
+      {/* ── PRICING ── */}
+      <section id="pricing" className="section-pad" aria-labelledby="pricing-heading" style={{ borderTop: "1px solid var(--line)", scrollMarginTop: 72 }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto", padding: "0 28px" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 48 }}>
+              <h2 id="pricing-heading" style={{
+                fontSize: "clamp(1.75rem, 4vw, 2.75rem)", letterSpacing: "-0.03em",
+                fontWeight: 500, lineHeight: 1.1, margin: "0 0 14px",
+                textWrap: "balance" as React.CSSProperties["textWrap"],
+              }}>
+                Complimentary with Payroll.{" "}
+                <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>₱7,000 a month on its own.</em>
+              </h2>
+              <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 520, margin: "0 auto" }}>
+                Four cases cover how HRIS and YAHSHUA One Payroll are priced. Plan prices exclude VAT, and there is a 30-day trial.
+              </p>
+            </div>
+          </Reveal>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 16 }}>
+            {HRIS_PRICING_RULES.map((rule, i) => (
+              <Reveal key={rule.key} delay={i * 50}>
+                <div style={{
+                  height: "100%", padding: "24px 24px 26px", borderRadius: "var(--radius)",
+                  background: "var(--surface)", border: "1px solid var(--line)",
+                }}>
+                  <div style={{
+                    display: "flex", alignItems: "center", gap: 8, marginBottom: 14,
+                    fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11,
+                    letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--accent-2)",
+                  }}>
+                    <Dot />{String(i + 1).padStart(2, "0")} · {rule.label}
+                  </div>
+                  <h3 style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.015em", lineHeight: 1.3, margin: "0 0 10px", color: "var(--ink)" }}>
+                    {rule.title}
+                  </h3>
+                  <p style={{ fontSize: 14.5, lineHeight: 1.65, color: "var(--muted)", margin: 0 }}>{rule.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal delay={80}>
+            <div style={{
+              marginTop: 16, padding: "24px 28px", borderRadius: "var(--radius)", background: "var(--bg-tint)",
+              display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, flexWrap: "wrap",
+            }}>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "var(--ink-2)", maxWidth: 560 }}>
+                {PRICING_INQUIRY_TEXT}
+              </p>
+              <a
+                href={`${CALENDLY_URL}&utm_content=hris-pricing`}
+                target="_blank" rel="noopener noreferrer"
+                onClick={() => trackEvent("pricing_inquiry_click", { cta_location: "hris pricing" })}
+                style={btnPrimary}
+              >
+                Schedule a presentation <Arrow />
+              </a>
+            </div>
+          </Reveal>
+          <p style={{ textAlign: "center", fontSize: 13, color: "var(--soft)", margin: "20px 0 0" }}>
+            <a href="/pricing" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>See full YAHSHUA One pricing</a>
+          </p>
+        </div>
+      </section>
+
       {/* ── BACKLINK TO THE HRIS SITE ── */}
       <section style={{ background: "var(--bg-tint)", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "36px 28px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24, flexWrap: "wrap" }}>
@@ -591,7 +809,7 @@ export default function HrisPage() {
             <Image src="/hris-logo.jpg" alt="" width={44} height={44} style={{ borderRadius: 11, objectFit: "cover", flexShrink: 0 }} />
             <div>
               <div style={{ fontSize: 17, fontWeight: 500, letterSpacing: "-0.015em" }}>YAHSHUA HRIS also has its own website.</div>
-              <div style={{ fontSize: 14, color: "var(--muted)", marginTop: 3 }}>At the same price as on this site.</div>
+              <div style={{ fontSize: 14, color: "var(--muted)", marginTop: 3 }}>Read about the product from the HRIS side.</div>
             </div>
           </div>
           <a href={HRIS_SITE} target="_blank" rel="noopener noreferrer" style={btnGhost}>
@@ -600,8 +818,47 @@ export default function HrisPage() {
         </div>
       </section>
 
+      {/* ── LOGIN HELP ── */}
+      <section id="login" className="section-pad" aria-labelledby="login-heading">
+        <div style={{ maxWidth: 1000, margin: "0 auto", padding: "0 28px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: "32px 48px", alignItems: "center" }}>
+          <Reveal>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 14 }}>
+              <Dot /> Sign in
+            </div>
+            <h2 id="login-heading" style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", letterSpacing: "-0.025em", fontWeight: 500, lineHeight: 1.15, margin: "0 0 12px" }}>
+              Looking for your YAHSHUA login?
+            </h2>
+            <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 560, margin: 0 }}>
+              YAHSHUA HRIS, the product on this page, opens inside YAHSHUA One. Sign in at app.yahshua.one and open HRIS from your apps.
+            </p>
+            <p style={{ color: "var(--muted)", fontSize: 14.5, lineHeight: 1.6, maxWidth: 560, margin: "12px 0 0" }}>
+              Using YAHSHUA Payroll, the older product? It is separate from YAHSHUA One. Existing clients can ask for help on the{" "}
+              <a href="/support" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>Support page</a>.
+            </p>
+          </Reveal>
+
+          <Reveal delay={60}>
+            <a href="https://app.yahshua.one/" style={{
+              display: "flex", flexDirection: "column", gap: 10,
+              padding: "24px 24px 26px", borderRadius: "var(--radius)",
+              background: "var(--ink)", color: "#F7F6F1", border: "1px solid var(--ink)",
+            }}>
+              <span style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "oklch(0.65 0.01 250)" }}>YAHSHUA One</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 20, fontWeight: 500, letterSpacing: "-0.015em" }}>
+                Sign in to YAHSHUA One <Arrow size={16} />
+              </span>
+              <span style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 13.5, color: "var(--accent-3)" }}>app.yahshua.one</span>
+            </a>
+            <p style={{ margin: "16px 0 0", fontSize: 14, lineHeight: 1.6, color: "var(--muted)" }}>
+              Can&apos;t sign in? Employees should ask their company&apos;s HR or payroll admin first. For account access problems, visit{" "}
+              <a href="/support" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>YAHSHUA One Support</a>.
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
       {/* ── FAQ ── */}
-      <section id="faq" style={{ padding: "80px 0" }}>
+      <section id="faq" style={{ padding: "80px 0", borderTop: "1px solid var(--line)" }}>
         <div style={{ maxWidth: 768, margin: "0 auto", padding: "0 28px" }}>
           <Reveal>
             <h2 style={{ ...headingStyle, margin: "0 0 36px" }}>HRIS questions, answered.</h2>

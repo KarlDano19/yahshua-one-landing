@@ -4,7 +4,7 @@ import { HRIS_FAQS } from "./faqs";
 const BASE_URL = "https://www.yahshua.one";
 const TITLE = "YAHSHUA HRIS inside YAHSHUA One: HR Software for Philippine Teams";
 const DESCRIPTION =
-  "HR software for Philippine companies inside YAHSHUA One: 201 files, hiring, leave, attendance and DOLE reports. ₱7,000 a month for up to 100 employees.";
+  "HR software inside YAHSHUA One: 201 files, hiring, leave, attendance and DOLE reports. Complimentary with Payroll, ₱7,000 a month on its own.";
 
 export const metadata: Metadata = {
   // absolute: skip the root "%s | YAHSHUA One" template so the brand appears once
@@ -32,7 +32,7 @@ const schema = {
       url: `${BASE_URL}/hris`,
       name: TITLE,
       description: DESCRIPTION,
-      dateModified: "2026-12-14",
+      dateModified: "2026-12-16",
       inLanguage: "en-PH",
     },
     {
@@ -74,7 +74,7 @@ const schema = {
           valueAddedTaxIncluded: false,
         },
         description:
-          "PHP 7,000 per month for up to 100 employees, plus PHP 60 per additional employee per month, with no setup fee. The same price as YAHSHUA One Payroll, and Payroll can be added at no extra charge. Plan prices exclude VAT. 30-day trial.",
+          "HRIS-only subscription: PHP 7,000 per month for up to 100 employees, with no setup fee. HRIS is complimentary for companies that subscribe to YAHSHUA One Payroll. Plan prices exclude VAT. 30-day trial.",
         url: `${BASE_URL}/pricing`,
       },
       audience: {

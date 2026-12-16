@@ -868,7 +868,7 @@ export default function Home() {
               },
               {
                 q: "Can YAHSHUA One handle HR onboarding and offboarding?",
-                a: "Partly. YAHSHUA One Payroll keeps employee records and handles leave requests, attendance and time tracking: employees record attendance and file requests from the Android or iPhone app, and managers approve them. A fuller HR toolset, YAHSHUA HRIS, is an app inside YAHSHUA One and is included at no extra charge. You open it from the same sign-in as Payroll, and employees, departments and users are shared between the two.",
+                a: "Partly. YAHSHUA One Payroll keeps employee records and handles leave requests, attendance and time tracking: employees record attendance and file requests from the Android or iPhone app, and managers approve them. A fuller HR toolset, YAHSHUA HRIS, is an app inside YAHSHUA One and is complimentary with Payroll. A company that only needs HRIS can subscribe to it on its own for ₱7,000 a month for up to 100 employees, with no setup fee. You open it from the same sign-in as Payroll, and employees, departments and users are shared between the two.",
               },
               {
                 q: "Is YAHSHUA One built specifically for Filipino businesses?",
@@ -876,7 +876,7 @@ export default function Home() {
               },
               {
                 q: "How is it different from other payroll or HR systems in the Philippines?",
-                a: "Most systems only cover one area: payroll, HR, or accounting. YAHSHUA One brings them together in one AI-powered platform. Payroll is available today, YAHSHUA One Numbers (accounting) is in early access, and YAHSHUA HRIS is an app inside YAHSHUA One, included at no extra charge. It is built specifically for Filipino SMBs, not adapted from a foreign product.",
+                a: "Most systems only cover one area: payroll, HR, or accounting. YAHSHUA One brings them together in one AI-powered platform. Payroll is available today, YAHSHUA One Numbers (accounting) is in early access, and YAHSHUA HRIS is an app inside YAHSHUA One, complimentary with Payroll. It is built specifically for Filipino SMBs, not adapted from a foreign product.",
               },
               {
                 q: "Who is YAHSHUA One designed for?",

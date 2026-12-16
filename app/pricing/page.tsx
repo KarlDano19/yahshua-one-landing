@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { HRIS_PRICING_RULES, PRICING_INQUIRY_TEXT } from "@/lib/pricing-rules";
+import { PRICING_FAQS } from "./faqs";
 
 function useInView<T extends Element = HTMLDivElement>(threshold = 0.12) {
   const ref = { current: null as T | null };
@@ -100,7 +102,7 @@ const STATUS_LABEL: Record<ModuleStatus, string> = {
 };
 
 const MODULES: PricingModule[] = [
-  { id: "payroll", name: "Payroll", sub: "HRIS included", status: "live" },
+  { id: "payroll", name: "Payroll", sub: "HRIS complimentary", status: "live" },
   {
     id: "numbers",
     name: "Numbers",
@@ -162,60 +164,7 @@ export default function PricingPage() {
   };
   const btnSm: React.CSSProperties = { height: 36, padding: "0 14px", fontSize: 13.5 };
 
-  const faqs = [
-    {
-      q: "How much does YAHSHUA One Payroll cost?",
-      a: "₱7,000 per month for up to 100 employees. Above 100 employees it is ₱60 per additional employee per month. There is no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices exclude VAT. Theo AI is optional and uses pay-as-you-go credits, which are priced separately and still being finalized.",
-    },
-    {
-      q: "Does the plan include Theo AI credits?",
-      a: "Not at the moment. Theo AI is optional and runs on pay-as-you-go credits. Credit pricing is still being finalized, so ask us for current rates. Theo needs a credit balance above zero to answer.",
-    },
-    {
-      q: "Do I need a subscription to use Theo?",
-      a: "No. You can buy credits whenever you need them, and Theo works as long as your balance is above zero.",
-    },
-    {
-      q: "Which YAHSHUA One modules can I buy today?",
-      a: "YAHSHUA One Payroll and YAHSHUA HRIS are both available today at one price: start with either one and add the other at no extra charge. YAHSHUA One Numbers, our accounting module, is in early access and is not priced yet; book a demo and we will walk you through it. Tax and compliance, which would prepare BIR returns, is coming soon and is not priced yet.",
-    },
-    {
-      q: "What happens when I go over 100 employees?",
-      a: "An additional ₱60 per employee per month is added on top of the ₱7,000 base rate. The calculator above shows your exact monthly cost for any headcount.",
-    },
-    {
-      q: "Is there a setup fee?",
-      a: "No. There is no setup fee.",
-    },
-    {
-      q: "Does YAHSHUA One Payroll come with YAHSHUA HRIS?",
-      a: "Yes. YAHSHUA HRIS is an app inside YAHSHUA One and is included at no extra charge. You open it from the same sign-in as Payroll, and employees, departments and users are shared between the two apps. It covers employee management and 201 files, job posting and recruitment, leave, attendance and time tracking, DOLE compliance reports, and performance management.",
-    },
-    {
-      q: "Can I use YAHSHUA HRIS without Payroll?",
-      a: "Yes. You can start with YAHSHUA HRIS alone at the same price as Payroll: ₱7,000 per month for up to 100 employees, then ₱60 per additional employee per month, with plan prices excluding VAT. If you later want Payroll, you can add it at no extra charge. Employees, departments and users are shared between the two apps.",
-    },
-    {
-      q: "Is there a free trial?",
-      a: "Yes. The trial is 30 days, long enough to run your first payroll cycle before you commit.",
-    },
-    {
-      q: "Is VAT included in the plan price?",
-      a: "No. Plan prices are VAT excluded. The 12% VAT is added to your invoice.",
-    },
-    {
-      q: "I'm an existing YAHSHUA client. Does my pricing change?",
-      a: "No. Existing clients transition to YAHSHUA One with their current pricing intact. YAHSHUA One is the new platform foundation, not a rebrand with new fees.",
-    },
-    {
-      q: "Is pricing in pesos?",
-      a: "Always ₱. Billing, invoices, and all client communications are in Philippine pesos. No FX math, no USD rate surprises.",
-    },
-    {
-      q: "What if I only need payroll?",
-      a: "YAHSHUA One Payroll runs as a standalone product, without Numbers or the other modules. YAHSHUA HRIS is included, so you can use as much or as little of it as you need.",
-    },
-  ];
+  const faqs = PRICING_FAQS;
 
   return (
     <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
@@ -366,7 +315,7 @@ export default function PricingPage() {
                     fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, padding: "3px 10px",
                     borderRadius: 999, background: "var(--accent-50)", color: "var(--accent-2)",
                   }}>
-                    HRIS included
+                    HRIS complimentary
                   </span>
                 </div>
 
@@ -457,10 +406,12 @@ export default function PricingPage() {
                 </div>
                 <div>
                   <h2 style={{ fontSize: 20, fontWeight: 500, letterSpacing: "-0.02em", margin: "0 0 14px" }}>
-                    YAHSHUA HRIS, included
+                    YAHSHUA HRIS, complimentary with Payroll
                   </h2>
                   <p style={{ margin: "0 0 14px", fontSize: 14.5, lineHeight: 1.6, color: "var(--muted)" }}>
-                    An app inside YAHSHUA One, opened from the same sign-in as Payroll. You can also start with HRIS alone at the same price and add Payroll later at no extra charge.{" "}
+                    An app inside YAHSHUA One, opened from the same sign-in as Payroll. Companies that only need HRIS can subscribe to it on its own.{" "}
+                    <a href="#hris-pricing" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>How HRIS is priced</a>
+                    {" · "}
                     <a href="/hris" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>About YAHSHUA HRIS</a>
                   </p>
                   <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -528,6 +479,50 @@ export default function PricingPage() {
           </div>
           <p style={{ textAlign: "center", color: "var(--muted)", fontSize: 13, margin: "24px 0 0" }}>
             Plan prices are VAT excluded. Prices verified: October 2026.
+          </p>
+        </div>
+      </section>
+
+      {/* ── HRIS AND PAYROLL ── */}
+      <section id="hris-pricing" className="section-pad" aria-labelledby="hris-pricing-heading" style={{ borderBottom: "1px solid var(--line)", scrollMarginTop: 80 }}>
+        <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 28px" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 40 }}>
+              <h2 id="hris-pricing-heading" style={{ fontSize: "clamp(26px, 3.2vw, 40px)", letterSpacing: "-0.03em", fontWeight: 500, lineHeight: 1.1, margin: "0 0 12px" }}>
+                HRIS and Payroll.{" "}
+                <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>Four cases, one price list.</em>
+              </h2>
+              <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 520, margin: "0 auto" }}>
+                YAHSHUA HRIS is an app inside YAHSHUA One. This is how it is priced alone and with Payroll.
+              </p>
+            </div>
+          </Reveal>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 16 }}>
+            {HRIS_PRICING_RULES.map((rule, i) => (
+              <Reveal key={rule.key} delay={i * 50}>
+                <div style={{ height: "100%", padding: "24px 24px 26px", borderRadius: "var(--radius)", background: "var(--surface)", border: "1px solid var(--line)" }}>
+                  <div style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--accent-2)", marginBottom: 14 }}>
+                    {String(i + 1).padStart(2, "0")} · {rule.label}
+                  </div>
+                  <h3 style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.015em", lineHeight: 1.3, margin: "0 0 10px" }}>{rule.title}</h3>
+                  <p style={{ fontSize: 14.5, lineHeight: 1.65, color: "var(--muted)", margin: 0 }}>{rule.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={80}>
+            <div style={{
+              marginTop: 16, padding: "24px 28px", borderRadius: "var(--radius)", background: "var(--bg-tint)",
+              display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, flexWrap: "wrap",
+            }}>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "var(--ink-2)", maxWidth: 560 }}>{PRICING_INQUIRY_TEXT}</p>
+              <a href={`${CALENDLY}&utm_content=hris-pricing`} target="_blank" rel="noopener noreferrer" style={btnPrimary}>
+                Schedule a presentation <Arrow />
+              </a>
+            </div>
+          </Reveal>
+          <p style={{ textAlign: "center", color: "var(--muted)", fontSize: 13, margin: "24px 0 0" }}>
+            Plan prices are VAT excluded.
           </p>
         </div>
       </section>

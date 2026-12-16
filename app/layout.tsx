@@ -119,7 +119,7 @@ export default function RootLayout({
                   offers: {
                     "@type": "Offer",
                     priceCurrency: "PHP",
-                    description: "YAHSHUA One Payroll: PHP 7,000 per month for up to 100 employees, PHP 60 per additional employee, with no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices exclude VAT. Theo AI is optional and uses pay-as-you-go credits, priced separately.",
+                    description: "YAHSHUA One Payroll: PHP 7,000 per month for up to 100 employees, PHP 60 per additional employee, with no setup fee. YAHSHUA HRIS is complimentary with Payroll. Plan prices exclude VAT. Theo AI is optional and uses pay-as-you-go credits, priced separately.",
                     url: `${BASE_URL}/pricing`,
                   },
                   featureList: [
@@ -183,7 +183,7 @@ export default function RootLayout({
                       name: "Can YAHSHUA One handle HR onboarding and offboarding?",
                       acceptedAnswer: {
                         "@type": "Answer",
-                        text: "Partly. YAHSHUA One Payroll keeps employee records and handles leave requests, attendance and time tracking: employees record attendance and file requests from the Android or iPhone app, and managers approve them. A fuller HR toolset, YAHSHUA HRIS, is an app inside YAHSHUA One and is included at no extra charge. You open it from the same sign-in as Payroll, and employees, departments and users are shared between the two.",
+                        text: "Partly. YAHSHUA One Payroll keeps employee records and handles leave requests, attendance and time tracking: employees record attendance and file requests from the Android or iPhone app, and managers approve them. A fuller HR toolset, YAHSHUA HRIS, is an app inside YAHSHUA One and is complimentary with Payroll. A company that only needs HRIS can subscribe to it on its own for ₱7,000 a month for up to 100 employees, with no setup fee. You open it from the same sign-in as Payroll, and employees, departments and users are shared between the two.",
                       },
                     },
                     {
@@ -199,7 +199,7 @@ export default function RootLayout({
                       name: "How is YAHSHUA One different from other payroll or HR systems?",
                       acceptedAnswer: {
                         "@type": "Answer",
-                        text: "Most systems only cover one area: payroll, HR, or accounting. YAHSHUA One brings them together in one AI-powered platform. Payroll is available today, YAHSHUA One Numbers (accounting) is in early access, and YAHSHUA HRIS is an app inside YAHSHUA One, included at no extra charge. It is built specifically for Filipino SMBs, not adapted from a foreign product.",
+                        text: "Most systems only cover one area: payroll, HR, or accounting. YAHSHUA One brings them together in one AI-powered platform. Payroll is available today, YAHSHUA One Numbers (accounting) is in early access, and YAHSHUA HRIS is an app inside YAHSHUA One, complimentary with Payroll. It is built specifically for Filipino SMBs, not adapted from a foreign product.",
                       },
                     },
                   ],
