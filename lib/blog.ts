@@ -18,6 +18,8 @@ export interface BlogPost {
   /** Optional full <title> tag (skips the site title template); falls back to title. */
   seoTitle?: string;
   date: string;
+  /** Optional ISO date (YYYY-MM-DD) of the last substantive update, e.g. when prices were rechecked. */
+  updated?: string;
   description: string;
   category: string;
   author?: string;
@@ -29,6 +31,8 @@ export interface BlogPost {
   sources?: string[];
   content?: string;
   featured?: boolean;
+  /** Last day (Philippine time) this post leads the blog, ahead of `featured`. */
+  featuredUntil?: string;
 }
 
 export function getAllPosts(): BlogPost[] {
@@ -43,6 +47,7 @@ export function getAllPosts(): BlogPost[] {
         slug,
         title: data.title ?? "",
         date: data.date ?? "",
+        updated: data.updated,
         description: data.description ?? "",
         category: data.category ?? "Article",
         author: data.author,
@@ -53,6 +58,7 @@ export function getAllPosts(): BlogPost[] {
         faq: data.faq,
         sources: data.sources,
         featured: data.featured ?? false,
+        featuredUntil: data.featuredUntil,
       } as BlogPost;
     })
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -72,6 +78,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     title: data.title ?? "",
     seoTitle: data.seoTitle,
     date: data.date ?? "",
+    updated: data.updated,
     description: data.description ?? "",
     category: data.category ?? "Article",
     author: data.author,

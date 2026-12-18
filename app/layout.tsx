@@ -4,13 +4,13 @@ import Analytics from "./components/Analytics";
 import "./globals.css";
 
 const geist = Geist({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-geist",
   display: "swap",
 });
 
 const geistMono = Geist_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-geist-mono",
   display: "swap",
 });
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | YAHSHUA One",
   },
   description:
-    "YAHSHUA One Payroll computes SSS, PhilHealth, Pag-IBIG and withholding tax, generates payslips and BIR files, and adds an Android clock-in app.",
+    "YAHSHUA One Payroll computes SSS, PhilHealth, Pag-IBIG and withholding tax, generates payslips and BIR files, and adds mobile apps for Android and iPhone.",
   keywords: [
     "automated payroll Philippines",
     "payroll system Philippines",
@@ -96,7 +96,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-PH" className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en-PH" data-scroll-behavior="smooth" className={`${geist.variable} ${geistMono.variable}`}>
       <head>
         <meta name="geo.region" content="PH" />
         <meta name="geo.placename" content="Philippines" />
@@ -112,14 +112,14 @@ export default function RootLayout({
                   name: "YAHSHUA One",
                   alternateName: ["YAHSHUA 1", "Yahshua One"],
                   description:
-                    "An AI-powered back-office platform for Filipino SMBs, starting with payroll: salary computation, SSS, PhilHealth and Pag-IBIG contributions, withholding tax, payslips, BIR and government files, leave and attendance tracking, and an Android clock-in app.",
+                    "An AI-powered back-office platform for Filipino SMBs, starting with payroll: salary computation, SSS, PhilHealth and Pag-IBIG contributions, withholding tax, payslips, BIR and government files, leave and attendance tracking, and mobile apps for Android and iPhone.",
                   url: BASE_URL,
                   applicationCategory: "BusinessApplication",
                   operatingSystem: "Web",
                   offers: {
                     "@type": "Offer",
                     priceCurrency: "PHP",
-                    description: "YAHSHUA One Payroll: PHP 7,000 per month for up to 100 employees, PHP 60 per additional employee, with no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices exclude VAT. Theo AI is optional and uses pay-as-you-go credits, priced separately.",
+                    description: "YAHSHUA One Payroll: PHP 7,000 per month for up to 100 employees, PHP 60 per additional employee, with no setup fee. YAHSHUA HRIS is complimentary with Payroll. Plan prices exclude VAT. Theo AI is optional and uses pay-as-you-go credits, priced separately.",
                     url: `${BASE_URL}/pricing`,
                   },
                   featureList: [
@@ -157,52 +157,6 @@ export default function RootLayout({
                     "AI-powered payroll, BIR compliance, HR, and accounting system for Filipino businesses",
                   publisher: { "@id": PARENT_ORG_ID },
                   inLanguage: "en-PH",
-                },
-                {
-                  "@type": "FAQPage",
-                  "@id": `${BASE_URL}/#faq`,
-                  mainEntity: [
-                    {
-                      "@type": "Question",
-                      name: "Does YAHSHUA One automate payroll computation in the Philippines?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Yes. YAHSHUA One automatically computes payroll for all employees including SSS, PhilHealth, Pag-IBIG, and withholding tax deductions. It generates payslips and prepares bank disbursement files with no manual computation required.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "Does it handle BIR compliance and tax filings?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Partly. YAHSHUA One Payroll generates the BIR files your payroll produces: 1601-C (PDF, Excel and the BIR eSubmission file), 1604-C with alphalists, and 2316, plus a 2307 summary for each contractor in PDF and Excel (a summary layout, not the official BIR form). It also produces SSS, PhilHealth and Pag-IBIG remittance files. You download them and upload them to the government portals yourself. It does not track deadlines, send alerts or file for you, and it does not cover VAT or income tax returns.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "Can YAHSHUA One handle HR onboarding and offboarding?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Partly. YAHSHUA One Payroll keeps employee records and handles leave requests, attendance and time tracking: employees clock in and file requests from the Android app, and managers approve them. A fuller HR toolset, YAHSHUA HRIS, is included at no extra charge. Today it runs as a separate web app, and it is moving inside YAHSHUA One.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "Is YAHSHUA One built for Filipino businesses?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Yes. YAHSHUA One is specifically built for the Philippine business environment — including BIR, SSS, PhilHealth, and Pag-IBIG compliance, Philippine Labor Code leave policies, and peso-denominated reporting.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "How is YAHSHUA One different from other payroll or HR systems?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Most systems only cover one area: payroll, HR, or accounting. YAHSHUA One brings them together in one AI-powered platform. Payroll is available today, YAHSHUA One Numbers (accounting) is in early access, and YAHSHUA HRIS is included, running as a separate web app until it moves inside YAHSHUA One. It is built specifically for Filipino SMBs, not adapted from a foreign product.",
-                      },
-                    },
-                  ],
                 },
               ],
             }),

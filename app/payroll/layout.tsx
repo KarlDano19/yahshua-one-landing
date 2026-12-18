@@ -98,7 +98,7 @@ const payrollSchema = {
           unitText: "month",
           valueAddedTaxIncluded: false,
         },
-        description: "PHP 7,000 per month for up to 100 employees, plus PHP 60 per additional employee per month, with no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices exclude VAT. 30-day trial. Theo AI is optional and uses pay-as-you-go credits, priced separately.",
+        description: "PHP 7,000 per month for up to 100 employees, plus PHP 60 per additional employee per month, with no setup fee. YAHSHUA HRIS is complimentary with Payroll. Plan prices exclude VAT. 30-day trial. Theo AI is optional and uses pay-as-you-go credits, priced separately.",
         url: `${BASE_URL}/pricing`,
       },
       audience: {
@@ -186,7 +186,7 @@ const payrollSchema = {
           name: "How much does YAHSHUA One Payroll cost?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "₱7,000 per month for up to 100 employees. Above 100 employees it is ₱60 per additional employee per month, with no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices exclude VAT, and the trial is 30 days. Theo AI is optional and uses pay-as-you-go credits, which are priced separately and still being finalized. See the full pricing.",
+            text: "₱7,000 per month for up to 100 employees. Above 100 employees it is ₱60 per additional employee per month, with no setup fee. YAHSHUA HRIS is complimentary with Payroll. Plan prices exclude VAT, and the trial is 30 days. Theo AI is optional and uses pay-as-you-go credits, which are priced separately and still being finalized. See the full pricing.",
           },
         },
         {
@@ -194,7 +194,7 @@ const payrollSchema = {
           name: "Does YAHSHUA One have a mobile app?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes. The YAHSHUA One mobile app is currently available on Google Play for Android only. Employees clock in and out with facial recognition or their system ID, with geo-fencing for location validation, and file requests such as leave. Managers can approve requests from any device, and everything syncs to the payroll web app.",
+            text: "Yes. The YAHSHUA One mobile app is available on Google Play for Android and on the App Store for iPhone. On Android, employees clock in and out with facial recognition or their system ID, with geo-fencing for location validation, and file requests such as leave. Managers can approve requests from any device, and everything syncs to the payroll web app.",
           },
         },
         {
@@ -202,7 +202,7 @@ const payrollSchema = {
           name: "Is there an iPhone or iOS version of the YAHSHUA One app?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "No. The YAHSHUA One mobile app is currently available on Google Play for Android only. Managers can still approve requests from any device.",
+            text: "Yes. The YAHSHUA One app is on the App Store for iPhone as well as on Google Play for Android. Employees with a company account can record attendance and submit leave, overtime and schedule requests, and managers can approve requests from any device.",
           },
         },
       ],

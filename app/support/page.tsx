@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Subpage, { Questions } from "../components/Subpage";
 
 const BASE_URL = "https://www.yahshua.one";
 const SUPPORT_EMAIL = "clientrelations@abba.works";
 
 export const metadata: Metadata = {
-  title: "YAHSHUA One Support",
+  title: "Support",
   description:
-    "Need help with the YAHSHUA One app? Contact our support team, send a question or bug report, and find answers to common account, payroll, billing, and privacy questions.",
-  alternates: {
-    canonical: `${BASE_URL}/support`,
-  },
+    "Need help with YAHSHUA One? Contact our support team, send a question or bug report, and find answers to common account, payroll, personal vault, billing, and privacy questions.",
+  alternates: { canonical: `${BASE_URL}/support` },
   openGraph: {
     type: "website",
     locale: "en_PH",
@@ -18,365 +17,127 @@ export const metadata: Metadata = {
     siteName: "YAHSHUA One",
     title: "YAHSHUA One Support",
     description:
-      "Need help with the YAHSHUA One app? Contact our support team and we’ll usually respond within 1–2 business days.",
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "YAHSHUA One Support",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "YAHSHUA One Support",
-    description:
-      "Need help with the YAHSHUA One app? Contact our support team and we’ll usually respond within 1–2 business days.",
-    images: ["/opengraph-image"],
+      "Need help with YAHSHUA One? Contact our support team and we’ll usually respond within 1–2 business days.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "YAHSHUA One Support" }],
   },
 };
 
 const faqs = [
   {
     q: "I can’t log in. What should I do?",
-    a: "First, double-check your email address and password. If that still fails, use your company’s password reset flow if available, then contact support if you’re locked out or no reset email arrives.",
+    a: "Double-check your email address and password, try your password reset flow if available, and contact support if you’re locked out or no reset email arrives.",
   },
   {
-    q: "I think there’s a payroll issue. What should I include?",
-    a: "Send your company name, payroll period, affected employee or report, screenshots if possible, and a short note explaining what looks wrong. That helps the team investigate faster.",
+    q: "I think there’s a payroll or BIR issue. What should I include?",
+    a: "Include your company, cutoff dates or form number, the report name and what looks wrong. Remove personal details from any screenshots.",
+  },
+  {
+    q: "How do I connect Claude or ChatGPT to my business workspace?",
+    a: "Tell us which account you use and the workflow you want to try. Our team can help you check availability and set up access.",
   },
   {
     q: "How do I request account deletion?",
-    a: "Email support with the account email address, company name, and your deletion request. We may need to verify account ownership before processing the request.",
-  },
-  {
-    q: "Who do I contact for billing questions?",
-    a: "Use the support form below or email support directly. Include your company name, billing contact, invoice reference if you have one, and the question or issue you want reviewed.",
+    a: "Email support with your account email address, company name (if applicable), and deletion request. We verify account ownership before processing.",
   },
   {
     q: "How do I report a bug?",
-    a: "Please share the steps you took, what you expected to happen, what actually happened, screenshots if available, and the device or browser you were using. Clear bug reports save everybody time.",
+    a: "Share the steps you took, what you expected to happen, what actually happened, screenshots if available, and your device/browser.",
   },
+];
+
+const fields = [
+  { name: "name", label: "Full name", autoComplete: "name" },
+  { name: "email", label: "Reply email", autoComplete: "email" },
+  { name: "company", label: "Company (optional)", autoComplete: "organization" },
+  { name: "subject", label: "Subject", autoComplete: "off" },
 ];
 
 export default function SupportPage() {
   return (
-    <main style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
-      <section style={{ borderBottom: "1px solid var(--line)", background: "var(--surface)" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", padding: "88px 28px 72px" }}>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "6px 12px",
-              borderRadius: 999,
-              border: "1px solid var(--line)",
-              background: "var(--bg)",
-              fontFamily: "var(--font-geist-mono, monospace)",
-              fontSize: 11,
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              color: "var(--muted)",
-              marginBottom: 20,
-            }}
-          >
-            Support
-          </div>
-          <h1
-            style={{
-              fontSize: "clamp(38px, 5vw, 64px)",
-              lineHeight: 1.02,
-              letterSpacing: "-0.04em",
-              fontWeight: 500,
-              margin: "0 0 18px",
-              maxWidth: 760,
-            }}
-          >
-            YAHSHUA One Support
+    <Subpage path="/support">
+      <section className="container page-intro split">
+        <header>
+          <p className="runhead">YAHSHUA One Support</p>
+          <h1 className="display d-lg">
+            How can <em>we help?</em>
           </h1>
-          <p
-            style={{
-              fontSize: 19,
-              lineHeight: 1.6,
-              color: "var(--muted)",
-              maxWidth: 680,
-              margin: 0,
-            }}
-          >
-            Need help with the YAHSHUA One app? Contact our support team.
+          <p className="lede">
+            Tell our Philippine team what happened and where you got stuck. We usually reply within 1–2 business days.
           </p>
-        </div>
-      </section>
-
-      <section style={{ padding: "56px 0 32px" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 28px" }}>
-          <div className="grid-feature" style={{ alignItems: "start" }}>
-            <div>
-              <div
-                style={{
-                  background: "var(--surface)",
-                  border: "1px solid var(--line)",
-                  borderRadius: "var(--radius-xl)",
-                  padding: 32,
-                  boxShadow: "var(--shadow)",
-                }}
-              >
-                <h2 style={{ fontSize: 28, letterSpacing: "-0.03em", margin: "0 0 12px", fontWeight: 500 }}>
-                  Contact support
-                </h2>
-                <p style={{ fontSize: 15, lineHeight: 1.65, color: "var(--muted)", margin: "0 0 24px" }}>
-                  Use the form below for questions, account issues, payroll concerns, billing follow-up, or bug reports.
-                </p>
-
-                <form
-                  action={`mailto:${SUPPORT_EMAIL}`}
-                  method="post"
-                  encType="text/plain"
-                  style={{ display: "flex", flexDirection: "column", gap: 16 }}
-                >
-                  {[
-                    { label: "Full name", name: "name", type: "text", placeholder: "Your name" },
-                    { label: "Work email", name: "email", type: "email", placeholder: "you@company.com" },
-                    { label: "Company", name: "company", type: "text", placeholder: "Your company" },
-                    { label: "Subject", name: "subject", type: "text", placeholder: "What do you need help with?" },
-                  ].map((field) => (
-                    <label key={field.name} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                      <span style={{ fontSize: 13, fontWeight: 500, color: "var(--ink-2)" }}>{field.label}</span>
-                      <input
-                        name={field.name}
-                        type={field.type}
-                        required
-                        placeholder={field.placeholder}
-                        style={{
-                          width: "100%",
-                          padding: "12px 14px",
-                          borderRadius: "var(--radius)",
-                          border: "1px solid var(--line)",
-                          background: "var(--bg)",
-                          color: "var(--ink)",
-                          fontSize: 14,
-                          outline: "none",
-                          fontFamily: "inherit",
-                        }}
-                      />
-                    </label>
-                  ))}
-
-                  <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <span style={{ fontSize: 13, fontWeight: 500, color: "var(--ink-2)" }}>Issue type</span>
-                    <select
-                      name="issueType"
-                      defaultValue=""
-                      required
-                      style={{
-                        width: "100%",
-                        padding: "12px 14px",
-                        borderRadius: "var(--radius)",
-                        border: "1px solid var(--line)",
-                        background: "var(--bg)",
-                        color: "var(--ink)",
-                        fontSize: 14,
-                        outline: "none",
-                        fontFamily: "inherit",
-                      }}
-                    >
-                      <option value="" disabled>
-                        Select one
-                      </option>
-                      <option value="login">Login or access</option>
-                      <option value="payroll">Payroll or report issue</option>
-                      <option value="billing">Billing</option>
-                      <option value="account-deletion">Account deletion</option>
-                      <option value="bug-report">Bug report</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </label>
-
-                  <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <span style={{ fontSize: 13, fontWeight: 500, color: "var(--ink-2)" }}>Message</span>
-                    <textarea
-                      name="message"
-                      required
-                      placeholder="Tell us what happened, what you need, and any details that will help us investigate faster."
-                      rows={7}
-                      style={{
-                        width: "100%",
-                        padding: "12px 14px",
-                        borderRadius: "var(--radius)",
-                        border: "1px solid var(--line)",
-                        background: "var(--bg)",
-                        color: "var(--ink)",
-                        fontSize: 14,
-                        outline: "none",
-                        fontFamily: "inherit",
-                        resize: "vertical",
-                      }}
-                    />
-                  </label>
-
-                  <button
-                    type="submit"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 8,
-                      height: 48,
-                      padding: "0 18px",
-                      borderRadius: 999,
-                      border: "1px solid var(--ink)",
-                      background: "var(--ink)",
-                      color: "#fff",
-                      fontWeight: 500,
-                      fontSize: 14.5,
-                      fontFamily: "inherit",
-                      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(15,17,21,0.18)",
-                    }}
-                  >
-                    Send support request
-                  </button>
-                </form>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div
-                style={{
-                  background: "var(--surface)",
-                  border: "1px solid var(--line)",
-                  borderRadius: "var(--radius-xl)",
-                  padding: 28,
-                  boxShadow: "var(--shadow-sm)",
-                }}
-              >
-                <h2 style={{ fontSize: 22, letterSpacing: "-0.02em", margin: "0 0 14px", fontWeight: 500 }}>
-                  Support details
-                </h2>
-                <div style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: 14.5, lineHeight: 1.65 }}>
-                  <div>
-                    <div style={{ color: "var(--soft)", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 2 }}>
-                      Support email
-                    </div>
-                    <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: "var(--accent-2)", fontWeight: 500 }}>
-                      {SUPPORT_EMAIL}
-                    </a>
-                  </div>
-                  <div>
-                    <div style={{ color: "var(--soft)", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 2 }}>
-                      Response time
-                    </div>
-                    <p style={{ margin: 0, color: "var(--muted)" }}>We usually respond within 1–2 business days.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                style={{
-                  background: "var(--surface)",
-                  border: "1px solid var(--line)",
-                  borderRadius: "var(--radius-xl)",
-                  padding: 28,
-                  boxShadow: "var(--shadow-sm)",
-                }}
-              >
-                <h2 style={{ fontSize: 22, letterSpacing: "-0.02em", margin: "0 0 14px", fontWeight: 500 }}>
-                  Company and legal
-                </h2>
-                <div style={{ display: "flex", flexDirection: "column", gap: 14, fontSize: 14.5, lineHeight: 1.65 }}>
-                  <div>
-                    <div style={{ color: "var(--soft)", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 2 }}>
-                      Business name
-                    </div>
-                    <p style={{ margin: 0, color: "var(--ink-2)" }}>The ABBA Initiative, OPC</p>
-                  </div>
-                  <div>
-                    <div style={{ color: "var(--soft)", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 2 }}>
-                      Legal links
-                    </div>
-                    <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                      <Link href="/privacy" style={{ color: "var(--accent-2)", fontWeight: 500 }}>
-                        Privacy Policy
-                      </Link>
-                      <Link href="/terms" style={{ color: "var(--accent-2)", fontWeight: 500 }}>
-                        Terms
-                      </Link>
-                    </div>
-                  </div>
-                  <p style={{ margin: 0, color: "var(--muted)", fontSize: 13.5 }}>
-                    Additional legal contact details such as business address and phone number can be added here once confirmed.
-                  </p>
-                </div>
-              </div>
-            </div>
+          <div className="contact">
+            <h2>Prefer to write directly?</h2>
+            <a className="textlink" href={`mailto:${SUPPORT_EMAIL}`}>
+              {SUPPORT_EMAIL}
+            </a>
+            <p className="small">If your email app doesn’t open, copy this address into your usual inbox.</p>
           </div>
-        </div>
-      </section>
-
-      <section style={{ padding: "24px 0 80px" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 28px" }}>
-          <div
-            style={{
-              background: "var(--surface)",
-              border: "1px solid var(--line)",
-              borderRadius: "var(--radius-xl)",
-              padding: 32,
-              boxShadow: "var(--shadow-sm)",
-            }}
-          >
-            <div style={{ marginBottom: 24 }}>
-              <div
-                style={{
-                  fontFamily: "var(--font-geist-mono, monospace)",
-                  fontSize: 11,
-                  letterSpacing: "0.12em",
-                  textTransform: "uppercase",
-                  color: "var(--muted)",
-                  marginBottom: 10,
-                }}
-              >
-                FAQ
-              </div>
-              <h2 style={{ fontSize: 28, letterSpacing: "-0.03em", margin: 0, fontWeight: 500 }}>Common questions</h2>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {faqs.map((item) => (
-                <details
-                  key={item.q}
-                  style={{
-                    borderRadius: "var(--radius)",
-                    overflow: "hidden",
-                    border: "1px solid var(--line)",
-                    background: "var(--bg)",
-                  }}
-                >
-                  <summary
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 16,
-                      padding: "18px 20px",
-                      cursor: "pointer",
-                      listStyle: "none",
-                      fontWeight: 500,
-                      fontSize: 15,
-                    }}
-                  >
-                    {item.q}
-                    <span style={{ color: "var(--accent-2)", fontSize: 20, fontWeight: 300 }}>+</span>
-                  </summary>
-                  <div style={{ padding: "0 20px 18px", borderTop: "1px solid var(--line)" }}>
-                    <p style={{ margin: "14px 0 0", fontSize: 14, lineHeight: 1.7, color: "var(--muted)" }}>{item.a}</p>
-                  </div>
-                </details>
-              ))}
-            </div>
+          <p className="small">Using YAHSHUA Payroll, the older product? Say so in your message and include your company name.</p>
+          <div className="actions">
+            <Link className="textlink" href="/privacy">
+              Privacy policy
+            </Link>
+            <Link className="textlink" href="/terms">
+              Terms of service
+            </Link>
           </div>
-        </div>
+        </header>
+
+        <form
+          className="sheet formsheet"
+          action={`mailto:${SUPPORT_EMAIL}`}
+          method="post"
+          encType="text/plain"
+          aria-labelledby="draft-title"
+          aria-describedby="draft-help"
+        >
+          <h2 id="draft-title" className="display d-sm">
+            Draft a support email
+          </h2>
+          <p className="small" id="draft-help">
+            This form opens a draft in your email app. Review it there and press Send to contact us.
+          </p>
+          {fields.map(({ name, label, autoComplete }) => (
+            <div className="field" key={name}>
+              <label htmlFor={`support-${name}`}>{label}</label>
+              <input
+                id={`support-${name}`}
+                name={name}
+                type={name === "email" ? "email" : "text"}
+                autoComplete={autoComplete}
+                required={name !== "company"}
+              />
+            </div>
+          ))}
+          <div className="field">
+            <label htmlFor="topic">Issue type</label>
+            <select id="topic" name="issueType" defaultValue="" required>
+              <option value="" disabled>
+                Select a topic
+              </option>
+              <option>Login or access</option>
+              <option>Payroll, HRIS, accounting or BIR</option>
+              <option>Claude, ChatGPT or Theo AI</option>
+              <option>Personal records folder</option>
+              <option>Billing</option>
+              <option>Bug report</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="message">Message</label>
+            <textarea id="message" name="message" rows={4} required aria-describedby="privacy-help" />
+            <p className="small" id="privacy-help">
+              Leave out passwords, government IDs and private payroll details.
+            </p>
+          </div>
+          <div className="actions">
+            <button type="submit" className="btn btn-ink">
+              Open email app ↗
+            </button>
+          </div>
+        </form>
       </section>
-    </main>
+      <Questions title="Common questions" items={faqs} />
+    </Subpage>
   );
 }

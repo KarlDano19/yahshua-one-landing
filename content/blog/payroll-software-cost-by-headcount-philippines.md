@@ -2,6 +2,7 @@
 title: "What Payroll Software Costs a Philippine Company at 10 to 500 Employees"
 seoTitle: "Payroll Software Cost in the Philippines, 10–500 Employees"
 date: "2026-10-07"
+updated: "2026-12-14"
 description: "GreatDay HR at ₱77 per employee, PayrollHero at about ₱408, YAHSHUA One from ₱7,000 for 100 employees: published prices compared from 10 to 500 employees."
 category: "Buying Guide"
 author: "YAHSHUA One Editorial Team"
@@ -46,7 +47,7 @@ These are the published list prices we used, checked in October and again on Nov
 - **Sprout Solutions:** the Payroll Starter is outsourced payroll at ₱15,000 per month for up to 20 employees, plus ₱300 to ₱400 per employee per month above 20, according to Sprout's Payroll Starter page (checked October 23 and again November 4, 2026). Sprout raised this from ₱7,900, and some older Sprout articles still show the old figure. Sprout's own article describes its software payroll as a custom quote based on business size, so there is no published rate for that product.
 - **Omni HR:** a Singapore-based platform for companies across Asia that publishes dollar prices. Its Core HR plan is from $3 per employee per month, its Growth plan is $7, and payroll software is from $2 to $4 per employee per month on top, so Core plus payroll is $5 to $7, or about ₱314 to ₱439 at ₱62.75. Omni says its dollar prices are a guide, that quotes depend on headcount and the countries you run payroll in, and that contracts are annual, so confirm the Philippine payroll price with them. It covers many countries, so it is not like for like.
 - **OneHRIS:** a Philippine HRIS and payroll vendor that publishes all of its prices. Its Essential plan is free for up to 20 employees. Pro is ₱150 per employee per month for 21 to 250 employees plus a mandatory one-time setup fee of ₱75,000, and Enterprise is ₱250 per employee per month from 251 employees plus a ₱150,000 setup fee. Prices exclude VAT. Its Aria AI assistant is a ₱50 per employee per month add-on on Pro and is included in Enterprise. Essential has manual timesheets, a fixed schedule and one admin account, and attendance with GPS geofencing starts on Pro, so the plans are not like for like.
-- **YAHSHUA One Payroll:** a flat ₱7,000 per month for up to 100 employees, then ₱60 per additional employee. Prices exclude VAT, and there is no setup fee. YAHSHUA HRIS is included at no extra charge, so this price covers HRIS as well as payroll, like the GreatDay HR and PayrollHero prices. It runs as a separate web app today and is moving inside YAHSHUA One.
+- **YAHSHUA One Payroll:** a flat ₱7,000 per month for up to 100 employees, then ₱60 per additional employee. Prices exclude VAT, and there is no setup fee. YAHSHUA HRIS is included at no extra charge, so this price covers HRIS as well as payroll, like the GreatDay HR and PayrollHero prices. It is an app inside YAHSHUA One, and a company can also start with HRIS alone at the same price.
 
 These products are not like for like, and this post compares what you pay, not what you get. PayrollHero is built around attendance first, as our [YAHSHUA One vs. PayrollHero](/blog/yahshua-one-vs-payrollhero) comparison explains, and Sprout's Starter is outsourced payroll rather than software you run yourself. If you are weighing outsourcing against hiring a payroll officer, see [In-House Payroll vs. Outsourcing](/blog/in-house-vs-outsourcing-payroll-philippines). For compliance depth and the other checks that matter, see the [buying guide](/blog/payroll-software-philippines-buying-guide).
 
@@ -75,7 +76,7 @@ How to read the table:
 - Sprout's Payroll Starter is ₱15,000 for up to 20 employees plus ₱300 to ₱400 for each employee above 20. The 50, 100 and 150 figures are computed from that formula, so they are shown as ranges. Sprout does not publish a headcount cap, but it positions the Starter for startups and small businesses and quotes its software payroll by company size, so we show no published price from 200 employees. It is outsourced payroll, not software you run yourself, so it is not a like-for-like comparison.
 - YAHSHUA One's price above 100 employees is ₱7,000 plus ₱60 for each additional employee, so 500 employees is ₱7,000 plus 400 times ₱60, or ₱31,000.
 - YAHSHUA One's figures are before VAT. GreatDay's and PayrollHero's pages do not say whether their prices include VAT.
-- YAHSHUA One's, GreatDay's and PayrollHero's figures all include HRIS. YAHSHUA HRIS runs as a separate web app today, so check what each vendor's HRIS covers before comparing.
+- YAHSHUA One's, GreatDay's and PayrollHero's figures all include HRIS. Check what each vendor's HRIS covers before comparing.
 
 Omni HR is shown separately because it prices in dollars per plan and covers many countries.
 
