@@ -8,7 +8,7 @@ import { demoUrl } from "@/lib/demo";
 const PRIMARY_LINKS = [
   { label: "How it works", href: "/#how", hint: "Ask, then approve" },
   { label: "Payroll", href: "/#business", hint: "Cutoffs, payslips, bank files" },
-  { label: "HRIS", href: "/hris", hint: "Included with Payroll" },
+  { label: "HRIS", href: "/hris", hint: "Complimentary with Payroll" },
   { label: "Theo", href: "/#theo", hint: "Built-in AI, or bring yours" },
   { label: "Pricing", href: "/pricing", hint: "Quotes in pesos" },
 ];
@@ -20,6 +20,7 @@ const SECONDARY_LINKS = [
   { label: "Updates", href: "/updates", hint: "What changed this week" },
   { label: "About", href: "/about", hint: "17 years, Cagayan de Oro" },
   { label: "Support", href: "/support", hint: "Talk to our Philippine team" },
+  { label: "Platform status", href: "/platform", hint: "What is live, in early access, or not built" },
 ];
 
 const SIGN_IN_URL = "https://app.yahshua.one/";

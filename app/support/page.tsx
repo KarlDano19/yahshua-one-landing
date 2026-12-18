@@ -71,6 +71,7 @@ export default function SupportPage() {
             </a>
             <p className="small">If your email app doesn’t open, copy this address into your usual inbox.</p>
           </div>
+          <p className="small">Using YAHSHUA Payroll, the older product? Say so in your message and include your company name.</p>
           <div className="actions">
             <Link className="textlink" href="/privacy">
               Privacy policy

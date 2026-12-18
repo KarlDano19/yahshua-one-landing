@@ -95,10 +95,10 @@ export default function AboutPage() {
               We continue to support{" "}
               <a className="textlink" href="https://www.yahshuapayroll.com">
                 YAHSHUA Payroll
-              </a>{" "}
-              and{" "}
+              </a>
+              , our earlier payroll product. YAHSHUA HRIS, an app inside YAHSHUA One, also has its own site at{" "}
               <a className="textlink" href="https://www.yahshuahris.com">
-                YAHSHUA HRIS
+                yahshuahris.com
               </a>
               . For a team to run your back office, visit{" "}
               <a className="textlink" href="https://www.yahshua-abba.com/">

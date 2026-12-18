@@ -636,7 +636,7 @@ const APPS = [
     does: "Hiring, onboarding, 201 files, leave and DOLE reports.",
     hands: "New hires, rate changes and approved leave",
     href: "/hris",
-    badge: "Included with Payroll",
+    badge: "Complimentary with Payroll",
   },
   {
     name: "Payroll",
@@ -879,9 +879,9 @@ export function Hris() {
           </h2>
           <p className={s.sub}>
             YAHSHUA HRIS runs 201 files, hiring, leave, attendance, DOLE
-            reports and performance reviews. It comes with Payroll at no extra
-            charge. Today it&rsquo;s its own web app, and it&rsquo;s moving
-            inside YAHSHUA One.
+            reports and performance reviews. It&rsquo;s an app inside YAHSHUA
+            One, opened from the same sign-in as Payroll, and it&rsquo;s
+            complimentary with Payroll.
           </p>
           <Link href="/hris" className={s.textLink}>
             See YAHSHUA HRIS <Arr />
@@ -1192,7 +1192,7 @@ export function Price() {
       <Reveal className={s.price}>
         <div>
           <h2 id="price-title" className={s.h2}>
-            Pay for Payroll. <span className={s.accent}>HRIS is included.</span>
+            Pay for Payroll. <span className={s.accent}>HRIS is complimentary.</span>
           </h2>
           <p className={s.sub}>
             ₱7,000 a month covers up to 100 employees, and ₱60 for each one
@@ -1272,7 +1272,6 @@ const BANKS = [
   { name: "RCBC", src: "/logos/banks/rcbc.png", w: 128, h: 128 },
   { name: "UnionBank", src: "/logos/banks/unionbank.svg", w: 542, h: 166 },
   { name: "China Bank", src: "/logos/banks/chinabank.png", w: 400, h: 38 },
-  { name: "Sterling Bank", src: "/logos/banks/sterling.png", w: 182, h: 90 },
 ];
 
 export function Banks() {

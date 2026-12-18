@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: csp },
         ],
       },
+      // Design drafts under public/prototypes are reachable by URL but must stay out of search results.
+      {
+        source: "/prototypes/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
 };

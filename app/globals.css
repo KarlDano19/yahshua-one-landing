@@ -1495,8 +1495,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   --bg-tint: #F3F2EC;
   --line-2: #EFEDE6;
   --radius: 12px;
+  --radius-lg: 18px;
   --radius-xl: 24px;
   --shadow: 0 1px 0 rgba(15,17,21,0.04), 0 8px 28px rgba(15,17,21,0.06);
+  --shadow-lg: 0 1px 0 rgba(15,17,21,0.04), 0 24px 60px rgba(15,17,21,0.08);
   --surface: #FFFFFF;
   --accent: oklch(0.74 0.12 215);
   --accent-2: oklch(0.66 0.13 215);

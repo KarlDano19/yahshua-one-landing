@@ -5,7 +5,7 @@ export const FAQS = [
   },
   {
     q: "How much does it cost?",
-    a: "Payroll is ₱7,000 a month for up to 100 employees and ₱60 for each one after that, with no setup fee and VAT not included. HRIS is included at no extra charge, and there’s a 30-day free trial. The records folder for individuals is in early access.",
+    a: "Payroll is ₱7,000 a month for up to 100 employees and ₱60 for each one after that, with no setup fee and VAT not included. HRIS is complimentary with Payroll, and there’s a 30-day free trial. The records folder for individuals is in early access.",
   },
   {
     q: "How does AI connect to my business?",
@@ -21,10 +21,10 @@ export const FAQS = [
   },
   {
     q: "Can we start with payroll only?",
-    a: "Yes. YAHSHUA One Payroll runs on its own. HRIS is included, and you can connect your AI when you’re ready.",
+    a: "Yes. YAHSHUA One Payroll runs on its own. HRIS is complimentary with it, and you can connect your AI when you’re ready.",
   },
   {
     q: "Is our data safe?",
-    a: "YAHSHUA One is BIR registered and backed by SOC 2 Type II, ISO 27001 and GDPR standards. Data is encrypted in transit and at rest, access is permission-based, and your records are never used to train public AI models.",
+    a: "YAHSHUA One is BIR registered and backed by SOC 2 Type II, ISO 27001 and GDPR standards. Data is encrypted in transit and at rest, and access is permission-based.",
   },
 ];

@@ -10,12 +10,13 @@ type Entry = {
   readTime?: string;
 };
 
-export function EntryMeta({ date, category, readTime }: Pick<Entry, "date" | "category" | "readTime">) {
+export function EntryMeta({ date, updated, category, readTime }: Pick<Entry, "date" | "category" | "readTime"> & { updated?: string }) {
   return (
     <div className="entry-meta">
       <time className="fig" dateTime={date}>
         {formatDate(date)}
       </time>
+      {updated && updated !== date && <time dateTime={updated}>Updated {formatDate(updated)}</time>}
       <span>{category}</span>
       {readTime && <span>{readTime}</span>}
     </div>

@@ -4,7 +4,7 @@ import { PRICING_FAQS } from "./faqs";
 const BASE_URL = "https://www.yahshua.one";
 
 const DESCRIPTION =
-  "YAHSHUA One Payroll: ₱7,000 per month for up to 100 employees, ₱60 per additional employee, no setup fee. HRIS included. VAT excluded. Book a free demo.";
+  "YAHSHUA One Payroll: ₱7,000 per month for up to 100 employees, ₱60 per additional employee, no setup fee. HRIS complimentary with Payroll. VAT excluded. Book a free demo.";
 
 export const metadata: Metadata = {
   // The root layout appends " | YAHSHUA One", so the brand is not repeated here.

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
+import { FullscreenPill, useCanFullscreen, useSoundFullscreen } from "@/app/components/SoundFullscreen";
 import SiteNav from "../components/SiteNav";
 import SiteFooter from "../components/SiteFooter";
 
@@ -79,7 +80,8 @@ function HeroIn({ children, delay = 0, from = "up" }: { children: React.ReactNod
    They ship with preload="none" and no autoplay, so nothing downloads until the page asks.
    Each video plays only while it is on screen. The hero video also waits for the page to finish
    loading, so it does not compete with fonts and scripts. Reduced-motion, data-saver and 2G
-   visitors get the poster image only. */
+   visitors get the poster image only. The feature clips carry their narration: they loop muted, and
+   "Fullscreen with sound" (the `fullscreen` prop) plays one from the start with sound. */
 function mayAutoplay(): boolean {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -94,9 +96,11 @@ const CALENDLY_URL = "https://calendly.com/clientrelations-abba/presentation?utm
 const POSTER_RATIO: Record<string, string> = { "/ss-theo.jpg": "1200 / 712" };
 const DEFAULT_POSTER_RATIO = "1200 / 805";
 
-function LoopVideo({ src, poster, label, whenVisible = false }: { src: string; poster: string; label?: string; whenVisible?: boolean }) {
+function LoopVideo({ src, poster, label, whenVisible = false, fullscreen = false }: { src: string; poster: string; label?: string; whenVisible?: boolean; fullscreen?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const holder = useRef<HTMLDivElement>(null);
+  const canFullscreen = useCanFullscreen();
+  const { enter: enterFullscreen, active: fsActive } = useSoundFullscreen(ref);
   // Clips below the fold only mount (and fetch their poster) when they are within 600px of the screen.
   const [near, setNear] = useState(!whenVisible);
   useEffect(() => {
@@ -112,7 +116,7 @@ function LoopVideo({ src, poster, label, whenVisible = false }: { src: string; p
     if (!el || !mayAutoplay()) return;
     let onScreen = false;
     let ready = whenVisible;
-    const sync = () => { if (ready && onScreen) el.play().catch(() => {}); else el.pause(); };
+    const sync = () => { if (fsActive.current) return; if (ready && onScreen) el.play().catch(() => {}); else el.pause(); };
     const obs = new IntersectionObserver(
       ([entry]) => { onScreen = entry.isIntersecting; sync(); },
       { rootMargin: "200px" }
@@ -125,14 +129,22 @@ function LoopVideo({ src, poster, label, whenVisible = false }: { src: string; p
       else window.addEventListener("load", start, { once: true });
     }
     return () => { obs.disconnect(); window.removeEventListener("load", start); if (timer) clearTimeout(timer); };
-  }, [whenVisible, near]);
+  }, [whenVisible, near, fsActive]);
   if (!near) {
     return <div ref={holder} aria-hidden style={{ width: "100%", aspectRatio: POSTER_RATIO[poster] ?? DEFAULT_POSTER_RATIO }} />;
   }
   return (
-    <video ref={ref} muted loop playsInline preload="none" poster={poster} aria-label={label} style={{ width: "100%", display: "block" }}>
-      <source src={src} type="video/mp4" />
-    </video>
+    <div style={{ position: "relative" }}>
+      <video ref={ref} muted loop playsInline preload="none" poster={poster} aria-label={label} style={{ width: "100%", display: "block" }}>
+        <source src={src} type="video/mp4" />
+      </video>
+      {fullscreen && canFullscreen && (
+        <FullscreenPill
+          onClick={() => { trackEvent("video_fullscreen", { page: "payroll", clip: label ?? src }); enterFullscreen(); }}
+          style={{ right: 12, top: 12 }}
+        />
+      )}
+    </div>
   );
 }
 
@@ -368,6 +380,7 @@ const THEO_DATA_RULES = [
    MOBILE APP DATA
 ══════════════════════════════════════════════════════════ */
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.abba.yahshuaone.mobile";
+const APP_STORE_URL = "https://apps.apple.com/ph/app/yahshua-one/id6769030312";
 
 const MOBILE_FEATURES = [
   {
@@ -711,7 +724,7 @@ export default function PayrollPage() {
 
                   {/* Feature clip */}
                   <Reveal delay={0} direction="img" className="showcase-img">
-                    <LoopVideo src={feat.clip} poster={feat.img} label={feat.alt} whenVisible />
+                    <LoopVideo src={feat.clip} poster={feat.img} label={feat.alt} whenVisible fullscreen />
                   </Reveal>
 
                 </div>
@@ -816,7 +829,7 @@ export default function PayrollPage() {
                 <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>Approve from the dashboard.</em>
               </h2>
               <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 520, margin: "0 auto" }}>
-                The YAHSHUA One mobile app is where your team clocks in and files requests. It&apos;s currently available on Google Play for Android only, and everything syncs to the payroll web app under one account.
+                The YAHSHUA One mobile app is where your team clocks in and files requests. It&apos;s available on Google Play for Android and on the App Store for iPhone, and everything syncs to the payroll web app under one account.
               </p>
             </div>
           </Reveal>
@@ -838,9 +851,12 @@ export default function PayrollPage() {
           </div>
 
           <Reveal delay={200}>
-            <div style={{ marginTop: 32, textAlign: "center" }}>
+            <div style={{ marginTop: 32, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
               <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" style={btnPrimary}>
                 Get it on Google Play <Arrow />
+              </a>
+              <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" style={btnGhost}>
+                Get it on the App Store <Arrow />
               </a>
             </div>
           </Reveal>
@@ -1001,6 +1017,10 @@ export default function PayrollPage() {
             <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 560, margin: 0 }}>
               YAHSHUA One Payroll, the product on this page, signs in at app.yahshua.one.
             </p>
+            <p style={{ color: "var(--muted)", fontSize: 14.5, lineHeight: 1.6, maxWidth: 560, margin: "12px 0 0" }}>
+              Using YAHSHUA Payroll, the older product? It is separate from YAHSHUA One Payroll. Existing clients can ask for help on the{" "}
+              <a href="/support" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>Support page</a>.
+            </p>
           </Reveal>
 
           <Reveal delay={60}>
@@ -1095,11 +1115,11 @@ export default function PayrollPage() {
             <FaqItem delay={440} q="Who can see what Theo shows?"
               a="Each person sees only what their role allows. Users without access to calculation details get a shorter answer with the formulas hidden." />
             <FaqItem delay={440} q="How much does YAHSHUA One Payroll cost?"
-              a={<>₱7,000 per month for up to 100 employees. Above 100 employees it is ₱60 per additional employee per month, with no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices exclude VAT, and the trial is 30 days. Theo AI is optional and uses pay-as-you-go credits, which are priced separately and still being finalized. <a href="/pricing" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>See the full pricing</a>.</>} />
+              a={<>₱7,000 per month for up to 100 employees. Above 100 employees it is ₱60 per additional employee per month, with no setup fee. YAHSHUA HRIS is complimentary with Payroll. Plan prices exclude VAT, and the trial is 30 days. Theo AI is optional and uses pay-as-you-go credits, which are priced separately and still being finalized. <a href="/pricing" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>See the full pricing</a>.</>} />
             <FaqItem delay={440} q="Does YAHSHUA One have a mobile app?"
-              a="Yes. The YAHSHUA One mobile app is currently available on Google Play for Android only. Employees clock in and out with facial recognition or their system ID, with geo-fencing for location validation, and file requests such as leave. Managers can approve requests from any device, and everything syncs to the payroll web app." />
+              a="Yes. The YAHSHUA One mobile app is available on Google Play for Android and on the App Store for iPhone. On Android, employees clock in and out with facial recognition or their system ID, with geo-fencing for location validation, and file requests such as leave. Managers can approve requests from any device, and everything syncs to the payroll web app." />
             <FaqItem delay={440} q="Is there an iPhone or iOS version of the YAHSHUA One app?"
-              a="No. The YAHSHUA One mobile app is currently available on Google Play for Android only. Managers can still approve requests from any device." />
+              a="Yes. The YAHSHUA One app is on the App Store for iPhone as well as on Google Play for Android. Employees with a company account can record attendance and submit leave, overtime and schedule requests, and managers can approve requests from any device." />
             <FaqItem delay={360} q="Will YAHSHUA One Payroll support our current payroll processes?"
               a="Yes. Y1P covers the complete Philippine payroll cycle: time and attendance, leave management, pay computation with configurable premium pay rates, government contributions (SSS, PhilHealth, Pag-IBIG), BIR withholding tax, payslip generation, and the BIR, SSS, PhilHealth, and Pag-IBIG files that payroll produces. Complex setups — multiple pay schedules, shift work, night differential, per-employee rate overrides — are set up through the three-tier configuration system." />
             <FaqItem delay={400} q="What pay frequencies does YAHSHUA One Payroll support?"

@@ -33,6 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: post.description,
       images: [{ url: image, width: 1200, height: 630, alt: post.title }],
       publishedTime: post.date,
+      modifiedTime: post.updated ?? post.date,
     },
     twitter: {
       card: "summary_large_image",
@@ -55,7 +56,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     description: post.description,
     datePublished: post.date,
     image: `${BASE_URL}${post.coverImage ?? "/opengraph-image"}`,
-    dateModified: post.date,
+    dateModified: post.updated ?? post.date,
     author: {
       "@type": "Organization",
       name: post.author ?? "The ABBA Initiative",

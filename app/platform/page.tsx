@@ -1,4 +1,5 @@
-import Image from "next/image";
+import SiteNav from "../components/SiteNav";
+import SiteFooter from "../components/SiteFooter";
 
 const CALENDLY = "https://calendly.com/clientrelations-abba/presentation?utm_source=platform&utm_medium=web&utm_campaign=yahshuaone";
 const STATUS_DATE = "December 14, 2026";
@@ -84,28 +85,9 @@ const linkStyle: React.CSSProperties = {
 
 export default function PlatformPage() {
   return (
-    <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
-      <nav style={{
-        position: "sticky", top: 0, zIndex: 50, backdropFilter: "blur(14px)",
-        background: "color-mix(in oklab, var(--bg) 78%, transparent)", borderBottom: "1px solid var(--line)",
-      }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 28px", height: 64, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-          <a href="/" aria-label="YAHSHUA One home" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Image src="/logo.jpg" alt="YAHSHUA One" width={28} height={28} style={{ borderRadius: 8, objectFit: "cover", flexShrink: 0 }} priority />
-            <span style={{ fontWeight: 600, letterSpacing: "-0.02em", fontSize: 16 }}>
-              YAHSHUA <span style={{ color: "var(--muted)", fontWeight: 400 }}>One</span>
-            </span>
-          </a>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <a href="/pricing" style={{ fontSize: 14, color: "var(--muted)" }}>Pricing</a>
-            <a href={CALENDLY} target="_blank" rel="noopener noreferrer" style={{
-              fontSize: 13.5, fontWeight: 500, color: "#fff", padding: "8px 16px",
-              background: "var(--ink)", borderRadius: 999, whiteSpace: "nowrap",
-            }}>Book a Free Demo</a>
-          </div>
-        </div>
-      </nav>
-
+    <>
+    <SiteNav activePath="/platform" />
+    <div className="legacy" style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
       <main>
         <section style={{ maxWidth: 960, margin: "0 auto", padding: "72px 28px 40px" }}>
           <p style={{
@@ -187,17 +169,8 @@ export default function PlatformPage() {
           </div>
         </section>
       </main>
-
-      <footer style={{ padding: "40px 0", borderTop: "1px solid var(--line)", color: "var(--muted)", fontSize: 14 }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 28px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-          <nav style={{ display: "flex", gap: 20, flexWrap: "wrap" }} aria-label="Footer">
-            {[{ label: "Home", href: "/" }, { label: "Payroll", href: "/payroll" }, { label: "Pricing", href: "/pricing" }, { label: "Support", href: "/support" }, { label: "Updates", href: "/updates" }].map((link) => (
-              <a key={link.label} href={link.href} style={{ color: "var(--muted)" }}>{link.label}</a>
-            ))}
-          </nav>
-          <span style={{ fontSize: 13, color: "var(--soft)" }}>© 2026 The ABBA Initiative (OPC). All rights reserved.</span>
-        </div>
-      </footer>
     </div>
+    <SiteFooter />
+    </>
   );
 }

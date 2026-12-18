@@ -75,12 +75,12 @@ export default async function Image() {
 
         {/* Sub */}
         <div style={{ fontSize: 22, color: "rgba(255,255,255,0.5)", maxWidth: 680, lineHeight: 1.5, marginBottom: 48 }}>
-          The AI backoffice built for Filipino SMBs. SSS, PhilHealth, Pag-IBIG, BIR forms, payslips, and an Android clock-in app.
+          The AI backoffice built for Filipino SMBs. SSS, PhilHealth, Pag-IBIG, BIR forms, payslips, and mobile apps for Android and iPhone.
         </div>
 
         {/* Feature pills */}
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          {["Automated Payroll", "BIR Forms", "SSS · PhilHealth · Pag-IBIG", "Payslips", "Android Clock-in"].map((f) => (
+          {["Automated Payroll", "BIR Forms", "SSS · PhilHealth · Pag-IBIG", "Payslips", "Android + iPhone apps"].map((f) => (
             <div
               key={f}
               style={{
