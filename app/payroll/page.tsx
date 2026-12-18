@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
-import { FullscreenPill, useCanFullscreen, useSoundFullscreen } from "@/app/components/SoundFullscreen";
+import SiteNav from "../components/SiteNav";
+import SiteFooter from "../components/SiteFooter";
 
 /* ── Intersection observer ── */
 function useInView<T extends Element = HTMLDivElement>(threshold = 0.12) {
@@ -77,8 +79,7 @@ function HeroIn({ children, delay = 0, from = "up" }: { children: React.ReactNod
    They ship with preload="none" and no autoplay, so nothing downloads until the page asks.
    Each video plays only while it is on screen. The hero video also waits for the page to finish
    loading, so it does not compete with fonts and scripts. Reduced-motion, data-saver and 2G
-   visitors get the poster image only. The feature clips carry their narration: they loop muted, and
-   "Fullscreen with sound" (the `fullscreen` prop) plays one from the start with sound. */
+   visitors get the poster image only. */
 function mayAutoplay(): boolean {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -93,11 +94,9 @@ const CALENDLY_URL = "https://calendly.com/clientrelations-abba/presentation?utm
 const POSTER_RATIO: Record<string, string> = { "/ss-theo.jpg": "1200 / 712" };
 const DEFAULT_POSTER_RATIO = "1200 / 805";
 
-function LoopVideo({ src, poster, label, whenVisible = false, fullscreen = false }: { src: string; poster: string; label?: string; whenVisible?: boolean; fullscreen?: boolean }) {
+function LoopVideo({ src, poster, label, whenVisible = false }: { src: string; poster: string; label?: string; whenVisible?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const holder = useRef<HTMLDivElement>(null);
-  const canFullscreen = useCanFullscreen();
-  const { enter: enterFullscreen, active: fsActive } = useSoundFullscreen(ref);
   // Clips below the fold only mount (and fetch their poster) when they are within 600px of the screen.
   const [near, setNear] = useState(!whenVisible);
   useEffect(() => {
@@ -113,7 +112,7 @@ function LoopVideo({ src, poster, label, whenVisible = false, fullscreen = false
     if (!el || !mayAutoplay()) return;
     let onScreen = false;
     let ready = whenVisible;
-    const sync = () => { if (fsActive.current) return; if (ready && onScreen) el.play().catch(() => {}); else el.pause(); };
+    const sync = () => { if (ready && onScreen) el.play().catch(() => {}); else el.pause(); };
     const obs = new IntersectionObserver(
       ([entry]) => { onScreen = entry.isIntersecting; sync(); },
       { rootMargin: "200px" }
@@ -126,22 +125,14 @@ function LoopVideo({ src, poster, label, whenVisible = false, fullscreen = false
       else window.addEventListener("load", start, { once: true });
     }
     return () => { obs.disconnect(); window.removeEventListener("load", start); if (timer) clearTimeout(timer); };
-  }, [whenVisible, near, fsActive]);
+  }, [whenVisible, near]);
   if (!near) {
     return <div ref={holder} aria-hidden style={{ width: "100%", aspectRatio: POSTER_RATIO[poster] ?? DEFAULT_POSTER_RATIO }} />;
   }
   return (
-    <div style={{ position: "relative" }}>
-      <video ref={ref} muted loop playsInline preload="none" poster={poster} aria-label={label} style={{ width: "100%", display: "block" }}>
-        <source src={src} type="video/mp4" />
-      </video>
-      {fullscreen && canFullscreen && (
-        <FullscreenPill
-          onClick={() => { trackEvent("video_fullscreen", { page: "payroll", clip: label ?? src }); enterFullscreen(); }}
-          style={{ right: 12, top: 12 }}
-        />
-      )}
-    </div>
+    <video ref={ref} muted loop playsInline preload="none" poster={poster} aria-label={label} style={{ width: "100%", display: "block" }}>
+      <source src={src} type="video/mp4" />
+    </video>
   );
 }
 
@@ -377,7 +368,6 @@ const THEO_DATA_RULES = [
    MOBILE APP DATA
 ══════════════════════════════════════════════════════════ */
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.abba.yahshuaone.mobile";
-const APP_STORE_URL = "https://apps.apple.com/ph/app/yahshua-one/id6769030312";
 
 const MOBILE_FEATURES = [
   {
@@ -420,11 +410,8 @@ const GUIDES = [
    PAGE
 ══════════════════════════════════════════════════════════ */
 export default function PayrollPage() {
-  const [navScrolled, setNavScrolled] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
   const [ctaOpen, setCtaOpen] = useState(false);
-  const [appsOpen, setAppsOpen] = useState(false);
   const modalVideoRef = useRef<HTMLVideoElement>(null);
 
   // Demo box: count how it is opened, and how often it is closed without a choice.
@@ -484,7 +471,7 @@ export default function PayrollPage() {
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const showSticky = isMobile && pastHero && !nearEnd && !ctaOpen && !mobileNavOpen && !videoOpen;
+  const showSticky = isMobile && pastHero && !nearEnd && !ctaOpen && !videoOpen;
   useEffect(() => {
     if (showSticky && !stickyShownSent.current) {
       stickyShownSent.current = true;
@@ -492,12 +479,6 @@ export default function PayrollPage() {
     }
   }, [showSticky, stickyVariant]);
 
-  useEffect(() => {
-    const onScroll = () => setNavScrolled(window.scrollY > 8);
-    document.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => document.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setVideoOpen(false); setCtaOpen(false); } };
@@ -542,128 +523,9 @@ export default function PayrollPage() {
   };
 
   return (
-    <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
-
-      {/* ── NAV ── */}
-      <div className="nav-wide" style={{
-        position: "sticky", top: 0, zIndex: 50,
-        backdropFilter: "blur(14px)",
-        background: "color-mix(in oklab, var(--bg) 78%, transparent)",
-        borderBottom: navScrolled ? "1px solid var(--line)" : "1px solid transparent",
-        transition: "border-color .2s ease",
-      }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div style={{ height: 64, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
-            <a href="/" style={{ display: "flex", alignItems: "center", gap: 10 }} aria-label="YAHSHUA One home">
-              <Image src="/logo.jpg" alt="YAHSHUA One" width={28} height={28} style={{ borderRadius: 8, objectFit: "cover", flexShrink: 0 }} priority />
-              <span style={{ fontWeight: 600, letterSpacing: "-0.02em", fontSize: 16 }}>
-                YAHSHUA <span style={{ color: "var(--muted)", fontWeight: 400 }}>One</span>
-              </span>
-              <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: "var(--accent-50)", color: "var(--accent-2)", fontFamily: "var(--font-geist-mono, monospace)", letterSpacing: "0.04em", fontWeight: 500, marginLeft: 2 }}>Payroll</span>
-            </a>
-            <nav className="nav-links" aria-label="Primary">
-              {[
-                { label: "Features",       href: "#features"   },
-                { label: "Compliance",     href: "#compliance" },
-                { label: "Pricing",        href: "/pricing"    },
-                { label: "FAQ",            href: "#faq"        },
-                { label: "Support",        href: "/support"    },
-                { label: "← All modules", href: "/#modules"   },
-              ].map((link) => (
-                <a key={link.label} href={link.href}
-                  style={{ padding: "8px 12px", borderRadius: 8, fontSize: 14, color: "var(--ink-2)", transition: "background .15s ease" }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                  {link.label}
-                </a>
-              ))}
-              <div style={{ position: "relative" }}
-                onMouseEnter={() => setAppsOpen(true)}
-                onMouseLeave={() => setAppsOpen(false)}>
-                <button style={{
-                  display: "flex", alignItems: "center", gap: 5,
-                  padding: "8px 12px", borderRadius: 8, fontSize: 14, color: "var(--ink-2)",
-                  background: appsOpen ? "var(--bg-tint)" : "transparent",
-                  border: "none", cursor: "pointer", fontFamily: "inherit",
-                  transition: "background .15s ease",
-                }}>
-                  Apps
-                  <svg width="11" height="11" viewBox="0 0 11 11" fill="none" style={{ transition: "transform .15s ease", transform: appsOpen ? "rotate(180deg)" : "rotate(0deg)", opacity: 0.6 }}>
-                    <path d="M2 4L5.5 7.5L9 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-                {appsOpen && (
-                  <div style={{
-                    position: "absolute", top: "calc(100% + 6px)", left: "50%", transform: "translateX(-50%)",
-                    background: "var(--bg)", border: "1px solid var(--line)",
-                    borderRadius: 12, padding: 6, minWidth: 220,
-                    boxShadow: "0 8px 24px rgba(0,0,0,0.10)",
-                    zIndex: 100,
-                  }}>
-                    <a href="/payroll" style={{
-                      display: "flex", alignItems: "center", gap: 10,
-                      padding: "10px 12px", borderRadius: 8,
-                      color: "var(--ink)", textDecoration: "none", fontSize: 14,
-                      transition: "background .15s ease",
-                    }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                      <Image src="/logo.jpg" alt="" width={22} height={22} style={{ borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
-                      <div>
-                        <div style={{ fontWeight: 500, fontSize: 13, lineHeight: 1.3 }}>YAHSHUA One Payroll</div>
-                        <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>Automated payroll & compliance</div>
-                      </div>
-                    </a>
-                    <a href="/hris" style={{
-                      display: "flex", alignItems: "center", gap: 10,
-                      padding: "10px 12px", borderRadius: 8,
-                      color: "var(--ink)", textDecoration: "none", fontSize: 14,
-                      transition: "background .15s ease",
-                    }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                      <Image src="/hris-logo.jpg" alt="" width={22} height={22} style={{ borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
-                      <div>
-                        <div style={{ fontWeight: 500, fontSize: 13, lineHeight: 1.3 }}>YAHSHUA HRIS</div>
-                        <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>Hiring, 201 files & DOLE reports</div>
-                      </div>
-                    </a>
-                  </div>
-                )}
-              </div>
-            </nav>
-            <div className="nav-cta">
-              <a href="https://app.yahshua.one/" style={{ ...btnGhost, ...btnSm }}>Sign in</a>
-              <button onClick={() => openDemo("header")} style={{ ...btnPrimary, ...btnSm }}>Book a Demo <Arrow /></button>
-            </div>
-            <button className="nav-burger" onClick={() => setMobileNavOpen(v => !v)} aria-label="Toggle menu" aria-expanded={mobileNavOpen}>
-              {mobileNavOpen
-                ? <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-                : <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 6H17M3 10H17M3 14H17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-              }
-            </button>
-          </div>
-          <div className={`mobile-menu${mobileNavOpen ? " open" : ""}`}>
-            {[
-              { label: "Features",       href: "#features"   },
-              { label: "Compliance",     href: "#compliance" },
-              { label: "Pricing",        href: "/pricing"    },
-              { label: "Platform",       href: "/platform"   },
-              { label: "FAQ",            href: "#faq"        },
-              { label: "Support",        href: "/support"    },
-              { label: "HRIS",           href: "/hris" },
-              { label: "← All modules", href: "/#modules"   },
-            ].map((link) => (
-              <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}</a>
-            ))}
-            <hr />
-            <div className="mobile-menu__ctas">
-              <a href="https://app.yahshua.one/" style={{ ...btnGhost, ...btnSm }}>Sign in</a>
-              <button onClick={() => openDemo("mobile menu")} style={{ ...btnPrimary, ...btnSm }}>Book a Free Demo <Arrow /></button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <>
+    <SiteNav activePath="/payroll" onGetStarted={() => openDemo("header")} />
+    <div className="legacy" style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
 
       {/* ── HERO (dark) ── */}
       <div style={{ background: "var(--ink)", color: "#F7F6F1" }}>
@@ -795,7 +657,7 @@ export default function PayrollPage() {
 
       {/* ── SHOWCASE ── */}
       <div id="features">
-        {SHOWCASE.map((feat, i) => {
+        {SHOWCASE.map((feat) => {
           const d = feat.dark;
           return (
             <section
@@ -849,7 +711,7 @@ export default function PayrollPage() {
 
                   {/* Feature clip */}
                   <Reveal delay={0} direction="img" className="showcase-img">
-                    <LoopVideo src={feat.clip} poster={feat.img} label={feat.alt} whenVisible fullscreen />
+                    <LoopVideo src={feat.clip} poster={feat.img} label={feat.alt} whenVisible />
                   </Reveal>
 
                 </div>
@@ -954,7 +816,7 @@ export default function PayrollPage() {
                 <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>Approve from the dashboard.</em>
               </h2>
               <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 520, margin: "0 auto" }}>
-                The YAHSHUA One mobile app is where your team clocks in and files requests. It&apos;s available on Google Play for Android and on the App Store for iPhone, and everything syncs to the payroll web app under one account.
+                The YAHSHUA One mobile app is where your team clocks in and files requests. It&apos;s currently available on Google Play for Android only, and everything syncs to the payroll web app under one account.
               </p>
             </div>
           </Reveal>
@@ -976,12 +838,9 @@ export default function PayrollPage() {
           </div>
 
           <Reveal delay={200}>
-            <div style={{ marginTop: 32, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
+            <div style={{ marginTop: 32, textAlign: "center" }}>
               <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" style={btnPrimary}>
                 Get it on Google Play <Arrow />
-              </a>
-              <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" style={btnGhost}>
-                Get it on the App Store <Arrow />
               </a>
             </div>
           </Reveal>
@@ -1142,10 +1001,6 @@ export default function PayrollPage() {
             <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 560, margin: 0 }}>
               YAHSHUA One Payroll, the product on this page, signs in at app.yahshua.one.
             </p>
-            <p style={{ color: "var(--muted)", fontSize: 14.5, lineHeight: 1.6, maxWidth: 560, margin: "12px 0 0" }}>
-              Using YAHSHUA Payroll, the older product? It is separate from YAHSHUA One Payroll. Existing clients can ask for help on the{" "}
-              <a href="/support" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>Support page</a>.
-            </p>
           </Reveal>
 
           <Reveal delay={60}>
@@ -1191,7 +1046,7 @@ export default function PayrollPage() {
             <FaqItem delay={160} q="Does it generate BIR Form 2316 (Certificate of Compensation)?"
               a="Yes. YAHSHUA generates BIR Form 2316 for each employee at year-end, based on the full-year payroll data. Employees can download it from their self-service portal." />
             <FaqItem delay={200} q="Can YAHSHUA handle the 13th month pay computation?"
-              a="Yes. 13th month pay is computed per DOLE guidelines: your total basic pay for the year divided by 12. The 13th Month Pay report shows the accrual per employee and exports to Excel, and the amounts carry into each employee's BIR 2316 and the 1604-C." />
+              a={<>Yes. 13th month pay is computed per DOLE guidelines: your total basic pay for the year divided by 12. The 13th Month Pay report shows the accrual per employee and exports to Excel, and the amounts carry into each employee&apos;s BIR 2316 and the 1604-C. To check one employee by hand, use our free <Link href="/tools/13th-month-pay-calculator" style={{ color: "var(--accent-2)", textDecoration: "underline" }}>13th month pay calculator</Link>.</>} />
             <FaqItem delay={220} q="Which kinds of payroll run can I do?"
               a="Regular runs, 13th, 14th and 15th month runs, last pay (final settlement) and bonus runs. A run can cover a pay group, a department or chosen employees." />
             <FaqItem delay={230} q="What happens to a payroll after it is closed?"
@@ -1240,11 +1095,11 @@ export default function PayrollPage() {
             <FaqItem delay={440} q="Who can see what Theo shows?"
               a="Each person sees only what their role allows. Users without access to calculation details get a shorter answer with the formulas hidden." />
             <FaqItem delay={440} q="How much does YAHSHUA One Payroll cost?"
-              a={<>₱7,000 per month for up to 100 employees. Above 100 employees it is ₱60 per additional employee per month, with no setup fee. YAHSHUA HRIS is complimentary with Payroll. Plan prices exclude VAT, and the trial is 30 days. Theo AI is optional and uses pay-as-you-go credits, which are priced separately and still being finalized. <a href="/pricing" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>See the full pricing</a>.</>} />
+              a={<>₱7,000 per month for up to 100 employees. Above 100 employees it is ₱60 per additional employee per month, with no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices exclude VAT, and the trial is 30 days. Theo AI is optional and uses pay-as-you-go credits, which are priced separately and still being finalized. <a href="/pricing" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>See the full pricing</a>.</>} />
             <FaqItem delay={440} q="Does YAHSHUA One have a mobile app?"
-              a="Yes. The YAHSHUA One mobile app is available on Google Play for Android and on the App Store for iPhone. On Android, employees clock in and out with facial recognition or their system ID, with geo-fencing for location validation, and file requests such as leave. Managers can approve requests from any device, and everything syncs to the payroll web app." />
+              a="Yes. The YAHSHUA One mobile app is currently available on Google Play for Android only. Employees clock in and out with facial recognition or their system ID, with geo-fencing for location validation, and file requests such as leave. Managers can approve requests from any device, and everything syncs to the payroll web app." />
             <FaqItem delay={440} q="Is there an iPhone or iOS version of the YAHSHUA One app?"
-              a="Yes. The YAHSHUA One app is on the App Store for iPhone as well as on Google Play for Android. Employees with a company account can record attendance and submit leave, overtime and schedule requests, and managers can approve requests from any device." />
+              a="No. The YAHSHUA One mobile app is currently available on Google Play for Android only. Managers can still approve requests from any device." />
             <FaqItem delay={360} q="Will YAHSHUA One Payroll support our current payroll processes?"
               a="Yes. Y1P covers the complete Philippine payroll cycle: time and attendance, leave management, pay computation with configurable premium pay rates, government contributions (SSS, PhilHealth, Pag-IBIG), BIR withholding tax, payslip generation, and the BIR, SSS, PhilHealth, and Pag-IBIG files that payroll produces. Complex setups — multiple pay schedules, shift work, night differential, per-employee rate overrides — are set up through the three-tier configuration system." />
             <FaqItem delay={400} q="What pay frequencies does YAHSHUA One Payroll support?"
@@ -1316,9 +1171,9 @@ export default function PayrollPage() {
           </div>
           <p style={{ marginTop: 32, fontSize: 14, color: "var(--muted)" }}>
             Still comparing your options? Read our{" "}
-            <a href="/blog/payroll-software-philippines-buying-guide" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>
+            <Link href="/blog/payroll-software-philippines-buying-guide" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>
               guide to choosing payroll software in the Philippines
-            </a>
+            </Link>
             , including real published pricing from other vendors.
           </p>
         </div>
@@ -1340,9 +1195,9 @@ export default function PayrollPage() {
                 <button onClick={() => openDemo("closing section")} style={{ ...btnBase, background: "#fff", color: "var(--ink)", borderColor: "#fff", boxShadow: "0 1px 2px rgba(0,0,0,0.12)" }}>
                   Book a Free Demo <Arrow />
                 </button>
-                <a href="/" style={{ ...btnBase, background: "transparent", color: "#fff", borderColor: "oklch(0.35 0.02 250)" }}>
+                <Link href="/" style={{ ...btnBase, background: "transparent", color: "#fff", borderColor: "oklch(0.35 0.02 250)" }}>
                   See all modules
-                </a>
+                </Link>
               </div>
               <div style={{ display: "flex", justifyContent: "center", gap: 20, marginTop: 32, flexWrap: "wrap" }}>
                 {["SSS compliant", "BIR-ready", "PhilHealth", "Pag-IBIG"].map((badge) => (
@@ -1356,26 +1211,6 @@ export default function PayrollPage() {
         </div>
       </section>
 
-      {/* ── FOOTER ── */}
-      <footer style={{ padding: "40px 0", borderTop: "1px solid var(--line)", color: "var(--muted)", fontSize: 14 }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-          <a href="/" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Image src="/logo.jpg" alt="YAHSHUA One" width={24} height={24} style={{ borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
-            <span style={{ fontWeight: 600, fontSize: 14, color: "var(--ink)" }}>YAHSHUA One</span>
-          </a>
-          <nav style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-            {[{ label: "Home", href: "/" }, { label: "Modules", href: "/#modules" }, { label: "Support", href: "/support" }, { label: "Updates", href: "/updates" }, { label: "Platform status", href: "/platform" }, { label: "Pricing", href: "/pricing" }].map((link) => (
-              <a key={link.label} href={link.href}
-                style={{ color: "var(--muted)", transition: "color .15s ease" }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ink)")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--muted)")}>
-                {link.label}
-              </a>
-            ))}
-          </nav>
-          <span style={{ fontSize: 13, color: "var(--soft)" }}>© 2026 The ABBA Initiative (OPC). All rights reserved.</span>
-        </div>
-      </footer>
 
       {/* ── VIDEO MODAL ── */}
       {videoOpen && (
@@ -1554,5 +1389,7 @@ export default function PayrollPage() {
         </div>
       )}
     </div>
+    <SiteFooter />
+    </>
   );
 }

@@ -1,1028 +1,138 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import CertificationsSection from "./components/CertificationsSection";
-import OneHero from "./components/OneHero";
+import Link from "next/link";
+import SiteNav from "./components/SiteNav";
+import SiteFooter from "./components/SiteFooter";
+import { Reveal } from "./components/Reveal";
+import Faq from "./components/Faq";
+import HeroApp from "./components/home/HeroApp";
+import {
+  Hero,
+  Frustrations,
+  Business,
+  Individuals,
+  Theo,
+  Price,
+  Trust,
+  Banks,
+  OneAccount,
+  HowItWorks,
+  NoAiNeeded,
+  Hris,
+} from "./components/home/Sections";
+import { FAQS } from "./homeFaq";
+import { demoUrl } from "@/lib/demo";
+import s from "./components/home/home.module.css";
 
-/* ── Types ── */
-interface Update {
-  date: string;
-  badge: string;
-  title: string;
-  description: string;
-}
-
-/* ── Intersection observer ── */
-function useInView<T extends Element = HTMLDivElement>(threshold = 0.12) {
-  const ref = useRef<T>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) { setVisible(true); obs.unobserve(el); }
-      },
-      { threshold }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
-
-/* ── Reveal wrapper ── */
-function Reveal({
-  children, delay = 0, className = "", direction = "up",
-}: {
-  children: React.ReactNode; delay?: number; className?: string;
-  direction?: "up" | "left" | "right" | "scale";
-}) {
-  const { ref, visible } = useInView();
-  const base =
-    direction === "left"  ? "reveal-left"  :
-    direction === "right" ? "reveal-right" :
-    direction === "scale" ? "reveal-scale" : "reveal";
+function DemoCard() {
   return (
-    <div
-      ref={ref}
-      className={`${base}${visible ? " visible" : ""}${className ? " " + className : ""}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
+    <div className={s.form}>
+      <p className={s.formTitle}>Book a free demo</p>
+      <p className={s.body}>
+        Pick a time that suits you. We&rsquo;ll walk through payroll with your own cutoffs, deductions and team size in
+        mind, then set up your 30-day free trial.
+      </p>
+      <a
+        href={demoUrl("home final", "home")}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${s.btn} ${s.btnPrimary} ${s.submit}`}
+        style={{ marginTop: 22 }}
+      >
+        Choose a time
+      </a>
+      <p className={s.micro} style={{ textAlign: "center" }}>
+        Already a YAHSHUA client? <Link href="/support">Talk to support</Link> instead.
+      </p>
     </div>
   );
 }
 
-/* ── Nav dot ── */
-function Dot() {
+function FaqSection() {
   return (
-    <span style={{
-      display: "inline-block", width: 6, height: 6, borderRadius: "50%",
-      background: "var(--accent)", boxShadow: "0 0 0 4px var(--accent-glow)",
-      flexShrink: 0,
-    }} />
-  );
-}
-
-/* ── Arrow icon ── */
-function Arrow({ size = 14 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 14 14" fill="none"
-      style={{ transition: "transform .2s ease", flexShrink: 0 }}>
-      <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5"
-        stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   PAGE
-══════════════════════════════════════════════════════════ */
-export default function Home() {
-  const [updates, setUpdates] = useState<Update[] | null>(null);
-  const [navScrolled, setNavScrolled] = useState(false);
-  const [ctaOpen, setCtaOpen] = useState(false);
-  const [appsOpen, setAppsOpen] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const heroVideoRef = useRef<HTMLDivElement>(null);
-  const heroVideoElRef = useRef<HTMLVideoElement>(null);
-  const y1pVideoRef = useRef<HTMLDivElement>(null);
-  const y1pVideoElRef = useRef<HTMLVideoElement>(null);
-  const logRef = useRef<HTMLElement>(null);
-
-  function enterFullscreen(container: HTMLDivElement | null, video: HTMLVideoElement | null) {
-    if (!container || !video) return;
-    video.muted = false;
-    video.controls = true;
-    container.requestFullscreen?.();
-    const onExit = () => {
-      if (!document.fullscreenElement) {
-        video.muted = true;
-        video.controls = false;
-        document.removeEventListener("fullscreenchange", onExit);
-      }
-    };
-    document.addEventListener("fullscreenchange", onExit);
-  }
-
-  // The updates feed (about 86 KB) is only needed by the Build Log near the bottom, so fetch it when that section is close.
-  useEffect(() => {
-    const el = logRef.current;
-    if (!el) return;
-    let started = false;
-    const load = () => {
-      if (started) return;
-      started = true;
-      fetch("/updates.json").then((r) => r.json()).then(setUpdates).catch(() => setUpdates([]));
-    };
-    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { load(); io.disconnect(); } }, { rootMargin: "800px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // The payslip clip loops only while it is on screen, and downloads only when it first gets close, instead of loading on page load.
-  useEffect(() => {
-    const el = y1pVideoElRef.current;
-    if (!el) return;
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || conn?.saveData || conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") return;
-    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) el.play().catch(() => {}); else el.pause(); }, { rootMargin: "100px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setNavScrolled(window.scrollY > 8);
-    document.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => document.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setCtaOpen(false); setMobileNavOpen(false); } };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  /* ── Shared btn styles ── */
-  const btnBase: React.CSSProperties = {
-    display: "inline-flex", alignItems: "center", gap: 8,
-    height: 44, padding: "0 18px", borderRadius: 999, border: "1px solid transparent",
-    fontWeight: 500, fontSize: 14.5, cursor: "pointer", textDecoration: "none",
-    transition: "background .2s ease, border-color .2s ease, box-shadow .2s ease",
-    fontFamily: "inherit",
-  };
-  const btnPrimary: React.CSSProperties = {
-    ...btnBase,
-    background: "var(--ink)", color: "#fff", borderColor: "var(--ink)",
-    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(15,17,21,0.18)",
-  };
-  const btnGhost: React.CSSProperties = {
-    ...btnBase,
-    background: "transparent", color: "var(--ink)", borderColor: "var(--line)",
-  };
-  const btnSm: React.CSSProperties = { height: 36, padding: "0 14px", fontSize: 13.5 };
-
-  const checkIcon = (
-    <svg width="10" height="10" viewBox="0 0 10 10">
-      <path d="M2 5L4 7L8 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-  );
-
-  return (
-    <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
-
-      {/* ── NAV ── */}
-      <div className="nav-wide" style={{
-        position: "sticky", top: 0, zIndex: 50,
-        backdropFilter: "blur(14px)",
-        background: "color-mix(in oklab, var(--bg) 78%, transparent)",
-        borderBottom: navScrolled ? "1px solid var(--line)" : "1px solid transparent",
-        transition: "border-color .2s ease",
-      }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div style={{ height: 64, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
-            <a href="#" style={{ display: "flex", alignItems: "center", gap: 10 }} aria-label="YAHSHUA One home">
-              <Image src="/logo.jpg" alt="YAHSHUA One" width={28} height={28} style={{ borderRadius: 8, objectFit: "cover", flexShrink: 0 }} priority />
-              <span style={{ fontWeight: 600, letterSpacing: "-0.02em", fontSize: 16 }}>
-                YAHSHUA <span style={{ color: "var(--muted)", fontWeight: 400 }}>One</span>
-              </span>
-            </a>
-
-            <nav className="nav-links" aria-label="Primary">
-              {[
-                { label: "Platform",     href: "/platform" },
-                { label: "Blog",         href: "/blog" },
-                { label: "Pricing",      href: "/pricing" },
-                { label: "Support",      href: "/support" },
-                { label: "What's New",   href: "/updates" },
-              ].map((link) => (
-                <a key={link.label} href={link.href} style={{
-                  padding: "8px 12px", borderRadius: 8, fontSize: 14, color: "var(--ink-2)",
-                  transition: "background .15s ease",
-                }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                  {link.label}
-                </a>
-              ))}
-              <div style={{ position: "relative" }}
-                onMouseEnter={() => setAppsOpen(true)}
-                onMouseLeave={() => setAppsOpen(false)}>
-                <button style={{
-                  display: "flex", alignItems: "center", gap: 5,
-                  padding: "8px 12px", borderRadius: 8, fontSize: 14, color: "var(--ink-2)",
-                  background: appsOpen ? "var(--bg-tint)" : "transparent",
-                  border: "none", cursor: "pointer", fontFamily: "inherit",
-                  transition: "background .15s ease",
-                }}>
-                  Apps
-                  <svg width="11" height="11" viewBox="0 0 11 11" fill="none" style={{ transition: "transform .15s ease", transform: appsOpen ? "rotate(180deg)" : "rotate(0deg)", opacity: 0.6 }}>
-                    <path d="M2 4L5.5 7.5L9 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-                {appsOpen && (
-                  <div style={{
-                    position: "absolute", top: "calc(100% + 6px)", left: "50%", transform: "translateX(-50%)",
-                    background: "var(--bg)", border: "1px solid var(--line)",
-                    borderRadius: 12, padding: 6, minWidth: 220,
-                    boxShadow: "0 8px 24px rgba(0,0,0,0.10)",
-                    zIndex: 100,
-                  }}>
-                    <a href="/payroll" style={{
-                      display: "flex", alignItems: "center", gap: 10,
-                      padding: "10px 12px", borderRadius: 8,
-                      color: "var(--ink)", textDecoration: "none", fontSize: 14,
-                      transition: "background .15s ease",
-                    }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                      <Image src="/logo.jpg" alt="" width={22} height={22} style={{ borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
-                      <div>
-                        <div style={{ fontWeight: 500, fontSize: 13, lineHeight: 1.3 }}>YAHSHUA One Payroll</div>
-                        <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>Automated payroll & compliance</div>
-                      </div>
-                    </a>
-                    <a href="/hris" style={{
-                      display: "flex", alignItems: "center", gap: 10,
-                      padding: "10px 12px", borderRadius: 8,
-                      color: "var(--ink)", textDecoration: "none", fontSize: 14,
-                      transition: "background .15s ease",
-                    }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                      <Image src="/hris-logo.jpg" alt="" width={22} height={22} style={{ borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
-                      <div>
-                        <div style={{ fontWeight: 500, fontSize: 13, lineHeight: 1.3 }}>YAHSHUA HRIS</div>
-                        <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>Hiring, 201 files & DOLE reports</div>
-                      </div>
-                    </a>
-                  </div>
-                )}
-              </div>
-            </nav>
-
-            <div className="nav-cta">
-              <a href="https://app.yahshua.one/" style={{ ...btnGhost, ...btnSm }}>Sign in</a>
-              <button onClick={() => setCtaOpen(true)} style={{ ...btnPrimary, ...btnSm }}>
-                Book a Demo <Arrow />
-              </button>
-            </div>
-            <button className="nav-burger" onClick={() => setMobileNavOpen(v => !v)} aria-label="Toggle menu" aria-expanded={mobileNavOpen}>
-              {mobileNavOpen
-                ? <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-                : <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 6H17M3 10H17M3 14H17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-              }
-            </button>
-          </div>
-          <div className={`mobile-menu${mobileNavOpen ? " open" : ""}`}>
-            {[
-              { label: "Platform",     href: "/platform" },
-              { label: "Blog",         href: "/blog" },
-              { label: "Pricing",      href: "/pricing" },
-              { label: "Support",      href: "/support" },
-              { label: "What's New",   href: "/updates" },
-              { label: "Payroll",      href: "/payroll" },
-              { label: "HRIS",         href: "/hris" },
-            ].map((link) => (
-              <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}</a>
-            ))}
-            <hr />
-            <div className="mobile-menu__ctas">
-              <a href="https://app.yahshua.one/" style={{ ...btnGhost, ...btnSm }}>Sign in</a>
-              <button onClick={() => { setCtaOpen(true); setMobileNavOpen(false); }} style={{ ...btnPrimary, ...btnSm }}>Book a Free Demo <Arrow /></button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── HERO ── */}
-      <header id="home" style={{ padding: "clamp(60px, 7vw, 100px) 0 0", background: "#fcfcfa" }}>
-        <OneHero />
-
-        {/* ── HERO VIDEO ── */}
-        <div style={{ maxWidth: 1200, margin: "64px auto 0", padding: "0 20px", position: "relative", zIndex: 1, scrollMarginTop: 88 }} id="platform" tabIndex={-1} aria-label="YAHSHUA One platform video" >
-          <Reveal delay={280}>
-            <div
-              ref={heroVideoRef}
-              style={{
-                borderRadius: 24, overflow: "hidden", padding: 8, background: "#fff",
-                boxShadow: "0 0 0 1px #153c4210, -35px 25px 100px -45px #8bd8ee77, 35px 25px 100px -45px #ecd59e77",
-                position: "relative",
-              }}
-            >
-              {/* Browser chrome */}
-              <div style={{ height: 36, background: "var(--surface)", display: "flex", alignItems: "center", gap: 6, padding: "0 14px", borderBottom: "1px solid var(--line-2)" }}>
-                {(["#FF5F57","#FEBC2E","#28C840"] as const).map((c, i) => (
-                  <div key={i} style={{ width: 10, height: 10, borderRadius: "50%", background: c }} />
-                ))}
-                <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
-                  <span style={{ fontSize: 11, color: "var(--soft)", fontFamily: "var(--font-geist-mono, monospace)", background: "var(--bg-tint)", border: "1px solid var(--line-2)", borderRadius: 5, padding: "2px 12px" }}>
-                    app.yahshua.one
-                  </span>
-                </div>
-              </div>
-              {/* Video */}
-              <video
-                ref={heroVideoElRef}
-                controls playsInline preload="metadata" poster="/one-hero-poster.webp"
-                style={{ width: "100%", display: "block", borderRadius: 16 }}
-              >
-                <source src="/y1-intro.mp4" type="video/mp4" />
-              </video>
-              {/* Fullscreen button */}
-              <button
-                onClick={() => enterFullscreen(heroVideoRef.current, heroVideoElRef.current)}
-                aria-label="View fullscreen"
-                style={{
-                  position: "absolute", bottom: 12, right: 12,
-                  width: 32, height: 32, borderRadius: 8,
-                  background: "rgba(0,0,0,0.45)", backdropFilter: "blur(8px)",
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  color: "#fff", cursor: "pointer",
-                  display: "grid", placeItems: "center", padding: 0,
-                }}
-              >
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <path d="M1 5V1H5M9 1H13V5M13 9V13H9M5 13H1V9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </button>
-            </div>
-          </Reveal>
-        </div>
-      </header>
-
-      {/* ── MODULES HEADER ── */}
-      <div id="modules" style={{ maxWidth: 1200, margin: "0 auto", paddingTop: "clamp(56px, 9vw, 110px)", paddingBottom: "clamp(36px, 5vw, 64px)", paddingLeft: 28, paddingRight: 28 }}>
+    <section id="faq" className={`${s.block} ${s.wrap}`} aria-labelledby="faq-title">
+      <div className={s.faqWrap}>
         <Reveal>
-          <div style={{ textAlign: "center" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 16 }}>
-              <Dot /> The platform
-            </div>
-            <h2 style={{ fontSize: "clamp(34px, 4.2vw, 52px)", letterSpacing: "-0.03em", fontWeight: 500, lineHeight: 1.05, margin: "0 0 16px" }}>
-              Five businesses worth of software,<br />in one workspace.
-            </h2>
-            <p style={{ fontSize: 18, color: "var(--muted)", maxWidth: 600, margin: "0 auto" }}>
-              Stop wiring spreadsheets between five tools that don&apos;t talk to each other. YAHSHUA One ships the whole back office as one product, one source of truth.
-            </p>
-          </div>
+          <h2 id="faq-title" className={s.h2}>
+            Questions.
+          </h2>
         </Reveal>
+        <Faq items={FAQS} />
+        <p className={s.faqMore}>
+          Something else? <Link href="/support">Ask us on the support page.</Link>
+        </p>
       </div>
+    </section>
+  );
+}
 
-      {/* ── FEATURE: PEOPLE & PAYROLL ── */}
-      <section className="section-pad" style={{ borderTop: "1px solid var(--line)" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div className="grid-feature">
-            <Reveal>
-              <div>
-                <div style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 16 }}>
-                  02 · People & Payroll
-                </div>
-                <h2 style={{ fontSize: "clamp(28px, 3.2vw, 42px)", letterSpacing: "-0.03em", fontWeight: 500, lineHeight: 1.08, margin: "0 0 16px" }}>
-                  The people side, finally automated.
-                </h2>
-                <p style={{ fontSize: 17, color: "var(--muted)", lineHeight: 1.6, margin: "0 0 28px" }}>
-                  Timekeeping, leaves, payroll, and statutory contributions: auto-computed, paid, and filed on schedule. Your team gets a portal that doesn&apos;t feel like 2008.
-                </p>
-                <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px", display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {["Payroll", "Leaves", "Time tracking", "13th-month", "SSS · PhilHealth · HDMF"].map((tag) => (
-                    <li key={tag} style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, padding: "4px 10px", borderRadius: 6, background: "var(--bg-tint)", color: "var(--ink-2)", border: "1px solid var(--line-2)" }}>{tag}</li>
-                  ))}
-                </ul>
-                <button onClick={() => setCtaOpen(true)} style={{ ...btnPrimary }}>Book a Free Demo <Arrow /></button>
-              </div>
-            </Reveal>
-
-            <Reveal direction="left">
-              <div style={{ border: "1px solid var(--line)", borderRadius: 16, overflow: "hidden", background: "var(--surface)", boxShadow: "var(--shadow)" }}>
-                <div style={{ padding: "14px 20px", borderBottom: "1px solid var(--line-2)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>June 2026 Payroll</span>
-                  <span style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, background: "var(--accent-50)", color: "var(--accent-2)", padding: "2px 8px", borderRadius: 999 }}>Cutoff in 2 days</span>
-                </div>
-                {[
-                  { init: "LP", name: "Lara Pacheco",   role: "CEO",     amt: "₱ 84,200", status: "ready" },
-                  { init: "JM", name: "Jordan Mendoza", role: "Dev",     amt: "₱ 72,500", status: "ready" },
-                  { init: "RC", name: "Ria Castro",     role: "Finance", amt: "₱ 68,000", status: "review" },
-                  { init: "EM", name: "Eli Manansala",  role: "Sales",   amt: "₱ 91,400", status: "ready" },
-                  { init: "BT", name: "Ben Torres",     role: "HR",      amt: "₱ 65,800", status: "ready" },
-                ].map((row) => (
-                  <div key={row.init} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 20px", borderBottom: "1px solid var(--line-2)", fontSize: 13 }}>
-                    <span style={{ width: 28, height: 28, borderRadius: "50%", background: "var(--bg-tint)", color: "var(--ink-2)", fontSize: 11, display: "grid", placeItems: "center", fontWeight: 500, flexShrink: 0 }}>{row.init}</span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 500 }}>{row.name}</div>
-                      <div style={{ fontSize: 11, color: "var(--soft)" }}>{row.role}</div>
-                    </div>
-                    <span style={{ fontVariantNumeric: "tabular-nums", color: "var(--ink-2)" }}>{row.amt}</span>
-                    <span style={{ fontSize: 10, padding: "2px 8px", borderRadius: 999, fontFamily: "var(--font-geist-mono, monospace)", background: row.status === "review" ? "oklch(0.96 0.04 75)" : "var(--accent-50)", color: row.status === "review" ? "#8A5A2A" : "var(--accent-2)" }}>{row.status}</span>
-                  </div>
-                ))}
-                <div style={{ padding: "14px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: 13, color: "var(--muted)" }}>5 employees · ₱ 381,900 total</span>
-                  <span style={{ fontSize: 12, padding: "7px 14px", background: "var(--ink)", color: "#fff", borderRadius: 8, fontFamily: "inherit" }}>
-                    Process payroll →
-                  </span>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FEATURE: TAX & COMPLIANCE ── */}
-      <section className="section-pad" style={{ borderTop: "1px solid var(--line)", background: "var(--surface)" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div className="grid-feature">
-            <Reveal direction="right">
-              <div style={{ border: "1px solid var(--line)", borderRadius: 16, overflow: "hidden", background: "var(--bg)", boxShadow: "var(--shadow)" }}>
-                <div style={{ padding: "14px 20px", borderBottom: "1px solid var(--line-2)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>BIR files from payroll</span>
-                  <span style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, color: "var(--soft)" }}>Payroll → Reports</span>
-                </div>
-                {[
-                  { form: "1601-C", label: "Withholding Tax on Compensation", ref: "PDF · Excel · eSubmission file" },
-                  { form: "1604-C", label: "Annual Withholding Summary",       ref: "PDF · Excel · CSV · alphalist file" },
-                  { form: "2316",   label: "Certificate of Compensation",      ref: "PDF · Excel · CSV" },
-                  { form: "2307",   label: "Creditable Tax Summary",           ref: "PDF · Excel · per contractor" },
-                ].map((row) => (
-                  <div key={row.form} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 20px", borderBottom: "1px solid var(--line-2)", fontSize: 13 }}>
-                    <span style={{
-                      fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, fontWeight: 600,
-                      color: "var(--accent-2)", background: "var(--accent-50)", padding: "3px 8px", borderRadius: 6, flexShrink: 0, minWidth: 56, textAlign: "center",
-                    }}>{row.form}</span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{row.label}</div>
-                      <div style={{ fontSize: 11, color: "var(--soft)", marginTop: 2 }}>{row.ref}</div>
-                    </div>
-                    <span style={{ fontSize: 10, padding: "2px 8px", borderRadius: 999, flexShrink: 0, fontFamily: "var(--font-geist-mono, monospace)", background: "var(--accent-50)", color: "var(--accent-2)" }}>download</span>
-                  </div>
-                ))}
-                <div style={{ padding: "12px 20px", fontSize: 12, color: "var(--muted)", background: "var(--surface)", display: "flex", alignItems: "center", gap: 8 }}>
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2V9M4 6.5L7 9.5L10 6.5M2.5 12H11.5" stroke="var(--accent-2)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  Download the file, then upload it to the BIR portal yourself.
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal>
-              <div>
-                <div style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 16 }}>
-                  04 · BIR & government files
-                </div>
-                <h2 style={{ fontSize: "clamp(28px, 3.2vw, 42px)", letterSpacing: "-0.03em", fontWeight: 500, lineHeight: 1.08, margin: "0 0 16px" }}>
-                  BIR and government files, generated from your payroll.
-                </h2>
-                <p style={{ fontSize: 17, color: "var(--muted)", lineHeight: 1.6, margin: "0 0 28px" }}>
-                  1601-C, 1604-C with alphalists and 2316 for the BIR, a 2307 summary per contractor, plus SSS, PhilHealth and Pag-IBIG remittance files, all generated from your payroll. You download them and upload them to the government portals yourself.
-                </p>
-                <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px", display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {["1601-C", "1604-C", "2316", "2307 summary", "SSS", "PhilHealth", "Pag-IBIG"].map((tag) => (
-                    <li key={tag} style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, padding: "4px 10px", borderRadius: 6, background: "var(--bg-tint)", color: "var(--ink-2)", border: "1px solid var(--line-2)" }}>{tag}</li>
-                  ))}
-                </ul>
-                <button onClick={() => setCtaOpen(true)} style={{ ...btnPrimary }}>Book a Free Demo <Arrow /></button>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FEATURE: AI ── */}
-      <section id="intelligence" className="section-pad" style={{ borderTop: "1px solid var(--line)" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div className="grid-ai" style={{
-            background: "var(--ink)", color: "#F7F6F1", borderRadius: "var(--radius-xl)",
-            position: "relative", overflow: "hidden",
-          }}>
-            <div style={{
-              position: "absolute", inset: 0, pointerEvents: "none",
-              background: "radial-gradient(50% 60% at 90% 0%, var(--accent-glow), transparent 60%), radial-gradient(40% 50% at 0% 100%, oklch(0.7 0.12 215 / 0.18), transparent 60%)",
-            }} />
-
-            <Reveal>
-              <div style={{ position: "relative", zIndex: 1 }}>
-                <div style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--accent-3)", marginBottom: 14 }}>
-                  Intelligence
-                </div>
-                <h2 style={{ fontSize: "clamp(28px, 3.2vw, 42px)", letterSpacing: "-0.03em", fontWeight: 500, lineHeight: 1.05, margin: "0 0 18px" }}>
-                  An AI that&apos;s <em style={{ fontStyle: "normal", color: "var(--accent-3)" }}>read your payroll.</em> Not just the internet.
-                </h2>
-                <p style={{ color: "oklch(0.85 0.01 250)", fontSize: 17, lineHeight: 1.55, margin: "0 0 28px", maxWidth: 480 }}>
-                  Every employee record, payroll run, and payslip lives in one place. Theo looks it up directly, so its answer comes from your own records, not from a guess.
-                </p>
-                <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px", display: "flex", flexDirection: "column", gap: 14 }}>
-                  {[
-                    { title: "Grounded in your records.", body: "Theo looks up answers in your own payroll records instead of guessing." },
-                    { title: "Ask in plain language.", body: "Ask Theo about your payroll, employees, payslips and settings, in chat." },
-                    { title: "Your data is protected.", body: "Sensitive data like bank details and government IDs is encrypted, and all connections use HTTPS." },
-                  ].map((item) => (
-                    <li key={item.title} style={{ display: "flex", gap: 12, alignItems: "flex-start", fontSize: 14.5, color: "oklch(0.88 0.01 250)" }}>
-                      <span style={{ width: 22, height: 22, borderRadius: 6, background: "oklch(0.25 0.02 250)", color: "var(--accent-3)", display: "grid", placeItems: "center", flexShrink: 0, marginTop: 1 }}>
-                        <svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 6L5 8L9 4" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                      </span>
-                      <div><strong style={{ color: "#fff", fontWeight: 500 }}>{item.title}</strong> {item.body}</div>
-                    </li>
-                  ))}
-                </ul>
-                <button onClick={() => setCtaOpen(true)} style={{
-                  display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 18px",
-                  borderRadius: 999, border: "1px solid oklch(0.35 0.012 250)", color: "#fff",
-                  fontWeight: 500, fontSize: 14.5, background: "transparent",
-                  cursor: "pointer", fontFamily: "inherit",
-                }}>
-                  Book a Free Demo <Arrow />
-                </button>
-              </div>
-            </Reveal>
-
-            <Reveal direction="left">
-              <div style={{
-                background: "oklch(0.2 0.012 250)", border: "1px solid oklch(0.28 0.012 250)",
-                borderRadius: 16, padding: 20, position: "relative", zIndex: 1,
-                display: "flex", flexDirection: "column", gap: 14,
-                boxShadow: "0 20px 60px rgba(0,0,0,0.4)",
-              }} aria-hidden>
-                <div style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13.5, lineHeight: 1.5 }}>
-                  <span style={{ width: 26, height: 26, borderRadius: 6, background: "oklch(0.3 0.01 250)", color: "#fff", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 600, flexShrink: 0 }}>L</span>
-                  <div>
-                    <div style={{ fontSize: 11, color: "oklch(0.6 0.01 250)", marginBottom: 4, fontFamily: "var(--font-geist-mono, monospace)", letterSpacing: "0.05em", textTransform: "uppercase" }}>Lara · CEO</div>
-                    <div style={{ color: "oklch(0.85 0.01 250)" }}>How much can I pay myself as a dividend this quarter without breaking covenants?</div>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13.5, lineHeight: 1.5 }}>
-                  <span style={{ width: 26, height: 26, borderRadius: 6, background: "linear-gradient(135deg, var(--accent), var(--accent-2))", color: "#0a1418", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 600, flexShrink: 0 }}>A</span>
-                  <div>
-                    <div style={{ fontSize: 11, color: "oklch(0.6 0.01 250)", marginBottom: 4, fontFamily: "var(--font-geist-mono, monospace)", letterSpacing: "0.05em", textTransform: "uppercase" }}>YAHSHUA · Assistant</div>
-                    <div style={{ color: "#F4F2EC" }}>Based on Q2 numbers and the BPI loan covenant (DSCR ≥ 1.4×), you have headroom to distribute up to:</div>
-                    <div style={{
-                      background: "oklch(0.24 0.012 250)", border: "1px solid oklch(0.3 0.012 250)",
-                      borderRadius: 10, padding: 12, marginTop: 8,
-                      fontFamily: "var(--font-geist-mono, monospace)", fontSize: 12, color: "oklch(0.82 0.01 250)",
-                      display: "flex", flexDirection: "column", gap: 6,
-                    }}>
-                      {[
-                        { k: "retained_earnings", v: "₱ 4,820,000" },
-                        { k: "covenant_buffer",   v: "₱ 1,150,000" },
-                        { k: "safe_dividend",     v: "₱ 950,000" },
-                      ].map((row) => (
-                        <div key={row.k}><span style={{ color: "var(--accent-3)" }}>{row.k}</span> = <span style={{ color: "#fff" }}>{row.v}</span></div>
-                      ))}
-                    </div>
-                    <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-                      <button style={{ fontSize: 12, padding: "5px 10px", background: "var(--accent-3)", border: "none", borderRadius: 999, color: "#0a1418", display: "inline-flex", alignItems: "center", gap: 6 }}>
-                        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5L4 7L8 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                        Draft board resolution
-                      </button>
-                      {["Show working", "Schedule for Jul 5"].map((label) => (
-                        <button key={label} style={{ fontSize: 12, padding: "5px 10px", background: "oklch(0.28 0.012 250)", border: "1px solid oklch(0.34 0.012 250)", borderRadius: 999, color: "oklch(0.88 0.01 250)" }}>{label}</button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{
-                  marginTop: 6, background: "oklch(0.16 0.012 250)", border: "1px solid oklch(0.28 0.012 250)",
-                  borderRadius: 10, padding: "10px 12px", display: "flex", alignItems: "center", gap: 10,
-                  color: "oklch(0.55 0.01 250)", fontSize: 13,
-                }}>
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M8 2L9.6 6L14 6.6L10.8 9.6L11.6 14L8 11.8L4.4 14L5.2 9.6L2 6.6L6.4 6L8 2Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/>
-                  </svg>
-                  <span>Ask anything: &ldquo;forecast next quarter&rdquo;, &ldquo;file 1601C&rdquo;, &ldquo;pay Lara…&rdquo;</span>
-                  <span style={{ marginLeft: "auto", width: 26, height: 26, borderRadius: 6, background: "var(--accent)", display: "grid", placeItems: "center", color: "#0a1418", flexShrink: 0 }}>
-                    <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6H10M10 6L7 3M10 6L7 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </span>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FEATURE: ERP ── */}
-      <section className="section-pad" style={{ borderTop: "1px solid var(--line)", background: "var(--surface)" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div className="grid-feature">
-            <Reveal direction="right">
-              <div style={{ border: "1px solid var(--line)", borderRadius: 16, overflow: "hidden", background: "var(--bg)", boxShadow: "var(--shadow)" }}>
-                <div style={{ padding: "14px 20px", borderBottom: "1px solid var(--line-2)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>Inventory & Orders</span>
-                  <span style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, color: "var(--soft)" }}>Northwind Trading</span>
-                </div>
-                {[
-                  { sku: "NWT-001", item: "Robusta Green Beans (50kg)", stock: 240,  status: "ok" },
-                  { sku: "NWT-002", item: "Arabica Blend (25kg)",       stock: 18,   status: "low" },
-                  { sku: "NWT-003", item: "Export Bags (box/100)",      stock: 580,  status: "ok" },
-                  { sku: "NWT-004", item: "Roasting Labels (roll)",     stock: 4,    status: "low" },
-                ].map((row) => (
-                  <div key={row.sku} style={{ display: "flex", alignItems: "center", gap: 14, padding: "11px 20px", borderBottom: "1px solid var(--line-2)", fontSize: 13 }}>
-                    <span style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 10, color: "var(--soft)", flexShrink: 0 }}>{row.sku}</span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{row.item}</div>
-                    </div>
-                    <div style={{ textAlign: "right", flexShrink: 0 }}>
-                      <div style={{ fontVariantNumeric: "tabular-nums", color: "var(--ink-2)" }}>{row.stock} units</div>
-                      <span style={{
-                        fontSize: 10, padding: "2px 8px", borderRadius: 999, marginTop: 3, display: "inline-block",
-                        fontFamily: "var(--font-geist-mono, monospace)",
-                        background: row.status === "ok" ? "var(--accent-50)" : "oklch(0.96 0.06 30)",
-                        color: row.status === "ok" ? "var(--accent-2)" : "#B45B4E",
-                      }}>{row.status === "low" ? "reorder" : "ok"}</span>
-                    </div>
-                  </div>
-                ))}
-                <div style={{ padding: "12px 20px", fontSize: 12, color: "var(--muted)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <span>4 SKUs · 2 below reorder point</span>
-                  <span style={{ fontSize: 12, padding: "5px 12px", background: "var(--ink)", color: "#fff", borderRadius: 6, fontFamily: "inherit" }}>Reorder list →</span>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal>
-              <div>
-                <div style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 16 }}>
-                  01 · ERP
-                </div>
-                <h2 style={{ fontSize: "clamp(28px, 3.2vw, 42px)", letterSpacing: "-0.03em", fontWeight: 500, lineHeight: 1.08, margin: "0 0 16px" }}>
-                  Run operations without spreadsheets.
-                </h2>
-                <p style={{ fontSize: 17, color: "var(--muted)", lineHeight: 1.6, margin: "0 0 28px" }}>
-                  Inventory, sales orders, purchasing, and vendors connected to the same ledger your accountant uses. No exports. No reconciliation tickets at 11pm.
-                </p>
-                <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px", display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {["Inventory", "Sales orders", "Procurement", "Vendors", "Multi-branch"].map((tag) => (
-                    <li key={tag} style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, padding: "4px 10px", borderRadius: 6, background: "var(--bg-tint)", color: "var(--ink-2)", border: "1px solid var(--line-2)" }}>{tag}</li>
-                  ))}
-                </ul>
-                <button onClick={() => setCtaOpen(true)} style={{ ...btnPrimary }}>Book a Free Demo <Arrow /></button>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <CertificationsSection />
-
-      {/* ── YAHSHUA ONE PAYROLL SPOTLIGHT ── */}
-      <section className="section-pad" style={{ borderTop: "1px solid var(--line)" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div className="grid-spotlight">
-            <Reveal>
-              <div>
-                <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 12px 4px 8px", border: "1px solid var(--line)", background: "var(--surface)", borderRadius: 999, fontSize: 12, marginBottom: 20, boxShadow: "var(--shadow-sm)" }}>
-                  <span style={{ width: 20, height: 20, borderRadius: 6, background: "var(--ink)", color: "var(--accent-3)", display: "grid", placeItems: "center", fontSize: 10, fontWeight: 700, flexShrink: 0 }}>P</span>
-                  <span style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.04em", color: "var(--ink-2)", textTransform: "uppercase" }}>YAHSHUA One Payroll</span>
-                </div>
-                <h2 style={{ fontSize: "clamp(28px, 3.2vw, 42px)", letterSpacing: "-0.03em", fontWeight: 500, lineHeight: 1.08, margin: "0 0 16px" }}>
-                  Need just payroll?<br />It stands on its own.
-                </h2>
-                <p style={{ fontSize: 17, color: "var(--muted)", lineHeight: 1.6, margin: "0 0 28px" }}>
-                  YAHSHUA One Payroll is a focused product you can run without the full platform. Everything your payroll team needs, nothing it doesn&apos;t. Theo AI reads your actual company data and answers compliance questions in plain language.
-                </p>
-                <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px", display: "flex", flexDirection: "column", gap: 12 }}>
-                  {[
-                    "Theo AI: payroll questions answered from your real data",
-                    "Policy Handbook auto-generated from your settings",
-                    "Custom reports on demand",
-                    "Org chart built from your structure",
-                  ].map((item) => (
-                    <li key={item} style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 14.5, color: "var(--ink-2)" }}>
-                      <span style={{ width: 18, height: 18, borderRadius: 5, background: "var(--accent-50)", color: "var(--accent-2)", display: "grid", placeItems: "center", flexShrink: 0, marginTop: 1 }}>
-                        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5L4 7L8 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <a href="/payroll" style={{
-                  display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 18px",
-                  borderRadius: 999, background: "var(--ink)", color: "#fff",
-                  fontWeight: 500, fontSize: 14.5, textDecoration: "none",
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(15,17,21,0.18)",
-                }}>
-                  Explore YAHSHUA One Payroll <Arrow />
-                </a>
-              </div>
-            </Reveal>
-
-            <Reveal direction="left">
-              <div
-                ref={y1pVideoRef}
-                style={{ borderRadius: 16, overflow: "hidden", border: "1px solid oklch(0.22 0.012 250)", boxShadow: "0 24px 80px rgba(0,0,0,0.18)", position: "relative" }}
-              >
-                {/* Dark chrome — matches Y1P */}
-                <div style={{ height: 36, background: "oklch(0.1 0.01 250)", display: "flex", alignItems: "center", gap: 6, padding: "0 14px", borderBottom: "1px solid oklch(0.18 0.01 250)" }}>
-                  {(["oklch(0.55 0.18 25)","oklch(0.7 0.16 70)","oklch(0.6 0.18 145)"] as const).map((bg, i) => (
-                    <div key={i} style={{ width: 10, height: 10, borderRadius: "50%", background: bg }} />
-                  ))}
-                  <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
-                    <span style={{ fontSize: 11, color: "oklch(0.38 0.01 250)", fontFamily: "var(--font-geist-mono, monospace)", background: "oklch(0.15 0.01 250)", border: "1px solid oklch(0.22 0.01 250)", borderRadius: 5, padding: "2px 12px" }}>
-                      app.yahshua.one · Payroll
-                    </span>
-                  </div>
-                </div>
-                <video
-                  ref={y1pVideoElRef}
-                  muted loop playsInline preload="none"
-                  poster="/ss-payslip.jpg"
-                  style={{ width: "100%", display: "block" }}
-                >
-                  <source src="/clip-payslip.mp4" type="video/mp4" />
-                </video>
-                {/* Fullscreen button */}
-                <button
-                  onClick={() => enterFullscreen(y1pVideoRef.current, y1pVideoElRef.current)}
-                  aria-label="View fullscreen"
-                  style={{
-                    position: "absolute", bottom: 12, right: 12,
-                    width: 32, height: 32, borderRadius: 8,
-                    background: "rgba(0,0,0,0.45)", backdropFilter: "blur(8px)",
-                    border: "1px solid rgba(255,255,255,0.16)",
-                    color: "#fff", cursor: "pointer",
-                    display: "grid", placeItems: "center", padding: 0,
-                  }}
-                >
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path d="M1 5V1H5M9 1H13V5M13 9V13H9M5 13H1V9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </button>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA ── */}
-      <section className="section-pad" style={{ borderTop: "1px solid var(--line)" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <Reveal direction="scale">
-            <div className="cta-card" style={{
-              border: "1px solid var(--line)",
-              background: "radial-gradient(70% 100% at 0% 100%, var(--accent-glow), transparent 60%), radial-gradient(60% 100% at 100% 0%, oklch(0.95 0.03 215 / 0.5), transparent 60%), var(--surface)",
-              borderRadius: "var(--radius-xl)", textAlign: "center", position: "relative", overflow: "hidden",
-            }}>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 8, justifyContent: "center", fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 20 }}>
-                <Dot /> Ready when you are
-              </div>
-              <h2 style={{ fontSize: "clamp(36px, 4.4vw, 60px)", letterSpacing: "-0.035em", fontWeight: 500, lineHeight: 1.05, margin: "0 0 16px" }}>
-                Run your business on <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>one platform.</em>
-              </h2>
-              <p style={{ color: "var(--muted)", fontSize: 18, maxWidth: 540, margin: "0 auto 28px" }}>
-                Bring your whole back office over, or just one module. We&apos;ll meet you where you are.
-              </p>
-              <button onClick={() => setCtaOpen(true)} style={btnPrimary}>
-                Book a Free Demo <Arrow />
-              </button>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ── BUILD LOG ── */}
-      <section ref={logRef} className="section-pad" style={{ borderTop: "1px solid var(--line)" }}>
-        <div style={{ maxWidth: 768, margin: "0 auto", padding: "0 28px" }}>
-          <Reveal>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 12 }}>
-              <Dot /> Build Log
-            </div>
-            <h2 style={{ fontSize: "clamp(1.75rem, 4vw, 2.5rem)", letterSpacing: "-0.025em", fontWeight: 500, margin: "0 0 12px" }}>
-              We build in public.
-            </h2>
-            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 40, flexWrap: "wrap" }}>
-              <p style={{ color: "var(--muted)", fontSize: 17, margin: 0 }}>Every update, in plain language.</p>
-              <a href="/updates" style={{
-                fontSize: 13, fontWeight: 500, padding: "6px 14px", borderRadius: 999,
-                border: "1px solid var(--line)", color: "var(--ink-2)", background: "var(--surface)",
-              }}>View all updates →</a>
-            </div>
-          </Reveal>
-
-          {updates === null && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              {[1, 2].map((i) => (
-                <div key={i} style={{ borderRadius: "var(--radius)", padding: 24, background: "var(--surface)", border: "1px solid var(--line)" }}>
-                  <div className="skeleton" style={{ height: 16, width: 96, marginBottom: 12, borderRadius: 4 }} />
-                  <div className="skeleton" style={{ height: 20, width: "60%", marginBottom: 12, borderRadius: 4 }} />
-                  <div className="skeleton" style={{ height: 14, width: "100%", marginBottom: 6, borderRadius: 4 }} />
-                  <div className="skeleton" style={{ height: 14, width: "80%", borderRadius: 4 }} />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {updates !== null && updates.length === 0 && (
-            <div style={{ textAlign: "center", padding: "64px 0" }}>
-              <p style={{ color: "var(--muted)", fontSize: 18 }}>No updates yet. We&apos;re building!</p>
-            </div>
-          )}
-
-          {updates !== null && updates.length > 0 && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              {updates.slice(0, 3).map((update, i) => (
-                <Reveal key={i} delay={i * 50}>
-                  <div style={{ borderRadius: "var(--radius)", padding: 24, background: "var(--surface)", border: "1px solid var(--line)" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, flexWrap: "wrap" }}>
-                      <span className="badge-feature" style={{ fontSize: 12, fontWeight: 500, padding: "3px 10px", borderRadius: 999 }}>{update.badge}</span>
-                      <span style={{ fontSize: 12, color: "var(--soft)" }}>{update.date}</span>
-                    </div>
-                    <h3 style={{ fontWeight: 600, color: "var(--ink)", marginBottom: 8, fontSize: 17, lineHeight: 1.35 }}>{update.title}</h3>
-                    <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--muted)", margin: 0 }}>{update.description}</p>
-                  </div>
-                </Reveal>
-              ))}
-              {updates.length > 3 && (
-                <Reveal delay={180}>
-                  <div style={{ textAlign: "center", paddingTop: 8 }}>
-                    <a href="/updates" style={{ ...btnGhost, ...btnSm, display: "inline-flex" }}>View full dev log →</a>
-                  </div>
-                </Reveal>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ── FAQ ── */}
-      <section className="section-pad" style={{ borderTop: "1px solid var(--line)" }}>
-        <div style={{ maxWidth: 768, margin: "0 auto", padding: "0 28px" }}>
-          <Reveal>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 12 }}>
-              <Dot /> FAQ
-            </div>
-            <h2 style={{ fontSize: "clamp(1.75rem, 4vw, 2.5rem)", letterSpacing: "-0.025em", fontWeight: 500, margin: "0 0 40px" }}>
-              Common questions
-            </h2>
-          </Reveal>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {[
-              {
-                q: "Does YAHSHUA One automate payroll computation in the Philippines?",
-                a: "Yes. YAHSHUA One automatically computes payroll for all employees, including SSS, PhilHealth, Pag-IBIG, and withholding tax deductions. It generates payslips and prepares bank disbursement files with zero manual computation required.",
-              },
-              {
-                q: "Does it handle BIR compliance and tax filings?",
-                a: "Partly. YAHSHUA One Payroll generates the BIR files your payroll produces: 1601-C (PDF, Excel and the BIR eSubmission file), 1604-C with alphalists, and 2316, plus a 2307 summary for each contractor in PDF and Excel (a summary layout, not the official BIR form). It also produces SSS, PhilHealth and Pag-IBIG remittance files. You download them and upload them to the government portals yourself. It does not track deadlines, send alerts or file for you, and it does not cover VAT or income tax returns.",
-              },
-              {
-                q: "Can YAHSHUA One handle HR onboarding and offboarding?",
-                a: "Partly. YAHSHUA One Payroll keeps employee records and handles leave requests, attendance and time tracking: employees record attendance and file requests from the Android or iPhone app, and managers approve them. A fuller HR toolset, YAHSHUA HRIS, is an app inside YAHSHUA One and is complimentary with Payroll. A company that only needs HRIS can subscribe to it on its own for ₱7,000 a month for up to 100 employees, with no setup fee. You open it from the same sign-in as Payroll, and employees, departments and users are shared between the two.",
-              },
-              {
-                q: "Is YAHSHUA One built specifically for Filipino businesses?",
-                a: "100%. YAHSHUA One is built from the ground up for the Philippine business environment: BIR, SSS, PhilHealth, and Pag-IBIG compliance baked in, Philippine Labor Code leave policies, and peso-denominated reporting.",
-              },
-              {
-                q: "How is it different from other payroll or HR systems in the Philippines?",
-                a: "Most systems only cover one area: payroll, HR, or accounting. YAHSHUA One brings them together in one AI-powered platform. Payroll is available today, YAHSHUA One Numbers (accounting) is in early access, and YAHSHUA HRIS is an app inside YAHSHUA One, complimentary with Payroll. It is built specifically for Filipino SMBs, not adapted from a foreign product.",
-              },
-              {
-                q: "Who is YAHSHUA One designed for?",
-                a: "YAHSHUA One is built for Filipino business owners, HR officers, accountants, and finance managers who want to stop doing administrative work manually.",
-              },
-            ].map((item, i) => (
-              <Reveal key={i} delay={i * 40}>
-                <details style={{ borderRadius: "var(--radius)", overflow: "hidden", background: "var(--surface)", border: "1px solid var(--line)" }}>
-                  <summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "20px 24px", cursor: "pointer", listStyle: "none", userSelect: "none", color: "var(--ink)", fontWeight: 500, fontSize: 15 }}>
-                    {item.q}
-                    <span style={{ flexShrink: 0, fontSize: 20, color: "var(--accent-2)", fontWeight: 300 }}>+</span>
-                  </summary>
-                  <div style={{ padding: "0 24px 20px", borderTop: "1px solid var(--line)" }}>
-                    <p style={{ fontSize: 14, lineHeight: 1.7, color: "var(--muted)", margin: "16px 0 0" }}>{item.a}</p>
-                  </div>
-                </details>
-              </Reveal>
-            ))}
-          </div>
-          <p style={{ marginTop: 32, fontSize: 14, color: "var(--muted)" }}>
-            Comparing YAHSHUA One against other payroll software? Read our{" "}
-            <a href="/blog/payroll-software-philippines-buying-guide" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>
-              buying guide
-            </a>
-            , with real published pricing from GreatDay HR, PayrollHero, and Sprout.
+function FinalCta() {
+  return (
+    <section id="demo" className={`${s.block} ${s.final} ${s.wrap}`} aria-labelledby="final-title">
+      <div className={s.finalGrid}>
+        <Reveal>
+          <h2 id="final-title" className={s.h2}>
+            Run payroll this cutoff. <span className={s.accent}>The rest follows.</span>
+          </h2>
+          <p className={s.sub}>
+            Start with payroll. HRIS comes with it, your BIR files come out of it, and your AI can join when you&rsquo;re ready.
           </p>
-        </div>
-      </section>
+          <ul className={s.nextList}>
+            <li>
+              <b>Businesses</b>
+              <span>Guided setup, including for existing YAHSHUA clients.</span>
+            </li>
+            <li>
+              <b>Owners</b>
+              <span>See the AI connection for ChatGPT, Claude and Gemini.</span>
+            </li>
+            <li>
+              <b>Just for you</b>
+              <span>Your records folder is in early access.</span>
+            </li>
+          </ul>
+        </Reveal>
+        <DemoCard />
+      </div>
+    </section>
+  );
+}
 
-      {/* ── FOOTER ── */}
-      <footer style={{ padding: "64px 0 40px", borderTop: "1px solid var(--line)", color: "var(--muted)", fontSize: 14 }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div className="footer-cols">
-            <div>
-              <a href="#" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }} aria-label="YAHSHUA One">
-                <Image src="/logo.jpg" alt="YAHSHUA One" width={28} height={28} style={{ borderRadius: 8, objectFit: "cover", flexShrink: 0 }} />
-                <span style={{ fontWeight: 600, letterSpacing: "-0.02em", fontSize: 16, color: "var(--ink)" }}>
-                  YAHSHUA <span style={{ color: "var(--muted)", fontWeight: 400 }}>One</span>
-                </span>
-              </a>
-              <p style={{ maxWidth: 280, marginTop: 16, lineHeight: 1.6 }}>
-                The AI-native back office for businesses that would rather build than do paperwork.
-              </p>
-              <p style={{ marginTop: 12, fontSize: 13 }}>Built in the Philippines 🇵🇭</p>
-            </div>
-            {[
-              { title: "Product",   links: [{ label: "Modules", href: "#modules" }, { label: "Intelligence", href: "#intelligence" }, { label: "Integrations", href: "#" }, { label: "Pricing", href: "/pricing" }] },
-              { title: "Company",   links: [{ label: "About", href: "/about" }, { label: "Customers", href: "#" }, { label: "Careers", href: "#" }] },
-              { title: "Resources", links: [{ label: "Support", href: "/support" }, { label: "Blog", href: "/blog" }, { label: "Changelog", href: "/updates" }] },
-              { title: "Legal",     links: [{ label: "Terms", href: "/terms" }, { label: "Privacy", href: "/privacy" }, { label: "DPA", href: "#" }] },
-            ].map((col) => (
-              <div key={col.title}>
-                <h5 style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ink-2)", margin: "0 0 14px", fontWeight: 500 }}>{col.title}</h5>
-                <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 8 }}>
-                  {col.links.map((link) => (
-                    <li key={link.label}>
-                      <a href={link.href} style={{ color: "var(--muted)", transition: "color .15s ease" }}
-                        onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ink)")}
-                        onMouseLeave={(e) => (e.currentTarget.style.color = "var(--muted)")}>
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="footer-bottom">
-            <span>© 2026 The ABBA Initiative (OPC). All rights reserved.</span>
-          </div>
-        </div>
-      </footer>
-
-      {/* ── GET STARTED MODAL ── */}
-      {ctaOpen && (
-        <div
-          onClick={() => setCtaOpen(false)}
-          role="dialog" aria-modal="true" aria-label="Book a free demo"
-          style={{
-            position: "fixed", inset: 0, zIndex: 300,
-            background: "rgba(10,14,20,0.72)", backdropFilter: "blur(8px)",
-            display: "flex", alignItems: "center", justifyContent: "center", padding: 24,
+export default function Home() {
+  return (
+    <div className={s.page}>
+      <SiteNav activePath="/" />
+      <main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: FAQS.map(({ q, a }) => ({
+                "@type": "Question",
+                name: q,
+                acceptedAnswer: { "@type": "Answer", text: a },
+              })),
+            }).replace(/</g, "\\u003c"),
           }}
-        >
-          <div
-            onClick={e => e.stopPropagation()}
-            style={{
-              background: "var(--bg)", borderRadius: 20,
-              border: "1px solid var(--line)",
-              padding: "44px 36px 36px",
-              maxWidth: 420, width: "100%",
-              boxShadow: "0 40px 100px rgba(0,0,0,0.28)",
-              position: "relative",
-            }}
-          >
-            <button
-              onClick={() => setCtaOpen(false)}
-              aria-label="Close"
-              style={{
-                position: "absolute", top: 16, right: 16,
-                width: 30, height: 30, borderRadius: "50%",
-                border: "1px solid var(--line)", background: "var(--surface)",
-                color: "var(--muted)", cursor: "pointer",
-                display: "grid", placeItems: "center", fontSize: 17, lineHeight: 1,
-                fontFamily: "inherit",
-              }}
-            >×</button>
-
-            <h3 style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 500, letterSpacing: "-0.02em", color: "var(--ink)" }}>
-              Are you a current YAHSHUA client?
-            </h3>
-            <p style={{ margin: "0 0 24px", fontSize: 14, color: "var(--muted)", lineHeight: 1.5 }}>
-              Let us point you to the right place.
-            </p>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <a
-                href="https://calendly.com/clientrelations-abba/presentation?utm_source=website&utm_medium=web&utm_campaign=yahshuaone"
-                target="_blank" rel="noopener noreferrer"
-                onClick={() => setCtaOpen(false)}
-                style={{
-                  display: "flex", flexDirection: "column", gap: 3, padding: "16px 20px",
-                  borderRadius: 12, background: "var(--ink)", border: "1px solid var(--ink)",
-                  textDecoration: "none",
-                }}
-              >
-                <span style={{ fontWeight: 500, fontSize: 15, color: "#fff" }}>I&apos;m new to YAHSHUA</span>
-                <span style={{ fontSize: 13, color: "oklch(0.58 0.01 250)" }}>Book a free demo with our team</span>
-              </a>
-
-              <a
-                href="/support"
-                onClick={() => setCtaOpen(false)}
-                style={{
-                  display: "flex", flexDirection: "column", gap: 3, padding: "16px 20px",
-                  borderRadius: 12, background: "var(--surface)", border: "1px solid var(--line)",
-                  textDecoration: "none",
-                }}
-              >
-                <span style={{ fontWeight: 500, fontSize: 15, color: "var(--ink)" }}>Yes, I&apos;m an existing client</span>
-                <span style={{ fontSize: 13, color: "var(--muted)" }}>Get help from support or your account manager</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+        />
+        <Hero stage={<HeroApp />} />
+        <Frustrations />
+        <HowItWorks />
+        <NoAiNeeded />
+        <OneAccount />
+        <Business />
+        <Banks />
+        <Hris />
+        <Theo />
+        <Price />
+        <Individuals />
+        <Trust />
+        <FaqSection />
+        <FinalCta />
+      </main>
+      <SiteFooter />
     </div>
   );
 }

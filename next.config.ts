@@ -16,6 +16,8 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Let the Tailscale preview (iPad, shared link) load dev assets.
+  allowedDevOrigins: ["*.ts.net", "100.126.179.62"],
   async headers() {
     return [
       {

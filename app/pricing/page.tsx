@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
-import { HRIS_PRICING_RULES, PRICING_INQUIRY_TEXT } from "@/lib/pricing-rules";
-import { PRICING_FAQS } from "./faqs";
+import Link from "next/link";
+import SiteNav from "../components/SiteNav";
+import SiteFooter from "../components/SiteFooter";
 
 function useInView<T extends Element = HTMLDivElement>(threshold = 0.12) {
   const ref = { current: null as T | null };
@@ -102,7 +102,7 @@ const STATUS_LABEL: Record<ModuleStatus, string> = {
 };
 
 const MODULES: PricingModule[] = [
-  { id: "payroll", name: "Payroll", sub: "HRIS complimentary", status: "live" },
+  { id: "payroll", name: "Payroll", sub: "HRIS included", status: "live" },
   {
     id: "numbers",
     name: "Numbers",
@@ -121,8 +121,6 @@ const MODULES: PricingModule[] = [
 
 export default function PricingPage() {
   const [ctaOpen, setCtaOpen] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [navScrolled, setNavScrolled] = useState(false);
   const [employees, setEmployees] = useState("25");
   const [moduleId, setModuleId] = useState("payroll");
   const activeModule = MODULES.find((m) => m.id === moduleId) ?? MODULES[0];
@@ -134,15 +132,8 @@ export default function PricingPage() {
   const total = subtotal + vat;
 
   useEffect(() => {
-    const onScroll = () => setNavScrolled(window.scrollY > 8);
-    document.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => document.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setCtaOpen(false); setMobileNavOpen(false); }
+      if (e.key === "Escape") { setCtaOpen(false); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -159,87 +150,62 @@ export default function PricingPage() {
     ...btnBase, background: "var(--ink)", color: "#fff", borderColor: "var(--ink)",
     boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(15,17,21,0.18)",
   };
-  const btnGhost: React.CSSProperties = {
-    ...btnBase, background: "transparent", color: "var(--ink)", borderColor: "var(--line)",
-  };
-  const btnSm: React.CSSProperties = { height: 36, padding: "0 14px", fontSize: 13.5 };
 
-  const faqs = PRICING_FAQS;
+  const faqs = [
+    {
+      q: "How much does YAHSHUA One Payroll cost?",
+      a: "₱7,000 per month for up to 100 employees. Above 100 employees it is ₱60 per additional employee per month. There is no setup fee. YAHSHUA HRIS is included at no extra charge. Plan prices exclude VAT. Theo AI is optional and uses pay-as-you-go credits, which are priced separately and still being finalized.",
+    },
+    {
+      q: "Does the plan include Theo AI credits?",
+      a: "Not at the moment. Theo AI is optional and runs on pay-as-you-go credits. Credit pricing is still being finalized, so ask us for current rates. Theo needs a credit balance above zero to answer.",
+    },
+    {
+      q: "Do I need a subscription to use Theo?",
+      a: "No. You can buy credits whenever you need them, and Theo works as long as your balance is above zero.",
+    },
+    {
+      q: "Which YAHSHUA One modules can I buy today?",
+      a: "YAHSHUA One Payroll is available today, and YAHSHUA HRIS is included at no extra charge. YAHSHUA One Numbers, our accounting module, is in early access and is not priced yet; book a demo and we will walk you through it. Tax and compliance, which would prepare BIR returns, is coming soon and is not priced yet.",
+    },
+    {
+      q: "What happens when I go over 100 employees?",
+      a: "An additional ₱60 per employee per month is added on top of the ₱7,000 base rate. The calculator above shows your exact monthly cost for any headcount.",
+    },
+    {
+      q: "Is there a setup fee?",
+      a: "No. There is no setup fee.",
+    },
+    {
+      q: "Does YAHSHUA One Payroll come with YAHSHUA HRIS?",
+      a: "Yes. YAHSHUA HRIS is included at no extra charge. Today it runs as a separate web app that works in a mobile browser, and it is moving inside YAHSHUA One. It covers employee management and 201 files, job posting and recruitment, leave, attendance and time tracking, DOLE compliance reports, and performance management.",
+    },
+    {
+      q: "Is there a free trial?",
+      a: "Yes. The trial is 30 days, long enough to run your first payroll cycle before you commit.",
+    },
+    {
+      q: "Is VAT included in the plan price?",
+      a: "No. Plan prices are VAT excluded. The 12% VAT is added to your invoice.",
+    },
+    {
+      q: "I'm an existing YAHSHUA client. Does my pricing change?",
+      a: "No. Existing clients transition to YAHSHUA One with their current pricing intact. YAHSHUA One is the new platform foundation, not a rebrand with new fees.",
+    },
+    {
+      q: "Is pricing in pesos?",
+      a: "Always ₱. Billing, invoices, and all client communications are in Philippine pesos. No FX math, no USD rate surprises.",
+    },
+    {
+      q: "What if I only need payroll?",
+      a: "YAHSHUA One Payroll runs as a standalone product, without Numbers or the other modules. YAHSHUA HRIS is included, so you can use as much or as little of it as you need.",
+    },
+  ];
 
   return (
-    <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
-
-      {/* ── NAV ── */}
-      <div className="nav-wide" style={{
-        position: "sticky", top: 0, zIndex: 50,
-        backdropFilter: "blur(14px)",
-        background: "color-mix(in oklab, var(--bg) 78%, transparent)",
-        borderBottom: navScrolled ? "1px solid var(--line)" : "1px solid transparent",
-        transition: "border-color .2s ease",
-      }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px" }}>
-          <div style={{ height: 64, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
-            <a href="/" style={{ display: "flex", alignItems: "center", gap: 10 }} aria-label="YAHSHUA One home">
-              <Image src="/logo.jpg" alt="YAHSHUA One" width={28} height={28} style={{ borderRadius: 8, objectFit: "cover", flexShrink: 0 }} priority />
-              <span style={{ fontWeight: 600, letterSpacing: "-0.02em", fontSize: 16 }}>
-                YAHSHUA <span style={{ color: "var(--muted)", fontWeight: 400 }}>One</span>
-              </span>
-            </a>
-
-            <nav className="nav-links" aria-label="Primary">
-              {[
-                { label: "Platform",     href: "/platform" },
-                { label: "Modules",      href: "/#modules" },
-                { label: "Pricing",      href: "/pricing" },
-                { label: "Support",      href: "/support" },
-                { label: "What's New",   href: "/updates" },
-              ].map((link) => (
-                <a key={link.label} href={link.href} style={{
-                  padding: "8px 12px", borderRadius: 8, fontSize: 14,
-                  color: link.href === "/pricing" ? "var(--ink)" : "var(--ink-2)",
-                  fontWeight: link.href === "/pricing" ? 500 : 400,
-                  transition: "background .15s ease",
-                }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-tint)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-
-            <div className="nav-cta">
-              <a href="https://app.yahshua.one/" style={{ ...btnGhost, ...btnSm }}>Sign in</a>
-              <button onClick={() => setCtaOpen(true)} style={{ ...btnPrimary, ...btnSm }}>
-                Book a Demo <Arrow />
-              </button>
-            </div>
-            <button className="nav-burger" onClick={() => setMobileNavOpen(v => !v)} aria-label="Toggle menu" aria-expanded={mobileNavOpen}>
-              {mobileNavOpen
-                ? <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-                : <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 6H17M3 10H17M3 14H17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-              }
-            </button>
-          </div>
-          <div className={`mobile-menu${mobileNavOpen ? " open" : ""}`}>
-            {[
-              { label: "Platform",     href: "/platform" },
-              { label: "Modules",      href: "/#modules" },
-              { label: "Pricing",      href: "/pricing" },
-              { label: "Support",      href: "/support" },
-              { label: "What's New",   href: "/updates" },
-              { label: "Payroll",      href: "/payroll" },
-              { label: "HRIS",         href: "/hris" },
-            ].map((link) => (
-              <a key={link.label} href={link.href} className="mobile-menu__link" onClick={() => setMobileNavOpen(false)} {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}</a>
-            ))}
-            <hr />
-            <div className="mobile-menu__ctas">
-              <a href="https://app.yahshua.one/" style={{ ...btnGhost, ...btnSm }}>Sign in</a>
-              <button onClick={() => { setCtaOpen(true); setMobileNavOpen(false); }} style={{ ...btnPrimary, ...btnSm }}>Book a Free Demo <Arrow /></button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <>
+    <SiteNav activePath="/pricing" onGetStarted={() => setCtaOpen(true)} />
+    <div className="legacy" style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
 
       {/* ── HERO ── */}
       <section className="section-pad-lg" style={{ textAlign: "center", borderBottom: "1px solid var(--line)" }}>
@@ -254,8 +220,7 @@ export default function PricingPage() {
               <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>module.</em>
             </h1>
             <p style={{ fontSize: 18, color: "var(--muted)", lineHeight: 1.65, maxWidth: 520, margin: "0 auto" }}>
-              Payroll is available today. Numbers, our accounting module, is in early access.{" "}
-              <a href="/platform" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 3 }}>See what is live</a>.
+              Payroll is available today. Numbers, our accounting module, is in early access.
             </p>
           </Reveal>
         </div>
@@ -315,7 +280,7 @@ export default function PricingPage() {
                     fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, padding: "3px 10px",
                     borderRadius: 999, background: "var(--accent-50)", color: "var(--accent-2)",
                   }}>
-                    HRIS complimentary
+                    HRIS included
                   </span>
                 </div>
 
@@ -383,9 +348,9 @@ export default function PricingPage() {
                 </div>
                 <div style={{ textAlign: "center", color: "var(--muted)", fontSize: 13, marginTop: 8 }}>
                   Comparing prices?{" "}
-                  <a href="/blog/payroll-software-cost-by-headcount-philippines" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>
+                  <Link href="/blog/payroll-software-cost-by-headcount-philippines" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>
                     See what payroll software costs at 10 to 500 employees.
-                  </a>
+                  </Link>
                 </div>
               </div>
             </Reveal>
@@ -406,13 +371,10 @@ export default function PricingPage() {
                 </div>
                 <div>
                   <h2 style={{ fontSize: 20, fontWeight: 500, letterSpacing: "-0.02em", margin: "0 0 14px" }}>
-                    YAHSHUA HRIS, complimentary with Payroll
+                    YAHSHUA HRIS, included
                   </h2>
                   <p style={{ margin: "0 0 14px", fontSize: 14.5, lineHeight: 1.6, color: "var(--muted)" }}>
-                    An app inside YAHSHUA One, opened from the same sign-in as Payroll. Companies that only need HRIS can subscribe to it on its own.{" "}
-                    <a href="#hris-pricing" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>How HRIS is priced</a>
-                    {" · "}
-                    <a href="/hris" style={{ color: "var(--accent-2)", textDecoration: "underline", textUnderlineOffset: 2 }}>About YAHSHUA HRIS</a>
+                    A separate web app today that works in a mobile browser. It is moving inside YAHSHUA One.
                   </p>
                   <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
                     {HRIS_INCLUDES.map((item) => (
@@ -479,50 +441,6 @@ export default function PricingPage() {
           </div>
           <p style={{ textAlign: "center", color: "var(--muted)", fontSize: 13, margin: "24px 0 0" }}>
             Plan prices are VAT excluded. Prices verified: October 2026.
-          </p>
-        </div>
-      </section>
-
-      {/* ── HRIS AND PAYROLL ── */}
-      <section id="hris-pricing" className="section-pad" aria-labelledby="hris-pricing-heading" style={{ borderBottom: "1px solid var(--line)", scrollMarginTop: 80 }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 28px" }}>
-          <Reveal>
-            <div style={{ textAlign: "center", marginBottom: 40 }}>
-              <h2 id="hris-pricing-heading" style={{ fontSize: "clamp(26px, 3.2vw, 40px)", letterSpacing: "-0.03em", fontWeight: 500, lineHeight: 1.1, margin: "0 0 12px" }}>
-                HRIS and Payroll.{" "}
-                <em style={{ fontStyle: "normal", color: "var(--accent-2)" }}>Four cases, one price list.</em>
-              </h2>
-              <p style={{ color: "var(--muted)", fontSize: 16, lineHeight: 1.6, maxWidth: 520, margin: "0 auto" }}>
-                YAHSHUA HRIS is an app inside YAHSHUA One. This is how it is priced alone and with Payroll.
-              </p>
-            </div>
-          </Reveal>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 16 }}>
-            {HRIS_PRICING_RULES.map((rule, i) => (
-              <Reveal key={rule.key} delay={i * 50}>
-                <div style={{ height: "100%", padding: "24px 24px 26px", borderRadius: "var(--radius)", background: "var(--surface)", border: "1px solid var(--line)" }}>
-                  <div style={{ fontFamily: "var(--font-geist-mono, monospace)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--accent-2)", marginBottom: 14 }}>
-                    {String(i + 1).padStart(2, "0")} · {rule.label}
-                  </div>
-                  <h3 style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.015em", lineHeight: 1.3, margin: "0 0 10px" }}>{rule.title}</h3>
-                  <p style={{ fontSize: 14.5, lineHeight: 1.65, color: "var(--muted)", margin: 0 }}>{rule.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal delay={80}>
-            <div style={{
-              marginTop: 16, padding: "24px 28px", borderRadius: "var(--radius)", background: "var(--bg-tint)",
-              display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, flexWrap: "wrap",
-            }}>
-              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "var(--ink-2)", maxWidth: 560 }}>{PRICING_INQUIRY_TEXT}</p>
-              <a href={`${CALENDLY}&utm_content=hris-pricing`} target="_blank" rel="noopener noreferrer" style={btnPrimary}>
-                Schedule a presentation <Arrow />
-              </a>
-            </div>
-          </Reveal>
-          <p style={{ textAlign: "center", color: "var(--muted)", fontSize: 13, margin: "24px 0 0" }}>
-            Plan prices are VAT excluded. Above 100 employees, each additional employee is ₱60 a month.
           </p>
         </div>
       </section>
@@ -613,32 +531,6 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* ── FOOTER ── */}
-      <footer style={{ padding: "40px 0", borderTop: "1px solid var(--line)", color: "var(--muted)", fontSize: 14 }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-          <a href="/" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Image src="/logo.jpg" alt="YAHSHUA One" width={24} height={24} style={{ borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
-            <span style={{ fontWeight: 600, fontSize: 14, color: "var(--ink)" }}>YAHSHUA One</span>
-          </a>
-          <nav style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-            {[
-              { label: "Home",     href: "/" },
-              { label: "Payroll",  href: "/payroll" },
-              { label: "Support",  href: "/support" },
-              { label: "Updates",  href: "/updates" },
-              { label: "Pricing",  href: "/pricing" },
-            ].map((link) => (
-              <a key={link.label} href={link.href}
-                style={{ color: "var(--muted)", transition: "color .15s ease" }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ink)")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--muted)")}>
-                {link.label}
-              </a>
-            ))}
-          </nav>
-          <span style={{ fontSize: 13 }}>© 2026 The ABBA Initiative (OPC). All rights reserved.</span>
-        </div>
-      </footer>
 
       {/* ── GET STARTED MODAL ── */}
       {ctaOpen && (
@@ -711,5 +603,7 @@ export default function PricingPage() {
         </div>
       )}
     </div>
+    <SiteFooter />
+    </>
   );
 }
