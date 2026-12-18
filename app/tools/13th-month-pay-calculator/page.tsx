@@ -6,9 +6,9 @@ import Calculator from "./Calculator";
 
 const BASE_URL = "https://www.yahshua.one";
 const URL = `${BASE_URL}/tools/13th-month-pay-calculator`;
-const TITLE = "13th Month Pay Calculator Philippines 2026 (DOLE-Checked)";
+const TITLE = "13th Month Pay Calculator Philippines 2026 (Matches DOLE Examples)";
 const DESCRIPTION =
-  "Free 13th month pay calculator for the Philippines. Basic salary earned in 2026 divided by 12, month by month, checked against DOLE's worked examples, with the ₱90,000 tax-free ceiling. Due December 24, 2026.";
+  "Free 13th month pay calculator for the Philippines. Basic salary earned in 2026 divided by 12, month by month, matching DOLE's worked examples, with the ₱90,000 tax-free ceiling. Due December 24, 2026.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

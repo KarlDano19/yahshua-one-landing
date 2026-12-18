@@ -158,52 +158,6 @@ export default function RootLayout({
                   publisher: { "@id": PARENT_ORG_ID },
                   inLanguage: "en-PH",
                 },
-                {
-                  "@type": "FAQPage",
-                  "@id": `${BASE_URL}/#faq`,
-                  mainEntity: [
-                    {
-                      "@type": "Question",
-                      name: "Does YAHSHUA One automate payroll computation in the Philippines?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Yes. YAHSHUA One automatically computes payroll for all employees including SSS, PhilHealth, Pag-IBIG, and withholding tax deductions. It generates payslips and prepares bank disbursement files with no manual computation required.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "Does it handle BIR compliance and tax filings?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Partly. YAHSHUA One Payroll generates the BIR files your payroll produces: 1601-C (PDF, Excel and the BIR eSubmission file), 1604-C with alphalists, and 2316, plus a 2307 summary for each contractor in PDF and Excel (a summary layout, not the official BIR form). It also produces SSS, PhilHealth and Pag-IBIG remittance files. You download them and upload them to the government portals yourself. It does not track deadlines, send alerts or file for you, and it does not cover VAT or income tax returns.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "Can YAHSHUA One handle HR onboarding and offboarding?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Partly. YAHSHUA One Payroll keeps employee records and handles leave requests, attendance and time tracking: employees record attendance and file requests from the Android or iPhone app, and managers approve them. A fuller HR toolset, YAHSHUA HRIS, is an app inside YAHSHUA One and is complimentary with Payroll. A company that only needs HRIS can subscribe to it on its own for ₱7,000 a month for up to 100 employees, with no setup fee. You open it from the same sign-in as Payroll, and employees, departments and users are shared between the two.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "Is YAHSHUA One built for Filipino businesses?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Yes. YAHSHUA One is specifically built for the Philippine business environment — including BIR, SSS, PhilHealth, and Pag-IBIG compliance, Philippine Labor Code leave policies, and peso-denominated reporting.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "How is YAHSHUA One different from other payroll or HR systems?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text: "Most systems only cover one area: payroll, HR, or accounting. YAHSHUA One brings them together in one AI-powered platform. Payroll is available today, YAHSHUA One Numbers (accounting) is in early access, and YAHSHUA HRIS is an app inside YAHSHUA One, complimentary with Payroll. It is built specifically for Filipino SMBs, not adapted from a foreign product.",
-                      },
-                    },
-                  ],
-                },
               ],
             }),
           }}
