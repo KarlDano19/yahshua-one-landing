@@ -218,7 +218,7 @@ function LoopClip({ src, poster, label, width, height }: { src: string; poster: 
 const HERO_VIDEO = "/hris/walkthrough.mp4";
 const HERO_POSTER = "/hris/walkthrough-poster.jpg";
 
-/* The whole walkthrough, about ten minutes. It does not autoplay and does not download until Play is pressed
+/* The walkthrough, under four minutes (a cut of the dev team's QA recording: no URL bar, QA labels, dev badges or unreleased-product buttons). It does not autoplay and does not download until Play is pressed
    (preload="none"): the poster is all that loads with the page. It plays with sound and the browser's own controls. */
 function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
@@ -234,11 +234,11 @@ function HeroVideo() {
     v.play().catch(() => {});
     setStarted(true);
   };
-  const play = () => { trackEvent("video_play", { page: "hris", video: "full walkthrough" }); start(); };
+  const play = () => { trackEvent("video_play", { page: "hris", video: "walkthrough" }); start(); };
   const fullscreen = () => {
     const v = ref.current;
     if (!v) return;
-    trackEvent("video_fullscreen", { page: "hris", clip: "full walkthrough" });
+    trackEvent("video_fullscreen", { page: "hris", clip: "walkthrough" });
     if (!started || v.paused) start();
     requestVideoFullscreen(v).catch(() => {});
   };
@@ -246,15 +246,15 @@ function HeroVideo() {
   return (
     <figure style={{ margin: 0 }}>
       <div style={{
-        position: "relative", aspectRatio: "16 / 9", borderRadius: 18, overflow: "hidden",
+        position: "relative", aspectRatio: "1280 / 680", borderRadius: 18, overflow: "hidden",
         background: "oklch(0.1 0.01 250)", boxShadow: "0 40px 100px rgba(0,0,0,0.55)", border: "1px solid oklch(0.22 0.012 250)",
       }}>
         <video ref={ref} playsInline preload="none" poster={HERO_POSTER} style={{ width: "100%", height: "100%", display: "block" }}
-          aria-label="The full walkthrough of YAHSHUA HRIS and YAHSHUA One working together, about ten minutes, with narration">
+          aria-label="A walkthrough of YAHSHUA HRIS and YAHSHUA One working together, under four minutes, with narration">
           <source src={HERO_VIDEO} type="video/mp4" />
         </video>
         {!started && (
-          <button onClick={play} aria-label="Play the full walkthrough, with sound" style={{
+          <button onClick={play} aria-label="Play the walkthrough, with sound" style={{
             position: "absolute", inset: 0, width: "100%", display: "grid", placeItems: "center", cursor: "pointer",
             background: "linear-gradient(to top, rgba(10,14,20,0.55), rgba(10,14,20,0.08) 55%)", border: "none", padding: 0, fontFamily: "inherit",
           }}>
@@ -265,7 +265,7 @@ function HeroVideo() {
               position: "absolute", left: 14, bottom: 14, padding: "8px 14px", borderRadius: 999,
               background: "rgba(10,14,20,0.72)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.13)",
               color: "#fff", fontSize: 12.5, fontWeight: 500, lineHeight: 1, maxWidth: "calc(100% - 28px)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-            }}>Full walkthrough · 10 min, with sound</span>
+            }}>Walkthrough · under 4 min, with sound</span>
           </button>
         )}
         {canFullscreen && <FullscreenPill onClick={fullscreen} label="Fullscreen" style={{ right: 12, top: 12 }} />}
@@ -624,7 +624,7 @@ export default function HrisPage() {
                 </HeroIn>
               </div>
 
-              {/* Right: the whole walkthrough video */}
+              {/* Right: the walkthrough video */}
               <HeroIn from="left" delay={80}>
                 <HeroVideo />
               </HeroIn>
