@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { trackEvent } from "@/lib/analytics";
+import { FullscreenPill, useCanFullscreen, useSoundFullscreen } from "@/app/components/SoundFullscreen";
 
 /* ── Intersection observer ── */
 function useInView<T extends Element = HTMLDivElement>(threshold = 0.12) {
@@ -76,7 +77,8 @@ function HeroIn({ children, delay = 0, from = "up" }: { children: React.ReactNod
    They ship with preload="none" and no autoplay, so nothing downloads until the page asks.
    Each video plays only while it is on screen. The hero video also waits for the page to finish
    loading, so it does not compete with fonts and scripts. Reduced-motion, data-saver and 2G
-   visitors get the poster image only. */
+   visitors get the poster image only. The feature clips carry their narration: they loop muted, and
+   "Fullscreen with sound" (the `fullscreen` prop) plays one from the start with sound. */
 function mayAutoplay(): boolean {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -91,9 +93,11 @@ const CALENDLY_URL = "https://calendly.com/clientrelations-abba/presentation?utm
 const POSTER_RATIO: Record<string, string> = { "/ss-theo.jpg": "1200 / 712" };
 const DEFAULT_POSTER_RATIO = "1200 / 805";
 
-function LoopVideo({ src, poster, label, whenVisible = false }: { src: string; poster: string; label?: string; whenVisible?: boolean }) {
+function LoopVideo({ src, poster, label, whenVisible = false, fullscreen = false }: { src: string; poster: string; label?: string; whenVisible?: boolean; fullscreen?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const holder = useRef<HTMLDivElement>(null);
+  const canFullscreen = useCanFullscreen();
+  const { enter: enterFullscreen, active: fsActive } = useSoundFullscreen(ref);
   // Clips below the fold only mount (and fetch their poster) when they are within 600px of the screen.
   const [near, setNear] = useState(!whenVisible);
   useEffect(() => {
@@ -109,7 +113,7 @@ function LoopVideo({ src, poster, label, whenVisible = false }: { src: string; p
     if (!el || !mayAutoplay()) return;
     let onScreen = false;
     let ready = whenVisible;
-    const sync = () => { if (ready && onScreen) el.play().catch(() => {}); else el.pause(); };
+    const sync = () => { if (fsActive.current) return; if (ready && onScreen) el.play().catch(() => {}); else el.pause(); };
     const obs = new IntersectionObserver(
       ([entry]) => { onScreen = entry.isIntersecting; sync(); },
       { rootMargin: "200px" }
@@ -122,14 +126,22 @@ function LoopVideo({ src, poster, label, whenVisible = false }: { src: string; p
       else window.addEventListener("load", start, { once: true });
     }
     return () => { obs.disconnect(); window.removeEventListener("load", start); if (timer) clearTimeout(timer); };
-  }, [whenVisible, near]);
+  }, [whenVisible, near, fsActive]);
   if (!near) {
     return <div ref={holder} aria-hidden style={{ width: "100%", aspectRatio: POSTER_RATIO[poster] ?? DEFAULT_POSTER_RATIO }} />;
   }
   return (
-    <video ref={ref} muted loop playsInline preload="none" poster={poster} aria-label={label} style={{ width: "100%", display: "block" }}>
-      <source src={src} type="video/mp4" />
-    </video>
+    <div style={{ position: "relative" }}>
+      <video ref={ref} muted loop playsInline preload="none" poster={poster} aria-label={label} style={{ width: "100%", display: "block" }}>
+        <source src={src} type="video/mp4" />
+      </video>
+      {fullscreen && canFullscreen && (
+        <FullscreenPill
+          onClick={() => { trackEvent("video_fullscreen", { page: "payroll", clip: label ?? src }); enterFullscreen(); }}
+          style={{ right: 12, top: 12 }}
+        />
+      )}
+    </div>
   );
 }
 
@@ -837,7 +849,7 @@ export default function PayrollPage() {
 
                   {/* Feature clip */}
                   <Reveal delay={0} direction="img" className="showcase-img">
-                    <LoopVideo src={feat.clip} poster={feat.img} label={feat.alt} whenVisible />
+                    <LoopVideo src={feat.clip} poster={feat.img} label={feat.alt} whenVisible fullscreen />
                   </Reveal>
 
                 </div>

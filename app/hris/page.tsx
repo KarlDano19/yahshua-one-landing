@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { preload } from "react-dom";
 import { trackEvent } from "@/lib/analytics";
+import { FullscreenPill, requestVideoFullscreen, useCanFullscreen, useSoundFullscreen } from "@/app/components/SoundFullscreen";
 import { HRIS_FAQS } from "./faqs";
 import { HRIS_PRICING_RULES, PRICING_INQUIRY_TEXT } from "@/lib/pricing-rules";
 
@@ -131,7 +133,8 @@ function External({ size = 12 }: { size?: number }) {
 
 /* ── Looping screen recordings ──
    They ship with preload="none", so nothing downloads until the clip is near the screen. Each clip plays only
-   while it is on screen. Reduced-motion, data-saver and 2G visitors get the still image and a Play button. */
+   while it is on screen. Reduced-motion, data-saver and 2G visitors get the still image and a Play button.
+   Each clip carries its narration. It loops muted; "Fullscreen with sound" plays it from the start with sound. */
 function mayAutoplay(): boolean {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -146,6 +149,8 @@ function LoopClip({ src, poster, label, width, height }: { src: string; poster: 
   const [near, setNear] = useState(false);
   const [playing, setPlaying] = useState(false);
   const userPaused = useRef(false);
+  const canFullscreen = useCanFullscreen();
+  const { enter: enterFullscreen, active: fsActive } = useSoundFullscreen(ref, { shouldResume: () => !userPaused.current });
 
   useEffect(() => {
     const el = holder.current;
@@ -165,16 +170,16 @@ function LoopClip({ src, poster, label, width, height }: { src: string; poster: 
     let obs: IntersectionObserver | undefined;
     if (mayAutoplay()) {
       let onScreen = false;
-      const sync = () => { if (onScreen && !userPaused.current) el.play().catch(() => {}); else el.pause(); };
+      const sync = () => { if (fsActive.current) return; if (onScreen && !userPaused.current) el.play().catch(() => {}); else el.pause(); };
       obs = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; sync(); }, { threshold: 0.35 });
       obs.observe(el);
     }
     return () => { obs?.disconnect(); el.removeEventListener("play", onPlay); el.removeEventListener("pause", onPause); };
-  }, [near]);
+  }, [near, fsActive]);
 
   const toggle = () => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || fsActive.current) return;
     if (el.paused) { userPaused.current = false; el.play().catch(() => {}); }
     else { userPaused.current = true; el.pause(); }
   };
@@ -188,6 +193,12 @@ function LoopClip({ src, poster, label, width, height }: { src: string; poster: 
             style={{ width: "100%", height: "100%", display: "block", cursor: "pointer", background: "#fff" }}>
             <source src={src} type="video/mp4" />
           </video>
+          {canFullscreen && (
+            <FullscreenPill
+              onClick={() => { trackEvent("video_fullscreen", { page: "hris", clip: label }); enterFullscreen(); }}
+              style={{ right: 54, bottom: 12 }}
+            />
+          )}
           <button onClick={toggle} aria-label={playing ? "Pause the clip" : "Play the clip"} style={{
             position: "absolute", right: 12, bottom: 12, width: 34, height: 34, borderRadius: "50%",
             display: "grid", placeItems: "center", cursor: "pointer",
@@ -201,6 +212,68 @@ function LoopClip({ src, poster, label, width, height }: { src: string; poster: 
         </>
       )}
     </div>
+  );
+}
+
+const HERO_VIDEO = "/hris/walkthrough.mp4";
+const HERO_POSTER = "/hris/walkthrough-poster.jpg";
+
+/* The whole walkthrough, about ten minutes. It does not autoplay and does not download until Play is pressed
+   (preload="none"): the poster is all that loads with the page. It plays with sound and the browser's own controls. */
+function HeroVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(false);
+  const canFullscreen = useCanFullscreen();
+  preload(HERO_POSTER, { as: "image", fetchPriority: "high" });
+
+  const start = () => {
+    const v = ref.current;
+    if (!v) return;
+    v.controls = true;
+    v.muted = false;
+    v.play().catch(() => {});
+    setStarted(true);
+  };
+  const play = () => { trackEvent("video_play", { page: "hris", video: "full walkthrough" }); start(); };
+  const fullscreen = () => {
+    const v = ref.current;
+    if (!v) return;
+    trackEvent("video_fullscreen", { page: "hris", clip: "full walkthrough" });
+    if (!started || v.paused) start();
+    requestVideoFullscreen(v).catch(() => {});
+  };
+
+  return (
+    <figure style={{ margin: 0 }}>
+      <div style={{
+        position: "relative", aspectRatio: "16 / 9", borderRadius: 18, overflow: "hidden",
+        background: "oklch(0.1 0.01 250)", boxShadow: "0 40px 100px rgba(0,0,0,0.55)", border: "1px solid oklch(0.22 0.012 250)",
+      }}>
+        <video ref={ref} playsInline preload="none" poster={HERO_POSTER} style={{ width: "100%", height: "100%", display: "block" }}
+          aria-label="The full walkthrough of YAHSHUA HRIS and YAHSHUA One working together, about ten minutes, with narration">
+          <source src={HERO_VIDEO} type="video/mp4" />
+        </video>
+        {!started && (
+          <button onClick={play} aria-label="Play the full walkthrough, with sound" style={{
+            position: "absolute", inset: 0, width: "100%", display: "grid", placeItems: "center", cursor: "pointer",
+            background: "linear-gradient(to top, rgba(10,14,20,0.55), rgba(10,14,20,0.08) 55%)", border: "none", padding: 0, fontFamily: "inherit",
+          }}>
+            <span style={{ width: 72, height: 72, borderRadius: "50%", background: "var(--accent-3)", display: "grid", placeItems: "center", boxShadow: "0 12px 40px rgba(0,0,0,0.45)" }}>
+              <svg width="22" height="24" viewBox="0 0 8 10" fill="none" aria-hidden="true" style={{ marginLeft: 4 }}><path d="M1 1L7 5L1 9V1Z" fill="#0a1418" /></svg>
+            </span>
+            <span style={{
+              position: "absolute", left: 14, bottom: 14, padding: "8px 14px", borderRadius: 999,
+              background: "rgba(10,14,20,0.72)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.13)",
+              color: "#fff", fontSize: 12.5, fontWeight: 500, lineHeight: 1, maxWidth: "calc(100% - 28px)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+            }}>Full walkthrough · 10 min, with sound</span>
+          </button>
+        )}
+        {canFullscreen && <FullscreenPill onClick={fullscreen} label="Fullscreen" style={{ right: 12, top: 12 }} />}
+      </div>
+      <figcaption style={{ marginTop: 12, fontSize: 13, color: "oklch(0.58 0.01 250)" }}>
+        HRIS and YAHSHUA One working together, step by step. Recorded on a test company with demo data.
+      </figcaption>
+    </figure>
   );
 }
 
@@ -258,7 +331,7 @@ const SHOWCASE: {
       "Each company keeps its own data",
       "Use HRIS on its own or alongside Payroll",
     ],
-    clip: "/hris/clip-apps.mp4", img: "/hris/ss-apps.jpg", width: 1280, height: 432,
+    clip: "/hris/clip-apps.mp4", img: "/hris/ss-apps.jpg", width: 1280, height: 656,
     alt: "Screen recording: opening YAHSHUA HRIS from the YAHSHUA One apps page",
   },
   {
@@ -551,30 +624,9 @@ export default function HrisPage() {
                 </HeroIn>
               </div>
 
-              {/* Right: real screenshot */}
+              {/* Right: the whole walkthrough video */}
               <HeroIn from="left" delay={80}>
-                <figure style={{ margin: 0 }}>
-                  <div style={{
-                    borderRadius: 18, overflow: "hidden",
-                    boxShadow: "0 40px 100px rgba(0,0,0,0.55)",
-                    border: "1px solid oklch(0.22 0.012 250)",
-                  }}>
-                    <div style={{ height: 36, background: "oklch(0.1 0.01 250)", display: "flex", alignItems: "center", gap: 6, padding: "0 14px", borderBottom: "1px solid oklch(0.18 0.01 250)" }}>
-                      {["oklch(0.55 0.18 25)", "oklch(0.7 0.16 70)", "oklch(0.6 0.18 145)"].map((bg, i) => (
-                        <div key={i} style={{ width: 10, height: 10, borderRadius: "50%", background: bg }} />
-                      ))}
-                      <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
-                        <span style={{ fontSize: 11, color: "oklch(0.5 0.01 250)", fontFamily: "var(--font-geist-mono, monospace)", background: "oklch(0.15 0.01 250)", border: "1px solid oklch(0.22 0.01 250)", borderRadius: 5, padding: "2px 12px" }}>
-                          YAHSHUA One · HRIS
-                        </span>
-                      </div>
-                    </div>
-                    <Image src="/hris/ss-dashboard.jpg" alt="The YAHSHUA HRIS dashboard with Job Posting, Talent Search, Screen Applicants, Onboarding, Manage, Evaluation, Offboarding, DOLE, Analytics, Settings and Audit Logs" width={1280} height={656} priority sizes="(max-width: 900px) 100vw, 620px" style={{ width: "100%", height: "auto", display: "block" }} />
-                  </div>
-                  <figcaption style={{ marginTop: 12, fontSize: 13, color: "oklch(0.58 0.01 250)" }}>
-                    The YAHSHUA HRIS dashboard, shown with demo data.
-                  </figcaption>
-                </figure>
+                <HeroVideo />
               </HeroIn>
 
             </div>
@@ -677,7 +729,7 @@ export default function HrisPage() {
           );
         })}
         <div style={{ borderTop: "1px solid var(--line)", padding: "18px 28px", textAlign: "center", fontSize: 13, color: "var(--soft)" }}>
-          The clips above are screen recordings of the product, using a test company with demo data.
+          The clips above are screen recordings of the product, using a test company with demo data. Each one has narration: choose Fullscreen with sound to hear it.
         </div>
       </div>
 
