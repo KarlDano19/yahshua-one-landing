@@ -26,7 +26,7 @@ Built by The ABBA Initiative (OPC), a Philippine company that has built payroll,
 
 ## Tools
 
-- [13th month pay calculator](${BASE_URL}/tools/13th-month-pay-calculator): free calculator for the Philippines. Basic salary earned in the year divided by 12, month by month, checked against the four worked examples in DOLE Labor Advisory No. 21, s. 2026, with the PHP 90,000 tax-free ceiling.
+- [13th month pay calculator](${BASE_URL}/tools/13th-month-pay-calculator): free calculator for the Philippines. Basic salary earned in the year divided by 12, month by month, checked against the four worked examples in DOLE Labor Advisory No. 21, s. 2026, with the PHP 90,000 tax-free ceiling. The same page has ten checks to run a payroll system through DOLE's four worked examples and six cases the advisory skips.
 
 ## Guides
 

@@ -18,6 +18,16 @@ const csp = [
 const nextConfig: NextConfig = {
   // Let the Tailscale preview (iPad, shared link) load dev assets.
   allowedDevOrigins: ["*.ts.net", "100.126.179.62"],
+  // The 13th month "10 checks" post now lives on the calculator page.
+  async redirects() {
+    return [
+      {
+        source: "/blog/13th-month-pay-checks-payroll-software-philippines",
+        destination: "/tools/13th-month-pay-calculator#checks",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

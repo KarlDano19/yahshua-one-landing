@@ -979,6 +979,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .prose th { text-align: left; font-weight: 600; color: var(--ink); padding: 8px 12px; border-bottom: 1px solid var(--line-strong); }
 .prose td { padding: 8px 12px; border-bottom: 1px solid var(--line-strong); color: var(--ink-2); }
 .prose tr:last-child td { border-bottom: none; }
+/* Numbered tables (the ten checks): keep the # column on one line so "10" does not split into "1" and "0". */
+.prose--guide :is(th, td):first-child { white-space: nowrap; overflow-wrap: normal; }
 
 /* Surface contrast and keyboard navigation */
 :where(.section--linen, .section--manila, .sheet--manila, .folder__tab, .receipt) {

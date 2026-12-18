@@ -1,26 +1,7 @@
 ---
 title: "13th Month Pay 2026: 10 Checks to Run in Your Payroll Software Before December 24"
-seoTitle: "13th Month Pay 2026: 10 Payroll Checks Before Dec 24"
-date: "2026-12-01"
-description: "Run DOLE Labor Advisory No. 21's four worked examples and six cases it skips through your payroll software before the December 24, 2026 deadline."
-category: "Payroll Operations"
-featuredUntil: "2026-12-24"
-author: "YAHSHUA One Editorial Team"
-readTime: "8 min read"
-coverImage: "/Blog/13th%20Month%20Pay.jpg"
 ctaHeading: "Bring your 13th month numbers."
 ctaBody: "Book a free demo and bring last year's 13th month register with the names removed. We will tell you plainly which of the ten checks we can show live today."
-faq:
-  - question: "How do I check that my payroll software computes 13th month pay correctly?"
-    answer: "Enter DOLE's four worked examples from Labor Advisory No. 21 (2026) into a test company and compare the results to the centavo: ₱19,000.84, ₱10,000.00, ₱19,630.00 and ₱14,769.69. Then test a mid-year raise, a late hire, pay that is not basic salary, an employee on unpaid leave in December, and the ₱90,000 tax ceiling."
-  - question: "When is the 13th month pay deadline in 2026?"
-    answer: "On or before Thursday, December 24, 2026. DOLE says it will not accept requests for exemption or deferment. December 24 is a special non-working day under Proclamation No. 1006, and December 25 is a regular holiday, so releasing by Wednesday, December 23 leaves a margin. Employers report compliance through the DOLE Online Compliance Portal by January 15, 2027."
-  - question: "Do commissions count toward 13th month pay?"
-    answer: "Not when they are not part of basic salary. DOLE's example is an employee with ₱235,560.04 in fixed wages and ₱30,000.00 in commissions, who is entitled to ₱19,630.00, which is the fixed wages divided by 12. A payroll that adds the commissions would pay ₱22,130.00 instead."
-  - question: "Does an employee who resigned get 13th month pay?"
-    answer: "Yes, a proportionate amount. DOLE's example is an employee who earned ₱177,236.28 in basic salary and resigned in September, who is entitled to ₱14,769.69. Check that your software includes separated employees in the calculation instead of skipping anyone who is no longer active."
-  - question: "How much of 13th month pay is tax-exempt?"
-    answer: "The total exclusion for 13th month pay and other benefits, such as productivity incentives and Christmas bonus, is ₱90,000 a year combined (NIRC Sec. 32(B)(7)(e), as amended by Republic Act No. 10963). An employee with ₱70,000 in 13th month pay and a ₱35,000 bonus has ₱15,000 of taxable excess."
 sources:
   - "Department of Labor and Employment (DOLE), Labor Advisory No. 21, Series of 2026, Guidelines on the Payment of Thirteenth-Month Pay. We could not load the advisory text from DOLE's own site, so its contents are taken from DOLE's statement as reported by the sources below (accessed December 1, 2026)"
   - "GMA News Online, \"DOLE to employers: Release 13th month pay by Christmas Eve 2026,\" November 10, 2026, gmanetwork.com/news/topstories/nation/1008943 (quotes DOLE's statement, the deadline and all four worked examples)"
@@ -36,7 +17,7 @@ sources:
 
 Before you release 13th month pay, run ten checks in your payroll software: DOLE's four worked examples from Labor Advisory No. 21 (2026), then six cases the advisory does not show. Payment is due on or before Thursday, December 24, 2026, and DOLE says it will not accept requests for exemption or deferment.
 
-The formula is one line: basic salary earned in the year, divided by 12. To work out one employee's amount, use our [13th month pay calculator](/tools/13th-month-pay-calculator), which matches DOLE's four examples to the centavo. Errors happen in what counts as "basic salary earned," and payroll software hides that choice inside a setting, so this post is a test script for it. For the rules, coverage and tax treatment, read [YAHSHUA HRIS's 13th month pay guide](https://yahshuahris.com/blog/13th-month-pay-computation-philippines-2026). Run the checks in a test company or on a copy of your data, not in the live December run.
+The formula is one line: basic salary earned in the year, divided by 12. The calculator above works out one employee's amount and matches DOLE's four examples to the centavo. Errors happen in what counts as "basic salary earned," and payroll software hides that choice inside a setting, so this section is a test script for it. For the rules, coverage and tax treatment, read [YAHSHUA HRIS's 13th month pay guide](https://yahshuahris.com/blog/13th-month-pay-computation-philippines-2026). Run the checks in a test company or on a copy of your data, not in the live December run.
 
 ## 13th Month Pay 2026: What Labor Advisory No. 21 Requires
 
@@ -153,20 +134,3 @@ One thing to know before check 8: anyone left on Inactive status is skipped by a
 - [Excel vs. Payroll Software in the Philippines](/blog/excel-vs-payroll-software-philippines), when a spreadsheet stops being enough
 - [YAHSHUA HRIS: 13th Month Pay Computation 2026](https://yahshuahris.com/blog/13th-month-pay-computation-philippines-2026), the formula, coverage and tax rules in full
 - [YAHSHUA One Payroll](/payroll), the product to run the ten checks on
-
-## Frequently Asked Questions
-
-**How do I check that my payroll software computes 13th month pay correctly?**
-Enter DOLE's four worked examples from Labor Advisory No. 21 (2026) into a test company and compare the results to the centavo: ₱19,000.84, ₱10,000.00, ₱19,630.00 and ₱14,769.69. Then test a mid-year raise, a late hire, pay that is not basic salary, an employee on unpaid leave in December, and the ₱90,000 tax ceiling.
-
-**When is the 13th month pay deadline in 2026?**
-On or before Thursday, December 24, 2026. DOLE says it will not accept requests for exemption or deferment. December 24 is a special non-working day under Proclamation No. 1006, and December 25 is a regular holiday, so releasing by Wednesday, December 23 leaves a margin. Employers report compliance through the DOLE Online Compliance Portal by January 15, 2027.
-
-**Do commissions count toward 13th month pay?**
-Not when they are not part of basic salary. DOLE's example is an employee with ₱235,560.04 in fixed wages and ₱30,000.00 in commissions, who is entitled to ₱19,630.00, which is the fixed wages divided by 12. A payroll that adds the commissions would pay ₱22,130.00 instead.
-
-**Does an employee who resigned get 13th month pay?**
-Yes, a proportionate amount. DOLE's example is an employee who earned ₱177,236.28 in basic salary and resigned in September, who is entitled to ₱14,769.69. Check that your software includes separated employees in the calculation instead of skipping anyone who is no longer active.
-
-**How much of 13th month pay is tax-exempt?**
-The total exclusion for 13th month pay and other benefits, such as productivity incentives and Christmas bonus, is ₱90,000 a year combined (NIRC Sec. 32(B)(7)(e), as amended by Republic Act No. 10963). An employee with ₱70,000 in 13th month pay and a ₱35,000 bonus has ₱15,000 of taxable excess.

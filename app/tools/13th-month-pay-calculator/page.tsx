@@ -3,12 +3,13 @@ import Link from "next/link";
 import Subpage, { Questions } from "../../components/Subpage";
 import { demoUrl } from "@/lib/demo";
 import Calculator from "./Calculator";
+import { getGuide } from "@/lib/guides";
 
 const BASE_URL = "https://www.yahshua.one";
 const URL = `${BASE_URL}/tools/13th-month-pay-calculator`;
 const TITLE = "13th Month Pay Calculator Philippines 2026 (Matches DOLE Examples)";
 const DESCRIPTION =
-  "Free 13th month pay calculator for the Philippines. Basic salary earned in 2026 divided by 12, month by month, matching DOLE's worked examples, with the ₱90,000 tax-free ceiling. Due December 24, 2026.";
+  "Free 13th month pay calculator for the Philippines, matching DOLE's worked examples, with the ₱90,000 tax-free ceiling and ten checks to run in your payroll software. Due December 24, 2026.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -21,15 +22,19 @@ export const metadata: Metadata = {
     siteName: "YAHSHUA One",
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "13th month pay calculator" }],
+    images: [{ url: "/Blog/13th%20Month%20Pay.jpg", width: 1200, height: 628, alt: "13th month pay 2026" }],
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/Blog/13th%20Month%20Pay.jpg"] },
 };
 
 const FAQS = [
   {
     q: "How is 13th month pay computed in the Philippines?",
     a: "Add up the basic salary the employee actually earned from January to December, then divide by 12. Unpaid leave, absences and lates lower the basic salary earned. Overtime, holiday and rest day premiums, night shift differential, and allowances that are not part of basic pay are left out.",
+  },
+  {
+    q: "How do I check that my payroll software computes 13th month pay correctly?",
+    a: "Enter DOLE's four worked examples from Labor Advisory No. 21 (2026) into a test company and compare the results to the centavo: ₱19,000.84, ₱10,000.00, ₱19,630.00 and ₱14,769.69. Then test a mid-year raise, a late hire, pay that is not basic salary, an employee on unpaid leave in December, and the ₱90,000 tax ceiling.",
   },
   {
     q: "When is the 13th month pay deadline in 2026?",
@@ -93,7 +98,8 @@ const schema = {
   ],
 };
 
-export default function ThirteenthMonthPage() {
+export default async function ThirteenthMonthPage() {
+  const guide = await getGuide("13th-month-payroll-checks");
   return (
     <Subpage path="/tools/13th-month-pay-calculator">
       <script
@@ -118,6 +124,9 @@ export default function ThirteenthMonthPage() {
             An estimate for planning, not legal advice. Based on DOLE Labor Advisory No. 21, s. 2026, and Sec. 32(B)(7)(e)
             of the National Internal Revenue Code as amended by Republic Act No. 10963. Nothing you type leaves your
             browser.
+          </p>
+          <p className="small" style={{ marginTop: 10, maxWidth: "70ch" }}>
+            Testing a whole payroll, not one employee? <a className="textlink" href="#checks">Go to the ten checks</a>.
           </p>
         </div>
       </section>
@@ -148,30 +157,42 @@ export default function ThirteenthMonthPage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="payroll-title">
-        <div className="container split">
-          <h2 id="payroll-title" className="display d-md">
-            Checking a whole <em>payroll?</em>
+      <section className="section" id="checks" aria-labelledby="checks-title" style={{ scrollMarginTop: 80 }}>
+        <div className="container">
+          <h2 id="checks-title" className="display d-md">
+            Checking a whole <em>payroll?</em> Run ten checks.
           </h2>
-          <div>
-            <p className="copy">
-              One employee is easy. A full register is where raises, late hires, resignations and unpaid December leave
-              go wrong. Our guide walks through ten checks to run in your payroll software before December 24.
-            </p>
+          <p className="lede" style={{ marginTop: 16, maxWidth: "62ch" }}>
+            One employee is easy. A full register is where raises, late hires, resignations and unpaid December leave
+            go wrong.
+          </p>
+          <div className="prose prose--guide" style={{ marginTop: 32 }} dangerouslySetInnerHTML={{ __html: guide.html }} />
+          <aside className="post-cta">
+            <h2>{guide.ctaHeading ?? "See it with your own payroll."}</h2>
+            <p>{guide.ctaBody}</p>
             <div className="actions">
-              <Link className="btn btn-ink" href="/blog/13th-month-pay-checks-payroll-software-philippines">
-                Read the 10 checks
-              </Link>
               <a
-                className="textlink"
+                className="btn btn-ink"
                 href={demoUrl("13th month calculator", "tools")}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                See it in YAHSHUA One Payroll ↗
+                Book a free demo ↗
               </a>
+              <Link className="textlink" href="/payroll">
+                See YAHSHUA One Payroll →
+              </Link>
             </div>
-          </div>
+          </aside>
+          <section className="post-sources" aria-labelledby="checks-sources-title">
+            <h2 id="checks-sources-title">Sources</h2>
+            <ul>
+              {guide.sources.map((source) => (
+                <li key={source}>{source}</li>
+              ))}
+            </ul>
+            <p>Written and reviewed by the YAHSHUA One editorial team, part of The ABBA Initiative (OPC).</p>
+          </section>
         </div>
       </section>
 
