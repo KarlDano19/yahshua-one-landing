@@ -147,6 +147,9 @@ We list this so you can test it, not to claim all seven. For the other checks, r
 - [How to Switch Payroll Providers Mid-Year in the Philippines](/blog/switch-payroll-providers-mid-year-philippines), the rest of the cutover
 - [Payroll Software in the Philippines: What Actually Matters Before You Switch](/blog/payroll-software-philippines-buying-guide), the buying guide these checks fit into
 - [YAHSHUA One Payroll](/payroll), the product this guide is written around
+- [13th Month Pay Calculator](/tools/13th-month-pay-calculator), the basic salary formula and ten checks for your payroll software
+- [How to Check a Payroll Cutoff Before Release](/blog/check-a-payroll-cutoff), following one employee from the time record to the bank file
+- [A Better Prompt for Missing Clock-Outs](/blog/review-ai-attendance-draft), what to ask an AI assistant before you ask for a payroll draft
 
 ## Frequently Asked Questions
 

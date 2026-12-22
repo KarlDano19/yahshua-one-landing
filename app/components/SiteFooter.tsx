@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "./SiteNav";
 import { demoUrl } from "@/lib/demo";
+import { PROFILES } from "@/lib/profiles";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
@@ -13,6 +14,8 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "HRIS", href: "/hris" },
       { label: "Theo", href: "/#theo" },
       { label: "For individuals", href: "/#individuals" },
+      { label: "iPhone app", href: PROFILES.appStore, external: true },
+      { label: "Android app", href: PROFILES.googlePlay, external: true },
     ],
   },
   {
@@ -22,6 +25,8 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Pricing", href: "/pricing" },
       { label: "Updates", href: "/updates" },
       { label: "The ABBA Initiative", href: "https://www.theabbainitiative.com/", external: true },
+      { label: "LinkedIn", href: PROFILES.linkedin, external: true },
+      { label: "Instagram", href: PROFILES.instagram, external: true },
     ],
   },
   {

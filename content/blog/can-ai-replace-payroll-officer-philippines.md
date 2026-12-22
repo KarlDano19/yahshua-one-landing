@@ -1,5 +1,6 @@
 ---
 title: "Can AI Replace a Payroll Officer in the Philippines? What to Hand Over and What to Keep Human"
+seoTitle: "Can AI Replace a Payroll Officer in the Philippines?"
 date: "2026-10-07"
 description: "AI can answer payroll questions, draft formulas and explain a payslip line by line. It should not approve the pay run. Here is where the line sits."
 category: "AI & Compliance"

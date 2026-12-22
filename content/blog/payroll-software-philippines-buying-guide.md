@@ -97,6 +97,7 @@ This is a genuinely useful test to run on any vendor demo, not just ours: ask th
 - [YAHSHUA One pricing](/pricing), including the flat rate and what is included
 - [YAHSHUA HRIS vs Sprout Solutions](https://yahshuahris.com/vs-sprout), a full feature and pricing comparison
 - [YAHSHUA HRIS vs GreatDay HR](https://yahshuahris.com/vs-greatday), including a step-by-step switching guide
+- [13th Month Pay Calculator](/tools/13th-month-pay-calculator), the basic salary formula and ten checks for your payroll software
 
 ## Frequently Asked Questions
 

@@ -77,6 +77,7 @@ A clean mid-year cutover comes down to four things: verifying your data, testing
 - [YAHSHUA One vs. PayrollHero: Which One Actually Fits Your Business](/blog/yahshua-one-vs-payrollhero), a factual side-by-side comparison
 - [YAHSHUA One Payroll](/payroll), the product this guide is written around
 - [YAHSHUA One pricing](/pricing), including the flat rate and what is included
+- [How to Assemble a Packet of Work Records](/blog/share-work-records), for employees who need payslips, a certificate or a 2316
 
 ## Frequently Asked Questions
 

@@ -1,5 +1,6 @@
 ---
 title: "Excel vs. Payroll Software: When Spreadsheets Stop Being Enough"
+seoTitle: "Excel vs. Payroll Software in the Philippines"
 date: "2026-10-01"
 description: "Spreadsheets handle payroll fine until a government rate changes, a formula gets copied wrong, or the one person who built the sheet is out. Here's when the risk actually outweighs the zero cost."
 category: "Buying Guide"
@@ -92,6 +93,7 @@ Theo can answer a specific question about your own numbers, such as how an emplo
 - [How to Switch Payroll Providers Mid-Year in the Philippines](/blog/switch-payroll-providers-mid-year-philippines)
 - [What "AI-Native" Payroll Actually Means (vs. a Chatbot Bolted On)](/blog/ai-native-payroll-vs-chatbot-philippines)
 - [YAHSHUA One Payroll](/payroll), the product this guide is written around
+- [13th Month Pay Calculator](/tools/13th-month-pay-calculator), the basic salary formula and ten checks for your payroll software
 
 ## Frequently Asked Questions
 

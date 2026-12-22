@@ -162,6 +162,8 @@ It does compare two payroll runs, which helps with test 3. Run all eight tests o
 - [Can AI Replace a Payroll Officer in the Philippines?](/blog/can-ai-replace-payroll-officer-philippines), what to hand over and what to keep human
 - [Excel vs. Payroll Software in the Philippines](/blog/excel-vs-payroll-software-philippines), when a spreadsheet stops being enough
 - [YAHSHUA One Payroll](/payroll), the product to run the eight tests on
+- [13th Month Pay Calculator](/tools/13th-month-pay-calculator), the basic salary formula and ten checks for your payroll software
+- [How to Check a Payroll Cutoff Before Release](/blog/check-a-payroll-cutoff), following one employee from the time record to the bank file
 
 ## Frequently Asked Questions
 

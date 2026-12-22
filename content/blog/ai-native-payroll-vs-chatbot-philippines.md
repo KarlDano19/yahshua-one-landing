@@ -1,5 +1,6 @@
 ---
 title: "What \"AI-Native\" Payroll Actually Means (vs. a Chatbot Bolted On)"
+seoTitle: "What \"AI-Native\" Payroll Means (vs. a Bolted-On Chatbot)"
 date: "2026-09-25"
 description: "AI-native payroll software reads your company's actual configured data. A bolted-on chatbot answers from a generic knowledge base. Here is how to tell which one you are buying."
 category: "AI & Compliance"
