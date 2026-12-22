@@ -865,6 +865,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .faq__panel[data-open="true"] { grid-template-rows: 1fr; }
 .faq__inner { overflow: hidden; }
 .faq__inner p { margin: 0; padding: 0 40px 22px 0; font-size: 16px; line-height: 1.6; color: var(--ink-2); max-width: var(--measure); }
+.faq__inner a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ── Colophon footer ── */
 .colophon { background: var(--bg); border-top: 1px solid var(--line); padding: clamp(56px, 7vw, 88px) 0 36px; color: var(--muted); }

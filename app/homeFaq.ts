@@ -39,4 +39,9 @@ export const FAQS = [
     q: "How is YAHSHUA One different from other payroll or HR systems?",
     a: "Most systems only cover one area: payroll, HR, or accounting. YAHSHUA One brings them together in one AI-powered platform. Payroll is available today, YAHSHUA One Numbers (accounting) is in early access, and YAHSHUA HRIS is an app inside YAHSHUA One, complimentary with Payroll. It is built specifically for Filipino SMBs, not adapted from a foreign product.",
   },
+  {
+    q: "Using the older YAHSHUA Payroll?",
+    a: "YAHSHUA Payroll is a separate product from YAHSHUA One, and the Sign in button on this site is for YAHSHUA One. Existing clients can ask for help on the Support page.",
+    link: { text: "Support page", href: "/support" },
+  },
 ];

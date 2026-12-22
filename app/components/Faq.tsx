@@ -1,14 +1,31 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 
-export default function Faq({ items }: { items: { q: string; a: string }[] }) {
+// `link` turns one phrase of the plain answer into a link, so the FAQPage schema can keep using `a` as is.
+type Item = { q: string; a: string; link?: { text: string; href: string } };
+
+function answerWithLink({ a, link }: Item) {
+  if (!link) return a;
+  const [before, after = ""] = a.split(link.text);
+  return (
+    <>
+      {before}
+      <Link href={link.href}>{link.text}</Link>
+      {after}
+    </>
+  );
+}
+
+export default function Faq({ items }: { items: Item[] }) {
   const [open, setOpen] = useState<number | null>(0);
   const id = useId();
 
   return (
     <ul className="faq">
-      {items.map(({ q, a }, i) => {
+      {items.map((item, i) => {
+        const { q } = item;
         const expanded = open === i;
         const question = `${id}-q-${i}`;
         const answer = `${id}-a-${i}`;
@@ -36,7 +53,7 @@ export default function Faq({ items }: { items: { q: string; a: string }[] }) {
               inert={!expanded}
             >
               <div className="faq__inner">
-                <p>{a}</p>
+                <p>{answerWithLink(item)}</p>
               </div>
             </div>
           </li>
