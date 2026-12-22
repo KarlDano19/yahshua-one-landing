@@ -4,7 +4,7 @@ import LegalDocument from "../components/LegalDocument";
 
 const BASE_URL = "https://www.yahshua.one";
 const SUPPORT_EMAIL = "clientrelations@abba.works";
-const EFFECTIVE_DATE = "2026-10-02";
+const EFFECTIVE_DATE = "2026-12-22";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -228,6 +228,7 @@ const sections = [
           </a>
           .
         </p>
+        <p>When you book a demo, we pass Calendly the campaign tag or website that brought you to our site.</p>
         <p>
           You can block or delete cookies in your browser settings, or install the{" "}
           <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">
