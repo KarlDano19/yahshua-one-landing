@@ -105,7 +105,7 @@ export default function Calculator() {
                 >
                   {MONTHS.map((m, i) => (
                     <option key={m} value={i}>
-                      {m} 2026
+                      {m}
                     </option>
                   ))}
                 </select>
@@ -124,7 +124,7 @@ export default function Calculator() {
                 >
                   {MONTHS.map((m, i) => (
                     <option key={m} value={i}>
-                      {m} 2026
+                      {m}
                     </option>
                   ))}
                 </select>
@@ -141,7 +141,7 @@ export default function Calculator() {
                     inputMode="decimal"
                     value={rows[i]}
                     placeholder="0"
-                    aria-label={`Basic salary earned in ${m} 2026`}
+                    aria-label={`Basic salary earned in ${m}`}
                     onChange={(e) => setRows(rows.map((r, j) => (j === i ? e.target.value : r)))}
                   />
                 </label>
@@ -151,7 +151,7 @@ export default function Calculator() {
         ) : (
           <div role="tabpanel">
             <label className={c.field}>
-              <span>Basic salary earned in 2026</span>
+              <span>Basic salary earned in the year</span>
               <span className={c.money}>
                 <span aria-hidden="true">₱</span>
                 <input
@@ -225,7 +225,7 @@ export default function Calculator() {
             <span className="fig">{peso(taxable)}</span>
           </div>
         </div>
-        <p className={c.due}>Due on or before Thursday, December 24, 2026.</p>
+        <p className={c.due}>Due on or before December 24 each year.</p>
       </aside>
     </div>
   );

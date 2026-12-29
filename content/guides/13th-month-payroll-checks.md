@@ -1,5 +1,5 @@
 ---
-title: "13th Month Pay 2026: 10 Checks to Run in Your Payroll Software Before December 24"
+title: "13th Month Pay: 10 Checks to Run in Your Payroll Software"
 ctaHeading: "Bring your 13th month numbers."
 ctaBody: "Book a free demo and bring last year's 13th month register with the names removed. We will tell you plainly which of the ten checks we can show live today."
 sources:
@@ -9,19 +9,18 @@ sources:
   - "Daily Tribune, \"DoLE issues 13th-month pay rules,\" November 10, 2026, tribune.net.ph/2026/11/10/dole-issues-13th-month-pay-rules (covered groups)"
   - "People Management Association of the Philippines, Circular No. 2026-075, November 11, 2026, pmap.org.ph (deadline, no exemption or deferment, DOLE Online Compliance Portal by January 15, 2027)"
   - "PeoplesHR, \"13th Month Pay 2026: DOLE Labor Advisory No. 21 Explained,\" November 12, 2026, peopleshr.com/news/13th-month-pay-2026-dole-labor-advisory-21 (the leave breakdown behind the first example)"
-  - "Proclamation No. 1006, s. 2025, Declaring the Regular Holidays and Special (Non-Working) Days for the Year 2026, Presidential Communications Office, pco.gov.ph/issuances/proclamation-no-1006-declaring-the-regular-holidays-and-special-non-working-days-for-the-year-2026 (accessed December 1, 2026)"
   - "Republic Act No. 10963 (TRAIN), Sec. 9, amending Sec. 32(B)(7)(e) of the National Internal Revenue Code, text on the Lawphil database, lawphil.net (accessed December 1, 2026)"
   - "YAHSHUA HRIS, \"13th Month Pay Computation 2026,\" yahshuahris.com/blog/13th-month-pay-computation-philippines-2026 (updated October 2026)"
   - "YAHSHUA One, Payroll product page, yahshua.one/payroll (accessed December 2026)"
 ---
 
-Before you release 13th month pay, run ten checks in your payroll software: DOLE's four worked examples from Labor Advisory No. 21 (2026), then six cases the advisory does not show. Payment is due on or before Thursday, December 24, 2026, and DOLE says it will not accept requests for exemption or deferment.
+Before your payroll software computes 13th month pay again, for a resigned employee's final pay or for next December, run ten checks: DOLE's four worked examples from Labor Advisory No. 21 (2026), then six cases the advisory does not show. For 2026, payment was due on or before December 24, and employers report compliance to DOLE by January 15, 2027.
 
 The formula is one line: basic salary earned in the year, divided by 12. The calculator above works out one employee's amount and matches DOLE's four examples to the centavo. Errors happen in what counts as "basic salary earned," and payroll software hides that choice inside a setting, so this section is a test script for it. For the rules, coverage and tax treatment, read [YAHSHUA HRIS's 13th month pay guide](https://yahshuahris.com/blog/13th-month-pay-computation-philippines-2026). Run the checks in a test company or on a copy of your data, not in the live December run.
 
 ## 13th Month Pay 2026: What Labor Advisory No. 21 Requires
 
-Labor Advisory No. 21, Series of 2026, tells private employers to pay every covered rank-and-file employee at least one-twelfth of the basic salary earned in 2026 on or before December 24, 2026. DOLE will not accept exemption or deferment requests. Employers report compliance through the DOLE Online Compliance Portal by January 15, 2027.
+Labor Advisory No. 21, Series of 2026, tells private employers to pay every covered rank-and-file employee at least one-twelfth of the basic salary earned in 2026 on or before December 24, 2026. DOLE said it would not accept exemption or deferment requests. Employers report compliance through the DOLE Online Compliance Portal by January 15, 2027.
 
 Three details matter for your software:
 
@@ -33,7 +32,7 @@ We could not load the advisory text from DOLE's own site. The figures below come
 
 ## Checks 1 to 4: DOLE's Four 13th Month Pay Examples
 
-Enter DOLE's four examples and compare the results to the centavo: ₱19,000.84, ₱10,000.00, ₱19,630.00 and ₱14,769.69. If your software cannot produce these from the same inputs, find out why before December 24, not after.
+Enter DOLE's four examples and compare the results to the centavo: ₱19,000.84, ₱10,000.00, ₱19,630.00 and ₱14,769.69. If your software cannot produce these from the same inputs, find out why before your next run.
 
 **Table: DOLE's four worked examples (Labor Advisory No. 21, 2026) and the result your software should return**
 
@@ -111,14 +110,14 @@ The exclusion for 13th month pay and other benefits is ₱90,000 in total, and i
 
 Total every employee's 13th month amount. It should equal the total in the payroll register, the total in the bank file and the accrual report. You will need the same per-employee figures for the January 15 report to DOLE. **It passes** when the totals match without a spreadsheet.
 
-## Before You Release 13th Month Pay: Pay by December 23
+## After the 2026 Payout: Report to DOLE by January 15, 2027
 
-Release by Wednesday, December 23. Thursday, December 24, 2026 is an additional special non-working day and Friday, December 25 is a regular holiday under Proclamation No. 1006. DOLE's deadline is "on or before December 24," so the earlier date is our advice, not a legal change.
+The 2026 deadline to pay was Thursday, December 24. What is left is the record.
 
-- **Generate the bank file early** and ask your bank how it handles credits on a non-working day. We do not state bank rules here, because they differ.
-- **Have a second person approve** the register, and keep the printout of the ten checks with it.
-- **Freeze the run** after approval, so a December salary change does not slip in unrecorded.
-- **Put January 15 in the calendar** for the compliance report on the DOLE Online Compliance Portal.
+- **Report compliance** on the DOLE Online Compliance Portal by January 15, 2027.
+- **Keep the register** your approver signed, with the printout of the ten checks.
+- **Use the same per-employee figures** in the report as in the payroll register and the bank file.
+- **Look for anyone missed.** A rank-and-file employee who worked at least one month in 2026 is owed a share, including one who resigned.
 
 ## What YAHSHUA One Payroll Shows Today
 

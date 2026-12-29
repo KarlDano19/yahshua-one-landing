@@ -72,7 +72,7 @@ export function Hero({ stage }: { stage: React.ReactNode }) {
         </Link>
       </div>
       <p className={s.micro}>
-        Year-end coming?{" "}
+        13th month or final pay?{" "}
         <Link href="/tools/13th-month-pay-calculator" className={s.inlineLink}>
           Check 13th month pay with our free calculator →
         </Link>

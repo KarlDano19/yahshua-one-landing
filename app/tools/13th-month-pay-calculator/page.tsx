@@ -7,9 +7,9 @@ import { getGuide } from "@/lib/guides";
 
 const BASE_URL = "https://www.yahshua.one";
 const URL = `${BASE_URL}/tools/13th-month-pay-calculator`;
-const TITLE = "13th Month Pay Calculator Philippines 2026 (Matches DOLE Examples)";
+const TITLE = "13th Month Pay Calculator Philippines: Full Year or Pro-Rated";
 const DESCRIPTION =
-  "Free 13th month pay calculator for the Philippines, matching DOLE's worked examples, with the ₱90,000 tax-free ceiling and ten checks to run in your payroll software. Due December 24, 2026.";
+  "Free Philippine 13th month pay calculator: a full year, or pro-rated for someone who joined late or resigned, with the ₱90,000 tax-free ceiling and DOLE's examples.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     siteName: "YAHSHUA One",
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: "/Blog/13th%20Month%20Pay.jpg", width: 1200, height: 628, alt: "13th month pay 2026" }],
+    images: [{ url: "/Blog/13th%20Month%20Pay.jpg", width: 1200, height: 628, alt: "13th month pay calculator" }],
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/Blog/13th%20Month%20Pay.jpg"] },
 };
@@ -37,8 +37,8 @@ const FAQS = [
     a: "Enter DOLE's four worked examples from Labor Advisory No. 21 (2026) into a test company and compare the results to the centavo: ₱19,000.84, ₱10,000.00, ₱19,630.00 and ₱14,769.69. Then test a mid-year raise, a late hire, pay that is not basic salary, an employee on unpaid leave in December, and the ₱90,000 tax ceiling.",
   },
   {
-    q: "When is the 13th month pay deadline in 2026?",
-    a: "On or before Thursday, December 24, 2026. DOLE will not accept requests for exemption or deferment. December 24 is a special non-working day and December 25 is a regular holiday, so releasing by Wednesday, December 23 leaves a margin. Employers report compliance through the DOLE Online Compliance Portal by January 15, 2027.",
+    q: "When is the 13th month pay deadline?",
+    a: "On or before December 24 every year. For 2026 that was Thursday, December 24, DOLE said it would not accept requests for exemption or deferment, and employers report compliance through the DOLE Online Compliance Portal by January 15, 2027.",
   },
   {
     q: "Who is entitled to 13th month pay?",
@@ -107,13 +107,13 @@ export default async function ThirteenthMonthPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
       />
       <section className="container page-intro" style={{ paddingBottom: 0 }}>
-        <p className="runhead">Free tool · 2026</p>
+        <p className="runhead">Free tool</p>
         <h1 className="display d-lg">
           13th month pay calculator, <em>to the centavo.</em>
         </h1>
         <p className="lede">
-          Basic salary earned in 2026, divided by 12. Due on or before December 24, 2026. Enter it month by month, or
-          check it against DOLE&rsquo;s own worked examples.
+          Basic salary earned in the year, divided by 12. Enter it month by month, whether the employee worked all year
+          or only part of it, or check it against DOLE&rsquo;s own worked examples.
         </p>
       </section>
 

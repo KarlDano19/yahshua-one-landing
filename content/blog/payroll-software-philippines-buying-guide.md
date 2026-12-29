@@ -3,7 +3,7 @@ title: "Payroll Software in the Philippines: What Actually Matters Before You Sw
 seoTitle: "How to Choose Payroll Software in the Philippines: 5 Checks"
 date: "2026-09-17"
 updated: "2026-12-02"
-description: "Which payroll provider should you use in the Philippines? Five checks: compliance depth, data privacy, real cost, migration support, and whether the AI is real."
+description: "Match the provider to your headcount: per-employee plans cost less for small teams, a flat ₱7,000 rate costs less past about 90. Five checks before you sign."
 category: "Buying Guide"
 author: "YAHSHUA One Editorial Team"
 readTime: "7 min read"
